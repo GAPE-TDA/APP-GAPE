@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
-:root{--navy:#0B2A4A;--o1:#FF7A00;--o2:#FFA733;--cream:#F5F6F8;--card:#fff;--line:#e4e8ee;--muted:#6b7a8c;--danger:#c62828;--grad:linear-gradient(135deg,#FF7A00,#FFA733)}
+:root{--navy:#0B2A4A;--o1:#FF7A00;--o2:#FFA733;--cream:#F5F6F8;--card:#fff;--line:#e4e8ee;--muted:#6b7a8c;--danger:#c62828;--online:#22c55e;--grad:linear-gradient(135deg,#FF7A00,#FFA733)}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Montserrat',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--cream);color:var(--navy);line-height:1.45;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 button{cursor:pointer;border:0;background:none;color:inherit}
@@ -27,7 +27,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 @keyframes spin{to{transform:rotate(360deg)}}
 .install-pill{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:99px;background:var(--grad);color:#fff;font-size:.72rem;font-weight:800;box-shadow:0 4px 12px rgba(255,122,0,.3);animation:pillFloat 3s ease-in-out infinite}
 @keyframes pillFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
-.me{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:.85rem;display:grid;place-items:center;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
+.me{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:.85rem;display:grid;place-items:center;position:relative;transition:transform .22s cubic-bezier(.34,1.56,.64,1),box-shadow .2s}
 .me:hover{transform:scale(1.05);box-shadow:0 4px 12px rgba(11,42,74,.18)}
 .me:active{transform:scale(.9)}
 main{max-width:640px;margin:0 auto;padding:0 14px}
@@ -104,8 +104,14 @@ input:focus,select:focus{border-color:var(--o1);background:#fff;box-shadow:0 0 0
 .k+div{margin-top:3px;font-weight:600;word-break:break-word}
 .k+div a{color:var(--navy)}
 .lr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);transition:background .18s}
-.av{width:38px;height:38px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:none;text-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.av{width:38px;height:38px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:none;position:relative;text-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.av.online::after{content:"";position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:var(--online);border:2px solid #fff;box-shadow:0 0 0 2px rgba(34,197,94,.35)}
 .lr:hover .av{transform:scale(1.06)}
+.online-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;font-size:.68rem;font-weight:700;background:rgba(34,197,94,.14);color:#15803d}
+.online-pill i{width:7px;height:7px;border-radius:50%;background:var(--online);display:inline-block}
+.online-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:14px;background:var(--cream);border:1px solid var(--line);margin-top:8px}
+.online-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid var(--line);font-size:.74rem;font-weight:700;color:var(--navy)}
+.online-chip i{width:8px;height:8px;border-radius:50%;background:var(--online)}
 .wa-link{display:inline-flex;align-items:center;gap:4px;color:#1b8a46;font-weight:700;text-decoration:none;vertical-align:middle}
 .wa-link svg{width:15px;height:15px;flex:none}
 .att-box{display:inline-flex;align-items:center;gap:6px;background:var(--cream);border:1px solid var(--line);border-radius:99px;padding:3px 6px}
@@ -308,8 +314,9 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
     <div id="info"></div>
   </section>
 
-  <!-- LÍDERES, CUMPLEAÑOS Y ASISTENCIAS -->
+  <!-- LÍDERES, EN LÍNEA, CUMPLEAÑOS Y ASISTENCIAS -->
   <section class="view" id="v-lid">
+    <div class="card" id="online-card"></div>
     <div class="card" id="bday-card"></div>
 
     <div class="card">
@@ -370,7 +377,7 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
       <button class="btn w" id="btn-login">Ingresar</button>
     </div>
     <div class="card" id="acc-out" style="display:none;text-align:center">
-      <div class="av" id="acc-av" style="width:64px;height:64px;font-size:1.2rem;margin:0 auto 8px"></div>
+      <div class="av online" id="acc-av" style="width:64px;height:64px;font-size:1.2rem;margin:0 auto 8px"></div>
       <h3 id="acc-name"></h3><p class="muted" id="acc-role"></p>
       <button class="btn s w" id="btn-logout">Cerrar sesión</button>
     </div>
@@ -482,8 +489,9 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
 const API_URL = "https://script.google.com/macros/s/AKfycbxwiVxpPfgD0ATe5p94EM0saXtbp9Wnc3n6mpZPoCZtVGm_7BXFezSXS7GPpJ3paszS/exec";
 const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
 const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
-const CACHE_STATE_KEY = "gape_cached_state_v3";
+const CACHE_STATE_KEY = "gape_cached_state_v4";
 const CUOTA_PROFE_MENSUAL = 20000;
+const VENTANA_ONLINE_MS = 2 * 60 * 1000; // Considera "En línea" si reportó en los últimos 2 minutos
 
 const $ = id => document.getElementById(id);
 const p2 = n => String(n).padStart(2, "0");
@@ -493,7 +501,7 @@ const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 const prefiereMovimientoReducido = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let currentUser = null, sel = null, deferredInstallPrompt = null, qrTempBase64 = undefined;
-let state = { info: [], eventos: [], lideres: [], jovenes: [], finanzas: [] };
+let state = { info: [], eventos: [], lideres: [], jovenes: [], finanzas: [], presencia: {} };
 let cur = new Date(); cur.setDate(1);
 let swReg = null;
 
@@ -510,7 +518,8 @@ function guardarCacheLocal() {
       eventos: state.eventos,
       lideres: state.lideres,
       jovenes: state.jovenes,
-      finanzas: state.finanzas
+      finanzas: state.finanzas,
+      presencia: state.presencia
     }));
   } catch {}
 }
@@ -523,6 +532,53 @@ function restaurarCacheLocal() {
     state = { ...state, ...parsed };
     return true;
   } catch { return false; }
+}
+
+/* ---------- Presencia ("Líderes en línea") ---------- */
+function parsearMapaPresencia(raw) {
+  if (!raw) return {};
+  if (typeof raw === "object") return raw;
+  try {
+    const obj = JSON.parse(raw);
+    return obj && typeof obj === "object" ? obj : {};
+  } catch {
+    return {};
+  }
+}
+
+function estaLiderEnLinea(usuario) {
+  if (!usuario) return false;
+  const uKey = String(usuario).trim().toLowerCase();
+  if (currentUser && String(currentUser[0] || "").trim().toLowerCase() === uKey) return true;
+  const mapa = state.presencia || {};
+  const tsRaw = mapa[usuario] ?? Object.entries(mapa).find(([k]) => String(k).trim().toLowerCase() === uKey)?.[1];
+  const ts = Number(tsRaw) || Date.parse(tsRaw) || 0;
+  return ts > 0 && (Date.now() - ts) <= VENTANA_ONLINE_MS;
+}
+
+async function reportarPresenciaLider(silencioso = true) {
+  if (!currentUser || !currentUser[0]) return;
+  const u = String(currentUser[0]).trim();
+  const ahoraMs = Date.now();
+  state.presencia = { ...(state.presencia || {}), [u]: ahoraMs };
+  guardarCacheLocal();
+  renderLeaders();
+
+  try {
+    const d = await api({
+      action: "heartbeatLider",
+      usuario: u,
+      nombre: currentUser[1] || u,
+      timestamp: ahoraMs
+    });
+    if (d && d.presencia) {
+      state.presencia = { ...parsearMapaPresencia(d.presencia), [u]: ahoraMs };
+      guardarCacheLocal();
+      renderLeaders();
+    }
+  } catch {
+    if (!silencioso) toast("Sin conexión al actualizar estado en línea");
+  }
 }
 
 /* ---------- Llama SVG + Confeti en notificaciones ---------- */
@@ -811,7 +867,6 @@ function verificarNotificacionDineroProfe() {
   const horaActual = ahora.getHours() + ahora.getMinutes() / 60;
   const { iso, diffDias } = proximoPrimerSabado();
 
-  // 3, 2, 1 y 0 días antes, alrededor de las 10:00 a. m. (desde las 10:00 en adelante)
   if ([3, 2, 1, 0].includes(diffDias) && horaActual >= 10) {
     const keyNotif = `gape_profe_notif_10am_${iso}_${diffDias}`;
     if (!localStorage.getItem(keyNotif)) {
@@ -956,6 +1011,7 @@ function show(v) {
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
   $("fab").classList.toggle("on", (v === "cal" || v === "lid-cal") && !!currentUser);
   if (v === "info") activarRafagaLlama();
+  if (currentUser) reportarPresenciaLider(true);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 $("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); });
@@ -1139,14 +1195,14 @@ $("btn-delete-ev").onclick = async () => {
   } catch { toast("Sin conexión"); }
 };
 
-/* ---------- Finanzas: Dinero Profe ($20.000 c/u, pago parcial o total, barra de progreso total) ---------- */
+/* ---------- Finanzas: Dinero Profe ($20.000 c/u, pago parcial o total, barra de progreso total abajo) ---------- */
 async function guardarPagosProfeEnSheet({ usuario, mesId, sabIso, nuevoMontoUsuario, movTexto }) {
   const rows = state.finanzas.slice(1).map((r, i) => ({ fila: i + 2, r }));
   const found = rows.find(x => String(x.r[0]).trim() === mesId);
   const pagosMap = parsearMapaPagosProfe(found && found.r[7]);
   pagosMap[usuario] = Math.max(0, Math.min(CUOTA_PROFE_MENSUAL, Number(nuevoMontoUsuario) || 0));
 
-  const activos = state.lideres.slice(1).filter(r => String(r[5]).trim() === "Activo");
+  const activos = state.lideres.slice(1).filter(r => String(r[5]).trim().toLowerCase() === "activo");
   const totalMetaMes = activos.length * CUOTA_PROFE_MENSUAL;
   const totalRecaudado = activos.reduce((acc, l) => {
     const u = String(l[0]).trim();
@@ -1199,12 +1255,12 @@ function renderFinanzas() {
   const regProfe = rows.find(x => x.tipo === "DineroProfe" && x.id === mesId) || rows.find(x => x.tipo === "DineroProfe");
   const pagosMap = parsearMapaPagosProfe(regProfe && regProfe.notasPagos);
 
-  const activos = state.lideres.slice(1).filter(r => String(r[5]).trim() === "Activo");
+  const activos = state.lideres.slice(1).filter(r => String(r[5]).trim().toLowerCase() === "activo");
   const fechaTxt = sabDate.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
   const avisoDias = diffDias === 0 ? "¡ES HOY!" : ([3, 2, 1].includes(diffDias) ? `¡Faltan ${diffDias} día${diffDias === 1 ? "" : "s"}!` : `Faltan ${diffDias} días`);
   const pagoInfo = obtenerDatosPagoProfe();
 
-  const totalMetaMes = Math.max(CUOTA_PROFE_MENSUAL, activos.length * CUOTA_PROFE_MENSUAL);
+  const totalMetaMes = activos.length * CUOTA_PROFE_MENSUAL;
   const totalRecaudado = activos.reduce((acc, l) => {
     const u = String(l[0]).trim();
     return acc + Math.max(0, Math.min(CUOTA_PROFE_MENSUAL, Number(pagosMap[u]) || 0));
@@ -1267,7 +1323,7 @@ function renderFinanzas() {
 
         return `<div class="pay-row">
           <div style="display:flex;align-items:center;gap:8px">
-            <span class="av" style="width:30px;height:30px;font-size:.7rem;background:${esc(colorDeLider(u))}">${esc(ini(u))}</span>
+            <span class="av ${estaLiderEnLinea(u) ? "online" : ""}" style="width:30px;height:30px;font-size:.7rem;background:${esc(colorDeLider(u))}">${esc(ini(u))}</span>
             <div>
               <strong>${esc(l[1])}</strong>
               <div class="muted" style="font-size:.72rem">${esc(u)} · <span style="color:#fff;font-weight:700">${cop(abonado)}</span> de ${cop(CUOTA_PROFE_MENSUAL)}</div>
@@ -1287,7 +1343,7 @@ function renderFinanzas() {
 
     <div class="profe-total-box">
       <div class="profe-total-head">
-        <span style="font-size:.82rem;font-weight:700">Total recaudado del mes (${activos.length} líder${activos.length === 1 ? "" : "es"} × ${cop(CUOTA_PROFE_MENSUAL)})</span>
+        <span style="font-size:.82rem;font-weight:700">Total del mes (${activos.length} líder${activos.length === 1 ? "" : "es"} × ${cop(CUOTA_PROFE_MENSUAL)})</span>
         <span style="font-size:.88rem;font-weight:800;color:var(--o2)">${cop(totalRecaudado)} / ${cop(totalMetaMes)} (${pctTotal}%)</span>
       </div>
       <div class="profe-pbar"><i style="width:${pctTotal}%"></i></div>
@@ -1677,6 +1733,7 @@ function aplicarSesion() {
     $("acc-av").style.background = colorDeLider(u[0]);
     $("acc-name").textContent = u[1];
     $("acc-role").textContent = `${u[0]} · ${u[3]}`;
+    reportarPresenciaLider(true);
   }
   renderStories();
   renderCal();
@@ -1697,6 +1754,7 @@ $("btn-login").onclick = async () => {
       state.jovenes = d.jovenes || [];
       state.eventos = d.eventos || state.eventos;
       state.finanzas = d.finanzas || [];
+      state.presencia = parsearMapaPresencia(d.presencia);
       if (d.info) state.info = d.info;
       guardarCacheLocal();
       aplicarSesion(); toast(`Bienvenido, ${currentUser[1]} 🔥`); show("cal");
@@ -1768,13 +1826,33 @@ function waLinkHTML(telRaw) {
   return `<a class="wa-link" href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener" title="Abrir WhatsApp">${esc(raw)}<svg class="i"><use href="#i-wa"/></svg></a>`;
 }
 
-/* ---------- Líderes, cumpleaños y jóvenes ---------- */
+/* ---------- Líderes en línea, cumpleaños y jóvenes ---------- */
 function renderLeaders() {
-  if (!currentUser) { $("lid-roles").innerHTML = ""; $("bday-card").innerHTML = ""; return; }
+  if (!currentUser) {
+    $("online-card").innerHTML = "";
+    $("lid-roles").innerHTML = "";
+    $("bday-card").innerHTML = "";
+    return;
+  }
   const todosLideres = state.lideres.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[0]);
-  const activos = todosLideres.filter(x => String(x.r[5]).trim() === "Activo").map(x => x.r);
+  const activos = todosLideres.filter(x => String(x.r[5]).trim().toLowerCase() === "activo").map(x => x.r);
   const usuariosActivosSet = new Set(activos.map(l => String(l[0]).trim().toLowerCase()));
   const jovConFila = state.jovenes.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[2]);
+
+  const enLinea = activos.filter(l => estaLiderEnLinea(l[0]));
+  $("online-card").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div class="k">Actividad en vivo</div>
+      <span class="online-pill"><i></i>${enLinea.length} en línea</span>
+    </div>
+    <h2 style="margin-top:4px">Líderes con la app abierta</h2>
+    <div class="online-bar">
+      ${enLinea.length
+        ? enLinea.map(l => `<span class="online-chip"><i></i>${esc(l[1])} <span class="muted" style="font-size:.68rem">(${esc(l[0])})</span></span>`).join("")
+        : `<span class="muted">Ningún líder reportó actividad recientemente.</span>`
+      }
+    </div>
+  `;
 
   const hoy = new Date();
   const mesActual = hoy.getMonth() + 1;
@@ -1814,6 +1892,7 @@ function renderLeaders() {
     const body = ls.length ? ls.map(l => {
       const aCargo = jovConFila.filter(j => String(j.r[6]).toLowerCase().trim() === String(l[0]).toLowerCase().trim());
       const cFijo = colorDeLider(l[0]);
+      const online = estaLiderEnLinea(l[0]);
       const listaJovHTML = aCargo.length
         ? aCargo.map(j => `<div style="padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
             <span>• <b>${esc(j.r[2])}</b> <span class="muted">(${waLinkHTML(j.r[4])})</span></span>
@@ -1822,8 +1901,11 @@ function renderLeaders() {
         : `<span class="muted">Aún no tiene jóvenes asignados.</span>`;
       return `<div class="leader-item">
         <div class="leader-head" data-toggle-leader="1">
-          <div class="av" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
-          <div style="flex:1"><strong>${esc(l[1])}</strong><div class="muted">${esc(l[0])} · <b>${aCargo.length} a cargo</b> (toca para ver)</div></div>
+          <div class="av ${online ? "online" : ""}" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
+          <div style="flex:1">
+            <strong>${esc(l[1])}</strong> ${online ? `<span class="online-pill" style="margin-left:4px"><i></i>En línea</span>` : ""}
+            <div class="muted">${esc(l[0])} · <b>${aCargo.length} a cargo</b> (toca para ver)</div>
+          </div>
           <span class="muted">▾</span>
         </div>
         <div class="leader-youth">${listaJovHTML}</div>
@@ -1835,10 +1917,11 @@ function renderLeaders() {
   $("all-leaders-list").innerHTML = todosLideres.length
     ? todosLideres.map(({ r: l, fila }) => {
         const estado = String(l[5] || "Pendiente").trim();
-        const cFijo = estado === "Activo" ? colorDeLider(l[0]) : "#6b7a8c";
+        const cFijo = estado.toLowerCase() === "activo" ? colorDeLider(l[0]) : "#6b7a8c";
+        const online = estado.toLowerCase() === "activo" && estaLiderEnLinea(l[0]);
         return `<div class="lr">
-          <div class="av" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
-          <div style="flex:1"><strong>${esc(l[1] || l[0])}</strong><div class="muted">${esc(l[0])} · ${esc(l[3] || "Líder")} · <b>${esc(estado)}</b></div></div>
+          <div class="av ${online ? "online" : ""}" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
+          <div style="flex:1"><strong>${esc(l[1] || l[0])}</strong> ${online ? `<span class="online-pill" style="margin-left:4px"><i></i>En línea</span>` : ""}<div class="muted">${esc(l[0])} · ${esc(l[3] || "Líder")} · <b>${esc(estado)}</b></div></div>
           ${controlAsistenciaHTML("lider", fila, l[6])}
         </div>`;
       }).join("")
@@ -1883,7 +1966,7 @@ $("btn-assign").onclick = async () => {
   } catch { toast("Sin conexión"); }
 };
 
-/* ---------- Carga y actualización de datos con sesión persistente ---------- */
+/* ---------- Carga y actualización de datos con sesión persistente y presencia ---------- */
 async function cargarDatos(manual) {
   const btn = $("btn-refresh");
   if (manual) btn.classList.add("spin");
@@ -1892,6 +1975,7 @@ async function cargarDatos(manual) {
     if (d.status === "ok") {
       state.info = d.info || [];
       state.eventos = d.eventos || [];
+      if (d.presencia) state.presencia = { ...state.presencia, ...parsearMapaPresencia(d.presencia) };
       renderInfo();
       renderCal();
 
@@ -1903,6 +1987,7 @@ async function cargarDatos(manual) {
           state.lideres = autoLogin.lideres || state.lideres;
           state.jovenes = autoLogin.jovenes || state.jovenes;
           state.finanzas = autoLogin.finanzas || state.finanzas;
+          state.presencia = { ...parsearMapaPresencia(autoLogin.presencia), [currentUser[0]]: Date.now() };
           if (autoLogin.eventos) state.eventos = autoLogin.eventos;
           if (autoLogin.info) state.info = autoLogin.info;
           aplicarSesion();
@@ -1916,6 +2001,7 @@ async function cargarDatos(manual) {
           state.jovenes = loginRes.jovenes || state.jovenes;
           state.eventos = loginRes.eventos || state.eventos;
           state.finanzas = loginRes.finanzas || state.finanzas;
+          state.presencia = { ...parsearMapaPresencia(loginRes.presencia), [currentUser[0]]: Date.now() };
           if (loginRes.info) state.info = loginRes.info;
           renderCal();
           renderLeaderMeetings();
@@ -1927,7 +2013,10 @@ async function cargarDatos(manual) {
 
       guardarCacheLocal();
       verificarAvisosEventos(todosEventos());
-      if (manual) toast("Datos actualizados ✓");
+      if (manual) {
+        if (currentUser) await reportarPresenciaLider(true);
+        toast("Datos actualizados ✓");
+      }
     }
   } catch (err) {
     console.error(err);
@@ -1937,7 +2026,9 @@ async function cargarDatos(manual) {
   }
 }
 $("btn-refresh").onclick = () => cargarDatos(true);
-setInterval(() => cargarDatos(false), 120000);
+setInterval(() => cargarDatos(false), 60000);
+setInterval(() => { if (currentUser) reportarPresenciaLider(true); }, 35000);
+window.addEventListener("focus", () => { if (currentUser) reportarPresenciaLider(true); });
 
 restaurarCacheLocal();
 renderInfo();
