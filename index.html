@@ -79,7 +79,6 @@ h2{font-size:1.05rem;font-weight:800}h3{font-size:.95rem;font-weight:700}
 .prof .ring{width:92px;height:92px;margin:0 auto 10px}
 .prof p{margin-top:4px}
 
-/* Llama animada SVG en Información */
 #gape-llama-anim{transform-origin:50% 85%;animation:gapePulso 2.4s ease-in-out infinite;display:block;margin:0 auto 10px}
 #gape-llama-anim .llama-nucleo{transform-origin:50% 70%;animation:gapeNucleo 1.4s ease-in-out infinite alternate}
 #gape-llama-anim.ardiendo{animation:gapeRafaga .65s ease-out 2}
@@ -87,7 +86,6 @@ h2{font-size:1.05rem;font-weight:800}h3{font-size:.95rem;font-weight:700}
 @keyframes gapeNucleo{from{transform:scale(.92);opacity:.65}to{transform:scale(1.08);opacity:.95}}
 @keyframes gapeRafaga{0%{transform:scale(1);filter:brightness(1)}50%{transform:scale(1.18) rotate(3deg);filter:brightness(1.2)}100%{transform:scale(1);filter:brightness(1)}}
 
-/* Canvas de confeti superpuesto sin bloquear toques */
 #gape-confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:75}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:12px;background:var(--grad);color:#fff;font-weight:700;font-size:.84rem;text-decoration:none;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .2s,filter .2s;box-shadow:0 6px 16px rgba(255,122,0,.28)}
@@ -95,7 +93,7 @@ h2{font-size:1.05rem;font-weight:800}h3{font-size:.95rem;font-weight:700}
 .btn:active{transform:scale(.95)}
 .btn.s{background:var(--cream);color:var(--navy);box-shadow:none;border:1px solid var(--line)}
 .btn.s:hover{background:#eceff4;box-shadow:0 4px 10px rgba(11,42,74,.06)}
-.btn.sm{padding:7px 12px;font-size:.76rem;border-radius:10px}
+.btn.sm{padding:6px 11px;font-size:.74rem;border-radius:10px}
 .btn.w{width:100%;margin-top:12px}
 .btn.danger{background:var(--danger);color:#fff;box-shadow:0 6px 14px rgba(198,40,40,.22)}
 .row{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
@@ -129,7 +127,12 @@ details.acc-block[open] > :not(summary){animation:in .28s cubic-bezier(.2,.8,.2,
 .alert-profe{background:linear-gradient(135deg,#0B2A4A,#143f6b);color:#fff;border:0}
 .alert-profe .k{color:var(--o2)}
 .alert-profe .muted{color:rgba(255,255,255,.78)}
-.pay-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.14)}
+.pay-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid rgba(255,255,255,.14);flex-wrap:wrap}
+.pay-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.profe-total-box{margin-top:14px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.profe-total-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.profe-pbar{width:100%;height:14px;background:rgba(255,255,255,.14);border-radius:99px;overflow:hidden;margin-top:8px}
+.profe-pbar>i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .55s cubic-bezier(.2,.8,.2,1)}
 .pagar-box{margin-top:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:12px}
 .pagar-box summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:.88rem;color:#fff}
 .pagar-box summary::-webkit-details-marker{display:none}
@@ -411,6 +414,23 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
   <button class="btn danger w" id="btn-delete-ev" style="display:none">Eliminar evento</button>
 </div></div>
 
+<!-- MODAL PAGO PARCIAL / ABONO DINERO PROFE -->
+<div class="ov" id="ov-pago-parcial"><div class="sheet"><div class="grab"></div>
+  <h2>Pago parcial · Dinero Profe</h2>
+  <p class="muted" id="pp-parcial-sub" style="margin-top:4px"></p>
+  <input type="hidden" id="pp-parcial-user" />
+  <input type="hidden" id="pp-parcial-mes-id" />
+  <input type="hidden" id="pp-parcial-sab-iso" />
+  <label for="pp-parcial-monto">Monto a agregar hoy (COP)</label>
+  <input id="pp-parcial-monto" type="number" min="500" max="20000" step="500" placeholder="Ej. 10000" />
+  <div class="row" style="justify-content:flex-start;margin-top:10px">
+    <button type="button" class="btn sm s" data-preset-monto="5000">+$5.000</button>
+    <button type="button" class="btn sm s" data-preset-monto="10000">+$10.000</button>
+    <button type="button" class="btn sm s" data-preset-monto="restante">Completar restante</button>
+  </div>
+  <button class="btn w" id="btn-confirm-parcial">Guardar abono</button>
+</div></div>
+
 <!-- MODAL EDITOR FINANZAS -->
 <div class="ov" id="ov-fin"><div class="sheet"><div class="grab"></div>
   <h2 id="fin-ed-title">Editar registro financiero</h2>
@@ -462,7 +482,8 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
 const API_URL = "https://script.google.com/macros/s/AKfycbxwiVxpPfgD0ATe5p94EM0saXtbp9Wnc3n6mpZPoCZtVGm_7BXFezSXS7GPpJ3paszS/exec";
 const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
 const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
-const CACHE_STATE_KEY = "gape_cached_state_v2";
+const CACHE_STATE_KEY = "gape_cached_state_v3";
+const CUOTA_PROFE_MENSUAL = 20000;
 
 const $ = id => document.getElementById(id);
 const p2 = n => String(n).padStart(2, "0");
@@ -703,7 +724,7 @@ function colorDeLider(usuario) {
   return "#0B2A4A";
 }
 
-/* ---------- Datos de Pago al Profesor (solo en Finanzas con sesión de líder) ---------- */
+/* ---------- Datos de Pago al Profesor ---------- */
 function obtenerDatosPagoProfe() {
   const map = { nombre: "", llave: "", nequi: "", qr: "" };
   state.info.slice(1).forEach(([campo, valor]) => {
@@ -752,7 +773,7 @@ function comprimirImagenQR(file) {
   });
 }
 
-/* ---------- Primer sábado de mes ("Dinero Profe") ---------- */
+/* ---------- Primer sábado de mes ("Dinero Profe") y 4 notificaciones (3, 2, 1 y 0 días · ~10:00 a. m.) ---------- */
 function primerSabadoDelMes(year, month) {
   const d = new Date(year, month, 1);
   while (d.getDay() !== 6) d.setDate(d.getDate() + 1);
@@ -768,17 +789,39 @@ function proximoPrimerSabado() {
   return { fecha: sab, iso: keyOf(sab), diffDias };
 }
 
+function parsearMapaPagosProfe(raw) {
+  if (!raw) return {};
+  try {
+    const obj = JSON.parse(raw);
+    if (obj && typeof obj === "object") {
+      const limpio = {};
+      Object.entries(obj).forEach(([k, v]) => {
+        if (typeof v === "boolean") limpio[k] = v ? CUOTA_PROFE_MENSUAL : 0;
+        else limpio[k] = Math.max(0, Math.min(CUOTA_PROFE_MENSUAL, Number(v) || 0));
+      });
+      return limpio;
+    }
+  } catch {}
+  return {};
+}
+
 function verificarNotificacionDineroProfe() {
   if (!currentUser) return;
+  const ahora = new Date();
+  const horaActual = ahora.getHours() + ahora.getMinutes() / 60;
   const { iso, diffDias } = proximoPrimerSabado();
-  if ([3, 2, 0].includes(diffDias)) {
-    const keyNotif = `gape_profe_notif_${iso}_${diffDias}`;
+
+  // 3, 2, 1 y 0 días antes, alrededor de las 10:00 a. m. (desde las 10:00 en adelante)
+  if ([3, 2, 1, 0].includes(diffDias) && horaActual >= 10) {
+    const keyNotif = `gape_profe_notif_10am_${iso}_${diffDias}`;
     if (!localStorage.getItem(keyNotif)) {
       const texto = diffDias === 0
-        ? "¡Hoy es primer sábado de mes! Recuerda entregar el Dinero Profe (pasajes)."
-        : `Faltan ${diffDias} días para el primer sábado de mes: recuerda el Dinero Profe (pasajes).`;
+        ? "¡Hoy es primer sábado de mes (10:00 a. m.)! Recuerda entregar el Dinero Profe ($20.000 c/u)."
+        : diffDias === 1
+          ? "Mañana es primer sábado de mes: recordatorio de las 10:00 a. m. para el Dinero Profe ($20.000 c/u)."
+          : `Faltan ${diffDias} días para el primer sábado de mes: recordatorio de las 10:00 a. m. para el Dinero Profe ($20.000 c/u).`;
       toast("💰 " + texto);
-      dispararNotificacionEmergente("GAPE — Recordatorio Dinero Profe", texto);
+      dispararNotificacionEmergente("GAPE · Recordatorio Dinero Profe (10:00 a. m.)", texto);
       localStorage.setItem(keyNotif, "1");
     }
   }
@@ -1096,7 +1139,47 @@ $("btn-delete-ev").onclick = async () => {
   } catch { toast("Sin conexión"); }
 };
 
-/* ---------- Finanzas y menú desplegable "Pagar" (solo con acceso de líder) ---------- */
+/* ---------- Finanzas: Dinero Profe ($20.000 c/u, pago parcial o total, barra de progreso total) ---------- */
+async function guardarPagosProfeEnSheet({ usuario, mesId, sabIso, nuevoMontoUsuario, movTexto }) {
+  const rows = state.finanzas.slice(1).map((r, i) => ({ fila: i + 2, r }));
+  const found = rows.find(x => String(x.r[0]).trim() === mesId);
+  const pagosMap = parsearMapaPagosProfe(found && found.r[7]);
+  pagosMap[usuario] = Math.max(0, Math.min(CUOTA_PROFE_MENSUAL, Number(nuevoMontoUsuario) || 0));
+
+  const activos = state.lideres.slice(1).filter(r => String(r[5]).trim() === "Activo");
+  const totalMetaMes = activos.length * CUOTA_PROFE_MENSUAL;
+  const totalRecaudado = activos.reduce((acc, l) => {
+    const u = String(l[0]).trim();
+    return acc + Math.max(0, Math.min(CUOTA_PROFE_MENSUAL, Number(pagosMap[u]) || 0));
+  }, 0);
+
+  toast("Guardando pago en Finanzas…");
+  try {
+    const d = await api({
+      action: "guardarFinanza",
+      fila: found ? found.fila : "",
+      id: mesId,
+      tipo: "DineroProfe",
+      nombre: `Dinero Profe - ${sabIso}`,
+      metaMonto: totalMetaMes,
+      actualMonto: totalRecaudado,
+      fechaRegistro: keyOf(new Date()),
+      responsable: currentUser[0],
+      notasPagos: JSON.stringify(pagosMap),
+      nuevoMovimiento: movTexto || ""
+    });
+    if (d.status === "ok") {
+      if (pagosMap[usuario] >= CUOTA_PROFE_MENSUAL) lanzarConfetiNotificacion(48);
+      toast("Pago actualizado ✓");
+      await cargarDatos(false);
+    } else {
+      toast(d.message || "Error al guardar pago");
+    }
+  } catch {
+    toast("Sin conexión");
+  }
+}
+
 function renderFinanzas() {
   if (!currentUser) {
     $("profe-card").innerHTML = "";
@@ -1113,22 +1196,28 @@ function renderFinanzas() {
 
   const { fecha: sabDate, iso: sabIso, diffDias } = proximoPrimerSabado();
   const mesId = "PRF-" + sabIso.slice(0, 7);
-  let regProfe = rows.find(x => x.tipo === "DineroProfe" && x.id === mesId) || rows.find(x => x.tipo === "DineroProfe");
-  let pagosMap = {};
-  try { pagosMap = regProfe && regProfe.notasPagos ? JSON.parse(regProfe.notasPagos) : {}; } catch { pagosMap = {}; }
+  const regProfe = rows.find(x => x.tipo === "DineroProfe" && x.id === mesId) || rows.find(x => x.tipo === "DineroProfe");
+  const pagosMap = parsearMapaPagosProfe(regProfe && regProfe.notasPagos);
 
   const activos = state.lideres.slice(1).filter(r => String(r[5]).trim() === "Activo");
   const fechaTxt = sabDate.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
-  const avisoDias = diffDias === 0 ? "¡ES HOY!" : (diffDias <= 3 ? `¡Faltan ${diffDias} días!` : `Faltan ${diffDias} días`);
+  const avisoDias = diffDias === 0 ? "¡ES HOY!" : ([3, 2, 1].includes(diffDias) ? `¡Faltan ${diffDias} día${diffDias === 1 ? "" : "s"}!` : `Faltan ${diffDias} días`);
   const pagoInfo = obtenerDatosPagoProfe();
+
+  const totalMetaMes = Math.max(CUOTA_PROFE_MENSUAL, activos.length * CUOTA_PROFE_MENSUAL);
+  const totalRecaudado = activos.reduce((acc, l) => {
+    const u = String(l[0]).trim();
+    return acc + Math.max(0, Math.min(CUOTA_PROFE_MENSUAL, Number(pagosMap[u]) || 0));
+  }, 0);
+  const pctTotal = totalMetaMes > 0 ? Math.min(100, Math.round((totalRecaudado / totalMetaMes) * 100)) : 0;
 
   $("profe-card").innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <div class="k">Recordatorio fijo · Primer sábado de mes</div>
+      <div class="k">Recordatorio fijo · Primer sábado de mes · 10:00 a. m.</div>
       <span class="chip" style="background:#FF7A00">${esc(avisoDias)}</span>
     </div>
-    <h2 style="margin-top:4px">Dinero Profe (Pasajes)</h2>
-    <p class="muted">Próxima fecha: <b>${esc(fechaTxt)}</b> · Alertas 3 días antes, 2 días antes y el mismo día.</p>
+    <h2 style="margin-top:4px">Dinero Profe (Pasajes) · ${cop(CUOTA_PROFE_MENSUAL)} c/u</h2>
+    <p class="muted">Próxima fecha: <b>${esc(fechaTxt)}</b> · Avisos 3, 2, 1 día antes y el mismo día a las 10:00 a. m.</p>
 
     <details class="pagar-box">
       <summary>
@@ -1169,19 +1258,39 @@ function renderFinanzas() {
     <div style="margin-top:10px">
       ${activos.map(l => {
         const u = String(l[0]).trim();
-        const pagado = !!pagosMap[u];
+        const abonado = Math.max(0, Math.min(CUOTA_PROFE_MENSUAL, Number(pagosMap[u]) || 0));
+        const completo = abonado >= CUOTA_PROFE_MENSUAL;
+        const parcial = abonado > 0 && abonado < CUOTA_PROFE_MENSUAL;
         const esYo = u.toLowerCase() === String(currentUser[0]).toLowerCase().trim();
+        const chipColor = completo ? "#2E7D32" : (parcial ? "#FF7A00" : "rgba(255,255,255,.18)");
+        const chipTxt = completo ? `✅ ${cop(abonado)} / ${cop(CUOTA_PROFE_MENSUAL)}` : (parcial ? `⏳ ${cop(abonado)} / ${cop(CUOTA_PROFE_MENSUAL)}` : `Pendiente (${cop(0)})`);
+
         return `<div class="pay-row">
           <div style="display:flex;align-items:center;gap:8px">
             <span class="av" style="width:30px;height:30px;font-size:.7rem;background:${esc(colorDeLider(u))}">${esc(ini(u))}</span>
-            <div><strong>${esc(l[1])}</strong><div class="muted" style="font-size:.72rem">${esc(u)}</div></div>
+            <div>
+              <strong>${esc(l[1])}</strong>
+              <div class="muted" style="font-size:.72rem">${esc(u)} · <span style="color:#fff;font-weight:700">${cop(abonado)}</span> de ${cop(CUOTA_PROFE_MENSUAL)}</div>
+            </div>
           </div>
-          ${esYo
-            ? `<button class="btn sm ${pagado ? "s" : ""}" data-toggle-profe="${esc(u)}" data-mes-id="${esc(mesId)}" data-sab-iso="${esc(sabIso)}">${pagado ? "✅ Listo (Pagado)" : "Marcar Listo"}</button>`
-            : `<span class="chip" style="background:${pagado ? "#2E7D32" : "rgba(255,255,255,.18)"}">${pagado ? "✅ Pagó" : "Pendiente"}</span>`
-          }
+          <div class="pay-actions">
+            <span class="chip" style="background:${chipColor}">${esc(chipTxt)}</span>
+            ${esYo ? `
+              ${!completo ? `<button class="btn sm" data-pagar-total="${esc(u)}" data-mes-id="${esc(mesId)}" data-sab-iso="${esc(sabIso)}">Pague total</button>` : ""}
+              ${!completo ? `<button class="btn sm s" data-pagar-parcial="${esc(u)}" data-abonado="${abonado}" data-mes-id="${esc(mesId)}" data-sab-iso="${esc(sabIso)}">Pago parcial</button>` : ""}
+              ${abonado > 0 ? `<button class="btn sm s" data-reset-profe="${esc(u)}" data-mes-id="${esc(mesId)}" data-sab-iso="${esc(sabIso)}" title="Reiniciar monto">↺</button>` : ""}
+            ` : ""}
+          </div>
         </div>`;
       }).join("")}
+    </div>
+
+    <div class="profe-total-box">
+      <div class="profe-total-head">
+        <span style="font-size:.82rem;font-weight:700">Total recaudado del mes (${activos.length} líder${activos.length === 1 ? "" : "es"} × ${cop(CUOTA_PROFE_MENSUAL)})</span>
+        <span style="font-size:.88rem;font-weight:800;color:var(--o2)">${cop(totalRecaudado)} / ${cop(totalMetaMes)} (${pctTotal}%)</span>
+      </div>
+      <div class="profe-pbar"><i style="width:${pctTotal}%"></i></div>
     </div>
   `;
 
@@ -1261,27 +1370,47 @@ $("v-fin").addEventListener("click", async e => {
     return;
   }
 
-  const btnProfe = e.target.closest("[data-toggle-profe]");
-  if (btnProfe) {
-    const u = btnProfe.dataset.toggleProfe, mesId = btnProfe.dataset.mesId, sabIso = btnProfe.dataset.sabIso;
-    const rows = state.finanzas.slice(1).map((r, i) => ({ fila: i + 2, r }));
-    const found = rows.find(x => String(x.r[0]).trim() === mesId);
-    let pagosMap = {};
-    try { pagosMap = found && found.r[7] ? JSON.parse(found.r[7]) : {}; } catch { pagosMap = {}; }
-    pagosMap[u] = !pagosMap[u];
-    toast("Actualizando estado de pago…");
-    try {
-      const d = await api({
-        action: "guardarFinanza", fila: found ? found.fila : "", id: mesId, tipo: "DineroProfe",
-        nombre: `Dinero Profe - ${sabIso}`, metaMonto: 0, actualMonto: Object.values(pagosMap).filter(Boolean).length,
-        fechaRegistro: keyOf(new Date()), responsable: currentUser[0], notasPagos: JSON.stringify(pagosMap)
-      });
-      if (d.status === "ok") {
-        if (pagosMap[u]) lanzarConfetiNotificacion(45);
-        toast(pagosMap[u] ? "¡Marcado como pagado! ✓" : "Marcado como pendiente");
-        await cargarDatos(false);
-      }
-    } catch { toast("Sin conexión"); }
+  const btnTotal = e.target.closest("[data-pagar-total]");
+  if (btnTotal) {
+    const u = btnTotal.dataset.pagarTotal;
+    const mesId = btnTotal.dataset.mesId;
+    const sabIso = btnTotal.dataset.sabIso;
+    await guardarPagosProfeEnSheet({
+      usuario: u,
+      mesId,
+      sabIso,
+      nuevoMontoUsuario: CUOTA_PROFE_MENSUAL,
+      movTexto: `Pago total ${cop(CUOTA_PROFE_MENSUAL)} por ${u} (${keyOf(new Date())})`
+    });
+    return;
+  }
+
+  const btnParcial = e.target.closest("[data-pagar-parcial]");
+  if (btnParcial) {
+    const u = btnParcial.dataset.pagarParcial;
+    const abonado = Number(btnParcial.dataset.abonado) || 0;
+    const restante = Math.max(0, CUOTA_PROFE_MENSUAL - abonado);
+    $("pp-parcial-user").value = u;
+    $("pp-parcial-mes-id").value = btnParcial.dataset.mesId;
+    $("pp-parcial-sab-iso").value = btnParcial.dataset.sabIso;
+    $("pp-parcial-sub").textContent = `${u} · Abonado actual: ${cop(abonado)} de ${cop(CUOTA_PROFE_MENSUAL)} (Restan ${cop(restante)})`;
+    $("pp-parcial-monto").value = restante > 0 ? Math.min(10000, restante) : "";
+    $("btn-confirm-parcial").dataset.restante = String(restante);
+    $("ov-pago-parcial").classList.add("on");
+    return;
+  }
+
+  const btnReset = e.target.closest("[data-reset-profe]");
+  if (btnReset) {
+    const u = btnReset.dataset.resetProfe;
+    if (!confirm(`¿Reiniciar el abono de ${u} a $0 en este mes?`)) return;
+    await guardarPagosProfeEnSheet({
+      usuario: u,
+      mesId: btnReset.dataset.mesId,
+      sabIso: btnReset.dataset.sabIso,
+      nuevoMontoUsuario: 0,
+      movTexto: `Reinicio de abono de ${u} a $0 (${keyOf(new Date())})`
+    });
     return;
   }
 
@@ -1339,6 +1468,40 @@ $("v-fin").addEventListener("click", async e => {
     } catch { toast("Sin conexión"); }
   }
 });
+
+$("ov-pago-parcial").addEventListener("click", e => {
+  const preset = e.target.closest("[data-preset-monto]");
+  if (preset) {
+    const val = preset.dataset.presetMonto;
+    const restante = Number($("btn-confirm-parcial").dataset.restante) || 0;
+    $("pp-parcial-monto").value = val === "restante" ? restante : Math.min(restante, Number(val) || 0);
+  }
+});
+
+$("btn-confirm-parcial").onclick = async () => {
+  if (!currentUser) return;
+  const u = $("pp-parcial-user").value;
+  const mesId = $("pp-parcial-mes-id").value;
+  const sabIso = $("pp-parcial-sab-iso").value;
+  const abono = Number($("pp-parcial-monto").value) || 0;
+  if (abono <= 0) return toast("Ingresa un monto mayor a $0");
+
+  const rows = state.finanzas.slice(1).map((r, i) => ({ fila: i + 2, r }));
+  const found = rows.find(x => String(x.r[0]).trim() === mesId);
+  const pagosMap = parsearMapaPagosProfe(found && found.r[7]);
+  const actualLider = Math.max(0, Math.min(CUOTA_PROFE_MENSUAL, Number(pagosMap[u]) || 0));
+  const nuevoTotalLider = Math.min(CUOTA_PROFE_MENSUAL, actualLider + abono);
+  const aplicadoReal = nuevoTotalLider - actualLider;
+
+  $("ov-pago-parcial").classList.remove("on");
+  await guardarPagosProfeEnSheet({
+    usuario: u,
+    mesId,
+    sabIso,
+    nuevoMontoUsuario: nuevoTotalLider,
+    movTexto: `Abono parcial +${cop(aplicadoReal)} por ${u} (${keyOf(new Date())}) -> ${cop(nuevoTotalLider)}/${cop(CUOTA_PROFE_MENSUAL)}`
+  });
+};
 
 $("btn-close-qr").onclick = () => $("ov-qr-zoom").classList.remove("on");
 
