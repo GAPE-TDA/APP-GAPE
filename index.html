@@ -111,8 +111,8 @@ details.acc-block[open] summary .chev{transform:rotate(180deg)}
 .pagar-field{margin-bottom:8px;font-size:.8rem}
 .pagar-field small{display:block;font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--o2);font-weight:700}
 .copy-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.18);color:#fff;font-size:.68rem;font-weight:700;margin-left:6px}
-.qr-thumb{width:92px;height:92px;border-radius:14px;background:#fff;padding:5px;object-fit:contain;cursor:zoom-in;border:2px solid var(--o2);display:block}
-.qr-empty{width:92px;height:92px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-size:.68rem;color:rgba(255,255,255,.78);padding:6px}
+.qr-thumb{width:90px;height:90px;border-radius:14px;background:#fff;padding:5px;object-fit:contain;cursor:zoom-in;border:2px solid var(--o2);display:block}
+.qr-empty{width:90px;height:90px;border-radius:14px;border:1.5px dashed rgba(255,255,255,.4);display:grid;place-items:center;text-align:center;font-size:.68rem;color:rgba(255,255,255,.78);padding:6px}
 .hist-list{margin-top:6px;padding:8px 10px;background:var(--cream);border-radius:12px;font-size:.72rem;color:var(--muted)}
 .hist-list div{padding:2px 0;border-bottom:1px dashed var(--line)}
 .hist-list div:last-child{border-bottom:0}
@@ -135,7 +135,7 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
 .ov.on{opacity:1;pointer-events:auto}
 .sheet{background:#fff;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
 .ov.on .sheet{transform:none}
-.grab{width:42px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.grab{width:42px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 14px}
 .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:99px;font-size:.8rem;font-weight:600;z-index:80;opacity:0;pointer-events:none;transition:.35s;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(min-width:860px){
@@ -221,7 +221,7 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
     <div id="leader-meetings"></div>
   </section>
 
-  <!-- FINANZAS DEL MINISTERIO -->
+  <!-- FINANZAS DEL MINISTERIO (SOLO LÍDERES) -->
   <section class="view" id="v-fin">
     <div class="card alert-profe" id="profe-card"></div>
     <div class="card">
@@ -248,7 +248,7 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
     </div>
   </section>
 
-  <!-- INFORMACIÓN -->
+  <!-- INFORMACIÓN PÚBLICA -->
   <section class="view" id="v-info">
     <div class="card prof">
       <div class="ring"><span><svg width="34" height="44"><use href="#flame"/></svg></span></div>
@@ -390,14 +390,14 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
 <!-- MODAL EDITAR DATOS PAGO PROFE -->
 <div class="ov" id="ov-pago-profe"><div class="sheet"><div class="grab"></div>
   <h2>Datos de pago · Dinero Profe</h2>
-  <p class="muted" style="margin-top:4px">Configura el destinatario, llave, número de Nequi y sube la imagen del código QR.</p>
-  <label for="pp-nombre">Nombre del titular</label>
-  <input id="pp-nombre" placeholder="Ej. Nombre completo" />
-  <label for="pp-llave">Llave (Bre-B / Redeban / Transfiya)</label>
-  <input id="pp-llave" placeholder="Ej. @llave o correo o celular" />
+  <p class="muted" style="margin-top:4px">Configura nombre, llave, número de Nequi y sube la imagen del código QR.</p>
+  <label for="pp-nombre">Nombre</label>
+  <input id="pp-nombre" placeholder="Nombre del destinatario" />
+  <label for="pp-llave">Llave</label>
+  <input id="pp-llave" placeholder="Llave de transferencia" />
   <label for="pp-nequi">Número de Nequi</label>
-  <input id="pp-nequi" type="tel" placeholder="Ej. 300 000 0000" />
-  <label for="pp-qr-file">Cargar imagen del código QR</label>
+  <input id="pp-nequi" type="tel" placeholder="Número de Nequi" />
+  <label for="pp-qr-file">Código QR (cargar imagen)</label>
   <input id="pp-qr-file" type="file" accept="image/*" />
   <div id="pp-qr-preview-box" style="margin-top:10px;text-align:center"></div>
   <button class="btn w" id="btn-save-pago-profe">Guardar datos de pago</button>
@@ -491,14 +491,14 @@ $("btn-install").onclick = async () => {
 /* ---------- Verificación de usuario ---------- */
 function confirmarConUsuario(etiquetaAccion) {
   if (!currentUser || !currentUser[0]) {
-    toast("Debes tener una sesión iniciada");
+    toast("Solo disponible con acceso de líder");
     return false;
   }
   const usuarioEsperado = String(currentUser[0]).trim();
-  const ingresado = prompt(`Verificación para ${etiquetaAccion}:\nEscribe tu usuario exacto (${usuarioEsperado}) para confirmar:`);
+  const ingresado = prompt(`Confirmación de usuario para ${etiquetaAccion}:\nEscribe tu usuario exacto (${usuarioEsperado}) para continuar:`);
   if (ingresado === null) return false;
   if (ingresado.trim().toLowerCase() !== usuarioEsperado.toLowerCase()) {
-    toast("El usuario no coincide. Acción cancelada.");
+    toast("Confirmación incorrecta. Acción cancelada.");
     return false;
   }
   return true;
@@ -576,22 +576,22 @@ function colorDeLider(usuario) {
   return "#0B2A4A";
 }
 
-/* ---------- Datos de Pago al Profesor (desde Info_Publica) ---------- */
+/* ---------- Datos de Pago al Profesor (solo en Finanzas con sesión de líder) ---------- */
 function obtenerDatosPagoProfe() {
   const map = { nombre: "", llave: "", nequi: "", qr: "" };
   state.info.slice(1).forEach(([campo, valor]) => {
-    const c = String(campo || "").trim();
+    const c = String(campo || "").trim().toLowerCase();
     const v = String(valor || "").trim();
-    if (c === "Pago_Profe_Nombre") map.nombre = v;
-    if (c === "Pago_Profe_Llave") map.llave = v;
-    if (c === "Pago_Profe_Nequi") map.nequi = v;
-    if (c === "Pago_Profe_QR") map.qr = v;
+    if (c === "pago_profe_nombre") map.nombre = v;
+    if (c === "pago_profe_llave") map.llave = v;
+    if (c === "pago_profe_nequi") map.nequi = v;
+    if (c === "pago_profe_qr") map.qr = v;
   });
   return map;
 }
 
 function setCampoInfoLocal(campo, valor) {
-  const idx = state.info.findIndex(r => String(r[0] || "").trim() === campo);
+  const idx = state.info.findIndex(r => String(r[0] || "").trim().toLowerCase() === campo.toLowerCase());
   if (idx >= 0) state.info[idx][1] = valor;
   else state.info.push([campo, valor]);
 }
@@ -968,9 +968,14 @@ $("btn-delete-ev").onclick = async () => {
   } catch { toast("Sin conexión"); }
 };
 
-/* ---------- Finanzas y apartado desplegable "Pagar" ---------- */
+/* ---------- Finanzas y menú desplegable "Pagar" (solo con acceso de líder) ---------- */
 function renderFinanzas() {
-  if (!currentUser) return;
+  if (!currentUser) {
+    $("profe-card").innerHTML = "";
+    $("fin-metas").innerHTML = "";
+    $("fin-fondos").innerHTML = "";
+    return;
+  }
   const rows = state.finanzas.slice(1).map((r, i) => ({
     fila: i + 2, id: String(r[0] || "").trim(), tipo: String(r[1] || "").trim(),
     nombre: String(r[2] || "").trim(), metaMonto: Number(r[3]) || 0, actualMonto: Number(r[4]) || 0,
@@ -999,7 +1004,7 @@ function renderFinanzas() {
 
     <details class="pagar-box">
       <summary>
-        <span>💳 Pagar (Datos y QR de transferencia)</span>
+        <span>Pagar</span>
         <span style="font-size:.78rem;color:var(--o2)">Desplegar ▾</span>
       </summary>
       <div class="pagar-grid">
@@ -1026,11 +1031,11 @@ function renderFinanzas() {
         <div>
           ${pagoInfo.qr
             ? `<img class="qr-thumb" id="btn-zoom-qr" src="${esc(pagoInfo.qr)}" alt="QR de pago" title="Toca para agrandar" /><div class="muted" style="font-size:.64rem;text-align:center;margin-top:4px">Toca para agrandar</div>`
-            : `<div class="qr-empty">Sin QR cargado</div>`
+            : `<div class="qr-empty">Sin QR</div>`
           }
         </div>
       </div>
-      <button type="button" class="btn sm s w" id="btn-edit-pago-profe" style="margin-top:10px">✎ Editar datos de pago y QR</button>
+      <button type="button" class="btn sm s w" id="btn-edit-pago-profe" style="margin-top:10px">✎ Editar datos y QR</button>
     </details>
 
     <div style="margin-top:10px">
@@ -1095,6 +1100,8 @@ function renderFinanzas() {
 }
 
 $("v-fin").addEventListener("click", async e => {
+  if (!currentUser) return toast("Solo disponible con acceso de líder");
+
   const btnCopy = e.target.closest("[data-copy-txt]");
   if (btnCopy) {
     try { await navigator.clipboard.writeText(btnCopy.dataset.copyTxt); toast("Copiado al portapapeles ✓"); } catch { toast("No se pudo copiar"); }
@@ -1112,7 +1119,7 @@ $("v-fin").addEventListener("click", async e => {
   }
 
   if (e.target.closest("#btn-edit-pago-profe")) {
-    if (!confirmarConUsuario("editar los datos de pago del profesor")) return;
+    if (!confirmarConUsuario("editar los datos de pago y QR")) return;
     const pagoInfo = obtenerDatosPagoProfe();
     qrTempBase64 = undefined;
     $("pp-nombre").value = pagoInfo.nombre;
@@ -1120,7 +1127,7 @@ $("v-fin").addEventListener("click", async e => {
     $("pp-nequi").value = pagoInfo.nequi;
     $("pp-qr-file").value = "";
     $("pp-qr-preview-box").innerHTML = pagoInfo.qr
-      ? `<img src="${esc(pagoInfo.qr)}" alt="QR actual" style="width:120px;height:120px;object-fit:contain;border-radius:12px;border:1px solid var(--line)" />`
+      ? `<img src="${esc(pagoInfo.qr)}" alt="QR actual" style="width:110px;height:110px;object-fit:contain;border-radius:12px;border:1px solid var(--line)" />`
       : `<span class="muted">Sin imagen QR cargada aún</span>`;
     $("ov-pago-profe").classList.add("on");
     return;
@@ -1205,7 +1212,7 @@ $("pp-qr-file").onchange = async e => {
   try {
     toast("Procesando imagen QR…");
     qrTempBase64 = await comprimirImagenQR(file);
-    $("pp-qr-preview-box").innerHTML = `<img src="${esc(qrTempBase64)}" alt="Nuevo QR" style="width:120px;height:120px;object-fit:contain;border-radius:12px;border:1px solid var(--line)" />`;
+    $("pp-qr-preview-box").innerHTML = `<img src="${esc(qrTempBase64)}" alt="Nuevo QR" style="width:110px;height:110px;object-fit:contain;border-radius:12px;border:1px solid var(--line)" />`;
     toast("QR listo para guardar ✓");
   } catch {
     toast("No se pudo leer la imagen");
@@ -1213,7 +1220,7 @@ $("pp-qr-file").onchange = async e => {
 };
 
 $("btn-save-pago-profe").onclick = async () => {
-  if (!currentUser) return;
+  if (!currentUser) return toast("Solo disponible con acceso de líder");
   const nombre = $("pp-nombre").value.trim();
   const llave = $("pp-llave").value.trim();
   const nequi = $("pp-nequi").value.trim();
@@ -1230,8 +1237,9 @@ $("btn-save-pago-profe").onclick = async () => {
       if (qrTempBase64 !== undefined) setCampoInfoLocal("Pago_Profe_QR", qrTempBase64);
       guardarCacheLocal();
       renderFinanzas();
+      renderInfo();
       $("ov-pago-profe").classList.remove("on");
-      toast("Datos de pago actualizados ✓");
+      toast("Datos de pago guardados ✓");
     } else {
       toast(d.message || "Error al guardar datos de pago");
     }
@@ -1277,9 +1285,21 @@ $("btn-save-fin").onclick = async () => {
   } catch { toast("Sin conexión"); }
 };
 
-/* ---------- Información pública ---------- */
+/* ---------- Información pública (excluye datos privados de pago) ---------- */
+const CAMPOS_OCULTOS_INFO = new Set([
+  "mision",
+  "vision",
+  "link_ubicacion",
+  "link_instagram",
+  "link_google_forms",
+  "pago_profe_nombre",
+  "pago_profe_llave",
+  "pago_profe_nequi",
+  "pago_profe_qr"
+]);
+
 function renderInfo() {
-  const rows = state.info.slice(1).filter(r => r[0]);
+  const rows = state.info.slice(1).filter(r => r && String(r[0] || "").trim());
   let mapUrl = MAP_LINK_DEFAULT, igUrl = IG_LINK_DEFAULT, igHandle = "@GAPE.TDA";
 
   rows.forEach(([campo, valor]) => {
@@ -1295,7 +1315,7 @@ function renderInfo() {
   let h = "";
   rows.forEach(([campo, valor], i) => {
     const c = String(campo || "").trim();
-    if (["Mision", "Vision", "Link_Ubicacion", "Link_Instagram", "Link_Google_Forms", "Pago_Profe_Nombre", "Pago_Profe_Llave", "Pago_Profe_Nequi", "Pago_Profe_QR"].includes(c)) return;
+    if (CAMPOS_OCULTOS_INFO.has(c.toLowerCase())) return;
     const v = String(valor || "—");
 
     if (c === "Ubicacion") {
@@ -1453,7 +1473,6 @@ function renderLeaders() {
   const usuariosActivosSet = new Set(activos.map(l => String(l[0]).trim().toLowerCase()));
   const jovConFila = state.jovenes.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[2]);
 
-  // Cumpleaños del mes actual
   const hoy = new Date();
   const mesActual = hoy.getMonth() + 1;
   const diaActual = hoy.getDate();
