@@ -99,6 +99,10 @@ details.acc-block[open] summary .chev{transform:rotate(180deg)}
 .alert-profe .muted{color:rgba(255,255,255,.78)}
 .pay-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.14)}
 .map-frame{width:100%;height:200px;border:0;border-radius:14px;margin-top:10px;display:block}
+.ig-preview{margin-top:10px;border:1px solid var(--line);border-radius:16px;padding:14px;background:linear-gradient(135deg,#fff8f0,#f5f6f8)}
+.ig-head{display:flex;align-items:center;gap:12px}
+.ig-ring{width:54px;height:54px;border-radius:50%;padding:2.5px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:grid;place-items:center;flex:none}
+.ig-ring>span{width:100%;height:100%;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.9rem;border:2px solid #fff}
 .fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--grad);color:#fff;display:none;place-items:center;box-shadow:0 8px 22px rgba(255,122,0,.45);z-index:15;transition:transform .2s}
 .fab.on{display:grid;animation:pop .4s}
 .fab:active{transform:scale(.88)}
@@ -162,7 +166,7 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
   <svg class="logo-w" viewBox="0 0 420 120" style="height:36px;width:auto" aria-label="GAPE"><use href="#gape-wordmark"/></svg>
   <div class="top-right">
     <button class="icon-btn" id="btn-refresh" aria-label="Actualizar datos" title="Actualizar datos"><svg class="i" style="width:19px;height:19px"><use href="#i-refresh"/></svg></button>
-    <button class="icon-btn" id="btn-notify" aria-label="Notificaciones" title="Activar notificaciones"><svg class="i" style="width:19px;height:19px"><use href="#i-bell"/></svg></button>
+    <button class="icon-btn" id="btn-notify" aria-label="Notificaciones" title="Activar notificaciones y sonido"><svg class="i" style="width:19px;height:19px"><use href="#i-bell"/></svg></button>
     <button class="me" id="me" aria-label="Mi cuenta">GA</button>
   </div>
 </header>
@@ -170,8 +174,18 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
 <main>
   <div class="stories" id="stories"></div>
 
-  <!-- CALENDARIO GENERAL -->
+  <!-- CALENDARIO GENERAL + EVENTOS ESPECÍFICOS POR GRUPO/LÍDER -->
   <section class="view on" id="v-cal">
+    <div class="card">
+      <label for="filtro-grupo" style="margin-top:0">Ver eventos de grupo / líder específico</label>
+      <select id="filtro-grupo">
+        <option value="">Todos los eventos generales</option>
+        <option value="@tavo">Grupo @tavo (Gustavo Aular)</option>
+        <option value="@mafep">Grupo @mafep (María Fernanda)</option>
+        <option value="@valevalss">Grupo @valevalss (Valeria Grey)</option>
+        <option value="@JulitoVergara">Grupo @JulitoVergara (Julio Vergara)</option>
+      </select>
+    </div>
     <div class="card">
       <div class="mh">
         <button class="arr" id="prev" aria-label="Mes anterior"><svg class="i"><use href="#i-l"/></svg></button>
@@ -188,20 +202,17 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
   <!-- CALENDARIO SOLO LÍDERES -->
   <section class="view" id="v-lid-cal">
     <div class="card">
-      <div class="k">Solo líderes · Reuniones y coordinación</div>
+      <div class="k">Solo líderes · Reuniones y grupos específicos</div>
       <h2 style="margin-top:4px">Calendario de Líderes</h2>
-      <p class="muted">Espacio privado para organizar reuniones de líderes, ensayos, logística y seguimiento.</p>
-      <button class="btn w" id="btn-new-leader-ev"><svg class="i" style="width:18px;height:18px"><use href="#i-plus"/></svg>Programar reunión de líderes</button>
+      <p class="muted">Crea reuniones de líderes o eventos dirigidos a un grupo/líder específico.</p>
+      <button class="btn w" id="btn-new-leader-ev"><svg class="i" style="width:18px;height:18px"><use href="#i-plus"/></svg>Programar reunión o evento específico</button>
     </div>
     <div id="leader-meetings"></div>
   </section>
 
-  <!-- FINANZAS DEL MINISTERIO (SOLO LÍDERES) -->
+  <!-- FINANZAS DEL MINISTERIO -->
   <section class="view" id="v-fin">
-    <!-- Recordatorio fijo primer sábado de mes: Dinero Profe -->
     <div class="card alert-profe" id="profe-card"></div>
-
-    <!-- Metas de ahorro con barra de progreso -->
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
         <div>
@@ -213,8 +224,6 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
       <p class="muted" style="margin-top:4px">Registra abonos y observa cuánto falta para cumplir cada meta del ministerio.</p>
       <div id="fin-metas" style="margin-top:8px"></div>
     </div>
-
-    <!-- Todos los fondos editables -->
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
         <div>
@@ -242,14 +251,13 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
     <div id="info"></div>
   </section>
 
-  <!-- LÍDERES Y ASISTENCIAS (PRIVADO) -->
+  <!-- LÍDERES Y ASISTENCIAS -->
   <section class="view" id="v-lid">
     <div class="card">
       <div class="k">Directorio por rol · Selecciona un líder para ver sus jóvenes a cargo</div>
       <h2 style="margin-top:4px">Líderes y Jóvenes a Cargo</h2>
       <div id="lid-roles" style="margin-top:6px"></div>
     </div>
-
     <div class="card">
       <h3>Asignar líder a un joven</h3>
       <p class="muted">Al asignar un joven, sus datos pasan automáticamente a la pestaña del líder en Sheets.</p>
@@ -257,8 +265,6 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
       <label for="sel-lider">Líder asignado</label><select id="sel-lider"></select>
       <button class="btn w" id="btn-assign">Asignar</button>
     </div>
-
-    <!-- Desplegable: Asistencia de Líderes (cerrado por defecto) -->
     <div class="card">
       <details class="acc-block">
         <summary>
@@ -269,8 +275,6 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
         <div id="all-leaders-list" style="margin-top:8px"></div>
       </details>
     </div>
-
-    <!-- Desplegable: Lista y Asistencia de Jóvenes (oculta hasta seleccionarla) -->
     <div class="card">
       <details class="acc-block">
         <summary>
@@ -281,12 +285,10 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
         <div id="youth" style="margin-top:8px"></div>
       </details>
     </div>
-
-    <!-- Acceso directo a la Base de Datos en Google Sheets -->
     <div class="card">
       <div class="k">Base de datos sincronizada</div>
       <h3 style="margin-top:4px">Google Sheets — datos GAPE (Respuestas)</h3>
-      <p class="muted">Abre directamente el archivo en donde se guardan las listas generales, pestañas por líder y finanzas.</p>
+      <p class="muted">Abre directamente el archivo donde se guardan las listas generales, pestañas por líder y finanzas.</p>
       <a class="btn w" href="https://docs.google.com/spreadsheets/d/1cJ_72XnDQpYbXwfSEFDF4NRc0n0QwFrzZdIwxYEXF5w/edit?usp=sharing" target="_blank" rel="noopener">Abrir Base de Datos en Sheets ↗</a>
     </div>
   </section>
@@ -330,21 +332,26 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
   <button data-v="acc"><svg class="i"><use href="#i-user"/></svg><span>Acceso</span></button>
 </nav>
 
-<!-- Hoja: detalle del día -->
 <div class="ov" id="ov-day"><div class="sheet"><div class="grab"></div><h2 id="day-title" style="text-transform:capitalize"></h2><div id="day-body"></div></div></div>
 
-<!-- Hoja: editor de evento -->
 <div class="ov" id="ov-ed"><div class="sheet"><div class="grab"></div>
   <h2 id="ed-title">Nuevo evento</h2>
   <input type="hidden" id="ev-fila" /><input type="hidden" id="ev-id" /><input type="hidden" id="ev-solo-lideres" value="0" />
   <label for="ev-fecha">Fecha</label><input id="ev-fecha" type="date" />
   <label for="ev-hora">Hora</label><input id="ev-hora" type="time" />
   <label for="ev-actividad">Actividad</label><input id="ev-actividad" placeholder="Ej. Reunión de Líderes / Servicio" />
+  <label for="ev-grupo">Dirigido a (opcional para jóvenes sin cuenta)</label>
+  <select id="ev-grupo">
+    <option value="">General (todos)</option>
+    <option value="@tavo">Grupo @tavo</option>
+    <option value="@mafep">Grupo @mafep</option>
+    <option value="@valevalss">Grupo @valevalss</option>
+    <option value="@JulitoVergara">Grupo @JulitoVergara</option>
+  </select>
   <label for="ev-lugar">Lugar</label><input id="ev-lugar" placeholder="Ej. Auditorio / Apartamento" />
   <button class="btn w" id="btn-save">Guardar evento</button>
 </div></div>
 
-<!-- Hoja: editor de Finanzas (Fondos / Metas) -->
 <div class="ov" id="ov-fin"><div class="sheet"><div class="grab"></div>
   <h2 id="fin-ed-title">Editar registro financiero</h2>
   <input type="hidden" id="fin-fila" /><input type="hidden" id="fin-id" /><input type="hidden" id="fin-tipo" />
@@ -379,13 +386,73 @@ const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
 let currentUser = null, sel = null;
 let state = { info: [], eventos: [], lideres: [], jovenes: [], finanzas: [] };
 let cur = new Date(); cur.setDate(1);
-let lastKnownEventsSig = localStorage.getItem("gape_events_sig") || "";
+let swReg = null;
 
-function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2800); }
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 3200); }
 async function api(body, qs) {
   const r = body ? await fetch(API_URL, { method: "POST", body: JSON.stringify(body) }) : await fetch(`${API_URL}?${qs}`);
   return r.json();
 }
+
+/* ---------- Sonido propio de notificación GAPE (Web Audio API) ---------- */
+function sonarNotificacionGape() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notas = [587.33, 783.99, 987.77]; // D5 - G5 - B5 campana cálida
+    notas.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.12);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + idx * 0.12 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + idx * 0.12 + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.12);
+      osc.stop(ctx.currentTime + idx * 0.12 + 0.48);
+    });
+  } catch {}
+}
+
+/* ---------- Service Worker y Notificaciones Emergentes ---------- */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").then(reg => { swReg = reg; }).catch(() => {});
+  });
+}
+
+async function dispararNotificacionEmergente(titulo, cuerpo) {
+  sonarNotificacionGape();
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    if (swReg && swReg.showNotification) {
+      await swReg.showNotification(titulo, {
+        body: cuerpo,
+        icon: "./icon.svg",
+        badge: "./icon.svg",
+        vibrate: [200, 100, 200],
+        data: { url: "./" }
+      });
+    } else {
+      new Notification(titulo, { body: cuerpo, icon: "./icon.svg" });
+    }
+  } catch {}
+}
+
+async function solicitarNotificaciones() {
+  if (!("Notification" in window)) return toast("Este navegador no soporta notificaciones");
+  const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
+  if (perm === "granted") {
+    await dispararNotificacionEmergente("GAPE — Notificaciones activadas", "Sonará un tono GAPE y te avisaremos 1 día antes y 2 horas antes de cada evento.");
+    toast("Notificaciones y sonido activados ✓");
+  } else {
+    toast("Permiso de notificaciones no concedido");
+  }
+}
+$("btn-notify").onclick = solicitarNotificaciones;
 
 /* ---------- Color fijo permanente por líder ---------- */
 function colorDeLider(usuario) {
@@ -400,7 +467,7 @@ function colorDeLider(usuario) {
   return "#0B2A4A";
 }
 
-/* ---------- Recordatorio fijo Primer Sábado de Mes ("Dinero Profe") ---------- */
+/* ---------- Primer sábado de mes ("Dinero Profe") ---------- */
 function primerSabadoDelMes(year, month) {
   const d = new Date(year, month, 1);
   while (d.getDay() !== 6) d.setDate(d.getDate() + 1);
@@ -411,9 +478,7 @@ function proximoPrimerSabado() {
   const hoy = new Date();
   hoy.setHours(0, 0, 0, 0);
   let sab = primerSabadoDelMes(hoy.getFullYear(), hoy.getMonth());
-  if (sab < hoy) {
-    sab = primerSabadoDelMes(hoy.getFullYear(), hoy.getMonth() + 1);
-  }
+  if (sab < hoy) sab = primerSabadoDelMes(hoy.getFullYear(), hoy.getMonth() + 1);
   const diffDias = Math.round((sab - hoy) / 86400000);
   return { fecha: sab, iso: keyOf(sab), diffDias };
 }
@@ -428,37 +493,55 @@ function verificarNotificacionDineroProfe() {
         ? "¡Hoy es primer sábado de mes! Recuerda entregar el Dinero Profe (pasajes)."
         : `Faltan ${diffDias} días para el primer sábado de mes: recuerda el Dinero Profe (pasajes).`;
       toast("💰 " + texto);
-      if ("Notification" in window && Notification.permission === "granted") {
-        try { new Notification("GAPE — Recordatorio Dinero Profe", { body: texto, icon: "./icon.svg" }); } catch {}
-      }
+      dispararNotificacionEmergente("GAPE — Recordatorio Dinero Profe", texto);
       localStorage.setItem(keyNotif, "1");
     }
   }
 }
 
-/* ---------- Notificaciones generales ---------- */
-async function solicitarNotificaciones() {
-  if (!("Notification" in window)) return toast("Este navegador no soporta notificaciones");
-  if (Notification.permission === "granted") return toast("Notificaciones activas ✓");
-  const perm = await Notification.requestPermission();
-  toast(perm === "granted" ? "¡Notificaciones activadas! Te avisaremos de eventos y Dinero Profe." : "Permiso no concedido");
-}
-$("btn-notify").onclick = solicitarNotificaciones;
+/* ---------- Avisos de eventos: 1 día antes y 2 horas antes (generales y líderes) ---------- */
+function verificarAvisosEventos(eventos) {
+  const ahora = new Date();
+  const hoyKey = keyOf(ahora);
+  const manana = new Date(ahora);
+  manana.setDate(ahora.getDate() + 1);
+  const mananaKey = keyOf(manana);
 
-function revisarCambiosCalendario(evs) {
-  const sig = JSON.stringify(evs.map(e => [e.id, e.fecha, e.hora, e.actividad, e.lugar, e.editor]));
-  if (lastKnownEventsSig && sig !== lastKnownEventsSig) {
-    const msg = "Se actualizó el calendario de GAPE. Revisa las nuevas fechas o actividades.";
-    toast("📅 " + msg);
-    if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification("GAPE — Calendario actualizado", { body: msg, icon: "./icon.svg" }); } catch {}
+  eventos.forEach(ev => {
+    if (!ev.fecha || !ev.actividad) return;
+    const horaTexto = horaFmt(ev.hora) || "Hora por definir";
+    const tipoLabel = ev.soloLideres ? "Reunión de líderes" : "Evento";
+
+    // 1. Un día antes (cuando el evento es mañana)
+    if (ev.fecha === mananaKey) {
+      const k1d = `gape_ev_1d_${ev.id || ev.actividad}_${ev.fecha}`;
+      if (!localStorage.getItem(k1d)) {
+        const msg = `${ev.actividad} — Mañana ${ev.fecha} a las ${horaTexto}${ev.lugar ? " (" + ev.lugar + ")" : ""}`;
+        toast(`📅 Mañana: ${ev.actividad} (${horaTexto})`);
+        dispararNotificacionEmergente(`GAPE · ${tipoLabel} mañana`, msg);
+        localStorage.setItem(k1d, "1");
+      }
     }
-  }
-  lastKnownEventsSig = sig;
-  localStorage.setItem("gape_events_sig", sig);
+
+    // 2. Dos horas antes (cuando el evento es hoy)
+    const mins = horaMin(ev.hora);
+    if (ev.fecha === hoyKey && mins !== null) {
+      const dtEv = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), Math.floor(mins / 60), mins % 60);
+      const diffMin = (dtEv - ahora) / 60000;
+      if (diffMin >= 90 && diffMin <= 135) {
+        const k2h = `gape_ev_2h_${ev.id || ev.actividad}_${ev.fecha}`;
+        if (!localStorage.getItem(k2h)) {
+          const msg = `${ev.actividad} — Hoy ${ev.fecha} a las ${horaTexto}${ev.lugar ? " · " + ev.lugar : ""}`;
+          toast(`⏰ En 2 horas: ${ev.actividad} (${horaTexto})`);
+          dispararNotificacionEmergente(`GAPE · ${tipoLabel} en 2 horas`, msg);
+          localStorage.setItem(k2h, "1");
+        }
+      }
+    }
+  });
 }
 
-/* ---------- Formato de fecha y hora ---------- */
+/* ---------- Fecha, hora y grupos ---------- */
 function fechaISO(v) {
   const s = String(v || ""); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   const d = new Date(s); return isNaN(d) ? "" : `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
@@ -474,20 +557,41 @@ function horaInput(v) { const t = horaMin(v); return t === null ? "" : `${p2(Mat
 const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
 const keyOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 
-function todosEventos() {
-  return state.eventos.slice(1).map((r, i) => ({
-    fila: i + 2,
-    id: r[0],
-    fecha: fechaISO(r[1]),
-    hora: r[2],
-    actividad: r[3],
-    lugar: r[4],
-    editor: r[5],
-    color: r[6] || colorDeLider(r[5]),
-    soloLideres: /\[lideres\]|reuni[oó]n de l[ií]deres/i.test(String(r[3] || "")) || String(r[0] || "").startsWith("LID-")
-  })).filter(e => e.actividad && e.fecha);
+function extraerGrupo(act) {
+  const m = String(act || "").match(/\[(@[^\]]+)\]/);
+  return m ? m[1].trim() : "";
 }
-const eventosPublicos = () => todosEventos().filter(e => !e.soloLideres);
+function limpiarActividad(act) {
+  return String(act || "").replace(/\[lideres\]/gi, "").replace(/\[@[^\]]+\]/g, "").trim();
+}
+
+function todosEventos() {
+  return state.eventos.slice(1).map((r, i) => {
+    const rawAct = String(r[3] || "");
+    return {
+      fila: i + 2,
+      id: r[0],
+      fecha: fechaISO(r[1]),
+      hora: r[2],
+      actividadRaw: rawAct,
+      actividad: limpiarActividad(rawAct) || rawAct,
+      lugar: r[4],
+      editor: r[5],
+      grupo: extraerGrupo(rawAct),
+      color: r[6] || colorDeLider(r[5]),
+      soloLideres: /\[lideres\]|reuni[oó]n de l[ií]deres/i.test(rawAct) || String(r[0] || "").startsWith("LID-")
+    };
+  }).filter(e => e.actividad && e.fecha);
+}
+
+function eventosCalendarioVisible() {
+  const filtroGrupo = $("filtro-grupo").value.trim().toLowerCase();
+  return todosEventos().filter(e => {
+    if (e.soloLideres) return false;
+    if (!filtroGrupo) return !e.grupo; // General: muestra eventos sin etiqueta de grupo específico
+    return e.grupo.toLowerCase() === filtroGrupo;
+  });
+}
 const eventosLideres = () => todosEventos().filter(e => e.soloLideres);
 
 /* ---------- Navegación ---------- */
@@ -519,11 +623,13 @@ $("stories").addEventListener("click", e => {
   b.dataset.v === "form" ? window.open($("form-link").href, "_blank", "noopener") : show(b.dataset.v);
 });
 
-/* ---------- Calendario público ---------- */
+/* ---------- Calendario ---------- */
+$("filtro-grupo").onchange = () => renderCal();
+
 function renderCal(dir) {
   const y = cur.getFullYear(), m = cur.getMonth();
   $("mtitle").textContent = cur.toLocaleDateString("es-CO", { month: "long", year: "numeric" });
-  const map = {}; eventosPublicos().forEach(e => (map[e.fecha] = map[e.fecha] || []).push(e));
+  const map = {}; eventosCalendarioVisible().forEach(e => (map[e.fecha] = map[e.fecha] || []).push(e));
   const start = (new Date(y, m, 1).getDay() + 6) % 7, todayK = keyOf(new Date());
   let h = "";
   for (let i = 0; i < 42; i++) {
@@ -550,20 +656,21 @@ function evCard(e, i, full) {
     <div class="db"><b>${d.getDate()}</b><small>${d.toLocaleDateString("es-CO", { month: "short" }).replace(".", "")}</small></div>
     <div style="flex:1"><h3>${esc(e.actividad)}</h3>
     <div class="meta"><span>${ic("clock")}${esc(horaFmt(e.hora) || "Por definir")}</span><span>${ic("pin")}${esc(e.lugar || "Por definir")}</span>
+    ${e.grupo ? `<span class="chip" style="background:#0B2A4A">${esc(e.grupo)}</span>` : ""}
     ${full && currentUser ? `<span class="chip" style="background:${esc(cEditor)}">${esc(e.editor || "GAPE")}</span>` : ""}</div></div>
     ${full && currentUser ? `<button class="arr" data-edit="${e.fila}" aria-label="Editar">✎</button>` : ""}</div>`;
 }
 function renderUpcoming() {
   const t = keyOf(new Date());
-  const list = eventosPublicos().filter(e => e.fecha >= t).sort((a, b) => a.fecha.localeCompare(b.fecha) || (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0)).slice(0, 5);
-  $("upcoming").innerHTML = list.length ? list.map((e, i) => evCard(e, i)).join("") : `<p class="muted" style="margin:12px 4px">Aún no hay eventos próximos.</p>`;
+  const list = eventosCalendarioVisible().filter(e => e.fecha >= t).sort((a, b) => a.fecha.localeCompare(b.fecha) || (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0)).slice(0, 5);
+  $("upcoming").innerHTML = list.length ? list.map((e, i) => evCard(e, i)).join("") : `<p class="muted" style="margin:12px 4px">No hay eventos próximos para esta selección.</p>`;
 }
 $("upcoming").addEventListener("click", e => { const c = e.target.closest(".ev"); if (c) { sel = c.dataset.k; cur = parseKey(sel); cur.setDate(1); renderCal(); openDay(sel); } });
 
 function openDay(k) {
   sel = k; document.querySelectorAll(".day").forEach(b => b.classList.toggle("sel", b.dataset.k === k));
   $("day-title").textContent = parseKey(k).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
-  const evs = eventosPublicos().filter(e => e.fecha === k).sort((a, b) => (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0));
+  const evs = eventosCalendarioVisible().filter(e => e.fecha === k).sort((a, b) => (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0));
   $("day-body").innerHTML = (evs.length ? evs.map((e, i) => evCard(e, i, true)).join("") : `<p class="muted" style="margin:14px 0">No hay eventos este día.</p>`)
     + (currentUser ? `<button class="btn w" id="add-day">Agregar evento</button>` : "");
   $("ov-day").classList.add("on");
@@ -574,7 +681,7 @@ $("day-body").addEventListener("click", e => {
 });
 document.querySelectorAll(".ov").forEach(o => o.addEventListener("click", e => { if (e.target === o) o.classList.remove("on"); }));
 
-/* ---------- Calendario exclusivo de líderes ---------- */
+/* ---------- Calendario líderes y eventos específicos ---------- */
 function renderLeaderMeetings() {
   if (!currentUser) { $("leader-meetings").innerHTML = ""; return; }
   const list = eventosLideres().sort((a, b) => a.fecha.localeCompare(b.fecha) || (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0));
@@ -585,16 +692,17 @@ function renderLeaderMeetings() {
 $("leader-meetings").addEventListener("click", e => { const b = e.target.closest("[data-edit]"); if (b) abrirEditor(+b.dataset.edit); });
 $("btn-new-leader-ev").onclick = () => abrirEditor(null, keyOf(new Date()), true);
 
-/* ---------- Editor de eventos ---------- */
 function abrirEditor(fila, fecha, soloLideres) {
   const r = fila ? state.eventos[fila - 1] : null;
-  const esLider = r ? (/\[lideres\]|reuni[oó]n de l[ií]deres/i.test(String(r[3] || "")) || String(r[0] || "").startsWith("LID-")) : !!soloLideres;
+  const rawAct = r ? String(r[3] || "") : "";
+  const esLider = r ? (/\[lideres\]|reuni[oó]n de l[ií]deres/i.test(rawAct) || String(r[0] || "").startsWith("LID-")) : !!soloLideres;
   $("ev-fila").value = fila || "";
   $("ev-id").value = r ? (r[0] || "") : (esLider ? "LID-" + Date.now() : "");
   $("ev-solo-lideres").value = esLider ? "1" : "0";
   $("ev-fecha").value = r ? fechaISO(r[1]) : fecha || sel || keyOf(new Date());
   $("ev-hora").value = r ? horaInput(r[2]) : "";
-  $("ev-actividad").value = r ? (r[3] || "") : (esLider ? "Reunión de Líderes - " : "");
+  $("ev-actividad").value = r ? limpiarActividad(rawAct) : (esLider ? "Reunión de Líderes - " : "");
+  $("ev-grupo").value = r ? extraerGrupo(rawAct) : "";
   $("ev-lugar").value = r ? (r[4] || "") : "";
   $("ed-title").textContent = r ? "Editar evento" : (esLider ? "Nueva reunión de líderes" : "Nuevo evento");
   $("ov-day").classList.remove("on"); $("ov-ed").classList.add("on");
@@ -604,7 +712,11 @@ $("btn-save").onclick = async () => {
   if (!currentUser) return;
   let actividad = $("ev-actividad").value.trim();
   const esLider = $("ev-solo-lideres").value === "1";
-  if (esLider && !/\[lideres\]/i.test(actividad)) actividad = "[Lideres] " + actividad;
+  const grupo = $("ev-grupo").value.trim();
+  if (!actividad || !$("ev-fecha").value) return toast("Escribe la fecha y la actividad");
+  if (grupo && !esLider) actividad = `[${grupo}] ${actividad}`;
+  if (esLider && !/\[lideres\]/i.test(actividad)) actividad = `[Lideres] ${actividad}`;
+
   const body = {
     action: "guardarEvento",
     fila: $("ev-fila").value,
@@ -616,7 +728,6 @@ $("btn-save").onclick = async () => {
     ultimoEditor: currentUser[0],
     colorEditor: colorDeLider(currentUser[0])
   };
-  if (!body.actividad || !body.fecha) return toast("Escribe la fecha y la actividad");
   toast("Guardando…");
   try {
     const d = await api(body);
@@ -625,22 +736,15 @@ $("btn-save").onclick = async () => {
   } catch { toast("Sin conexión"); }
 };
 
-/* ---------- Finanzas del Ministerio (Dinero Profe, Metas con Barra, Fondos) ---------- */
+/* ---------- Finanzas ---------- */
 function renderFinanzas() {
   if (!currentUser) return;
   const rows = state.finanzas.slice(1).map((r, i) => ({
-    fila: i + 2,
-    id: String(r[0] || "").trim(),
-    tipo: String(r[1] || "").trim(),
-    nombre: String(r[2] || "").trim(),
-    metaMonto: Number(r[3]) || 0,
-    actualMonto: Number(r[4]) || 0,
-    fechaRegistro: fechaISO(r[5]),
-    responsable: String(r[6] || "").trim(),
-    notasPagos: String(r[7] || "").trim()
+    fila: i + 2, id: String(r[0] || "").trim(), tipo: String(r[1] || "").trim(),
+    nombre: String(r[2] || "").trim(), metaMonto: Number(r[3]) || 0, actualMonto: Number(r[4]) || 0,
+    fechaRegistro: fechaISO(r[5]), responsable: String(r[6] || "").trim(), notasPagos: String(r[7] || "").trim()
   })).filter(x => x.id);
 
-  // 1. Dinero Profe (1er sábado de mes)
   const { fecha: sabDate, iso: sabIso, diffDias } = proximoPrimerSabado();
   const mesId = "PRF-" + sabIso.slice(0, 7);
   let regProfe = rows.find(x => x.tipo === "DineroProfe" && x.id === mesId) || rows.find(x => x.tipo === "DineroProfe");
@@ -657,7 +761,7 @@ function renderFinanzas() {
       <span class="chip" style="background:#FF7A00">${esc(avisoDias)}</span>
     </div>
     <h2 style="margin-top:4px">Dinero Profe (Pasajes)</h2>
-    <p class="muted">Próxima fecha: <b>${esc(fechaTxt)}</b> · Alertas automáticas 3 días antes, 2 días antes y el mismo día.</p>
+    <p class="muted">Próxima fecha: <b>${esc(fechaTxt)}</b> · Alertas 3 días antes, 2 días antes y el mismo día.</p>
     <div style="margin-top:10px">
       ${activos.map(l => {
         const u = String(l[0]).trim();
@@ -677,16 +781,12 @@ function renderFinanzas() {
     </div>
   `;
 
-  // 2. Metas de Ahorro con barra proporcional
   const metas = rows.filter(x => x.tipo === "Meta");
   $("fin-metas").innerHTML = metas.length ? metas.map(m => {
     const pct = m.metaMonto > 0 ? Math.min(100, Math.round((m.actualMonto / m.metaMonto) * 100)) : 0;
     return `<div class="lr" style="flex-direction:column;align-items:stretch">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <div>
-          <strong>${esc(m.nombre)}</strong>
-          <div class="muted">${cop(m.actualMonto)} de ${cop(m.metaMonto)} (<b>${pct}%</b>)</div>
-        </div>
+        <div><strong>${esc(m.nombre)}</strong><div class="muted">${cop(m.actualMonto)} de ${cop(m.metaMonto)} (<b>${pct}%</b>)</div></div>
         <div style="display:flex;gap:6px">
           <button class="btn sm" data-abonar-fin="${m.fila}">+ Abonar</button>
           <button class="arr" data-edit-fin="${m.fila}" aria-label="Editar meta">✎</button>
@@ -697,7 +797,6 @@ function renderFinanzas() {
     </div>`;
   }).join("") : `<p class="muted">No hay metas de ahorro creadas aún.</p>`;
 
-  // 3. Fondos del ministerio
   const fondos = rows.filter(x => x.tipo === "Fondo");
   $("fin-fondos").innerHTML = fondos.length ? fondos.map(f => `
     <div class="lr">
@@ -714,71 +813,43 @@ function renderFinanzas() {
 $("v-fin").addEventListener("click", async e => {
   const btnProfe = e.target.closest("[data-toggle-profe]");
   if (btnProfe) {
-    const u = btnProfe.dataset.toggleProfe;
-    const mesId = btnProfe.dataset.mesId;
-    const sabIso = btnProfe.dataset.sabIso;
+    const u = btnProfe.dataset.toggleProfe, mesId = btnProfe.dataset.mesId, sabIso = btnProfe.dataset.sabIso;
     const rows = state.finanzas.slice(1).map((r, i) => ({ fila: i + 2, r }));
     const found = rows.find(x => String(x.r[0]).trim() === mesId);
     let pagosMap = {};
     try { pagosMap = found && found.r[7] ? JSON.parse(found.r[7]) : {}; } catch { pagosMap = {}; }
     pagosMap[u] = !pagosMap[u];
-
     toast("Actualizando estado de pago…");
     try {
       const d = await api({
-        action: "guardarFinanza",
-        fila: found ? found.fila : "",
-        id: mesId,
-        tipo: "DineroProfe",
-        nombre: `Dinero Profe - ${sabIso}`,
-        metaMonto: 0,
-        actualMonto: Object.values(pagosMap).filter(Boolean).length,
-        fechaRegistro: keyOf(new Date()),
-        responsable: currentUser[0],
-        notasPagos: JSON.stringify(pagosMap)
+        action: "guardarFinanza", fila: found ? found.fila : "", id: mesId, tipo: "DineroProfe",
+        nombre: `Dinero Profe - ${sabIso}`, metaMonto: 0, actualMonto: Object.values(pagosMap).filter(Boolean).length,
+        fechaRegistro: keyOf(new Date()), responsable: currentUser[0], notasPagos: JSON.stringify(pagosMap)
       });
-      if (d.status === "ok") {
-        toast(pagosMap[u] ? "¡Marcado como pagado! ✓" : "Marcado como pendiente");
-        await cargarDatos(false);
-      }
+      if (d.status === "ok") { toast(pagosMap[u] ? "¡Marcado como pagado! ✓" : "Marcado como pendiente"); await cargarDatos(false); }
     } catch { toast("Sin conexión"); }
     return;
   }
-
   const btnAbonar = e.target.closest("[data-abonar-fin]");
   if (btnAbonar) {
-    const fila = Number(btnAbonar.dataset.abonarFin);
-    const r = state.finanzas[fila - 1];
-    if (!r) return;
+    const fila = Number(btnAbonar.dataset.abonarFin), r = state.finanzas[fila - 1]; if (!r) return;
     const montoStr = prompt(`¿Cuánto deseas agregar a "${r[2]}"? (COP)`, "10000");
     if (!montoStr || isNaN(Number(montoStr))) return;
-    const suma = Number(montoStr);
-    const nuevoTotal = (Number(r[4]) || 0) + suma;
-    const hoyIso = keyOf(new Date());
+    const suma = Number(montoStr), nuevoTotal = (Number(r[4]) || 0) + suma, hoyIso = keyOf(new Date());
     toast("Registrando aporte…");
     try {
       const d = await api({
-        action: "guardarFinanza",
-        fila,
-        id: r[0],
-        tipo: r[1],
-        nombre: r[2],
-        metaMonto: Number(r[3]) || 0,
-        actualMonto: nuevoTotal,
-        fechaRegistro: hoyIso,
-        responsable: currentUser[0],
+        action: "guardarFinanza", fila, id: r[0], tipo: r[1], nombre: r[2], metaMonto: Number(r[3]) || 0,
+        actualMonto: nuevoTotal, fechaRegistro: hoyIso, responsable: currentUser[0],
         notasPagos: `+${cop(suma)} por ${currentUser[0]} (${hoyIso})`
       });
       if (d.status === "ok") { toast("Aporte agregado ✓"); await cargarDatos(false); }
     } catch { toast("Sin conexión"); }
     return;
   }
-
   const btnEdit = e.target.closest("[data-edit-fin]");
   if (btnEdit) {
-    const fila = Number(btnEdit.dataset.editFin);
-    const r = state.finanzas[fila - 1];
-    if (!r) return;
+    const fila = Number(btnEdit.dataset.editFin), r = state.finanzas[fila - 1]; if (!r) return;
     abrirEditorFinanza(fila, r[1], r);
   }
 });
@@ -802,16 +873,10 @@ $("btn-new-fondo").onclick = () => abrirEditorFinanza(null, "Fondo", null);
 $("btn-save-fin").onclick = async () => {
   if (!currentUser) return;
   const body = {
-    action: "guardarFinanza",
-    fila: $("fin-fila").value,
-    id: $("fin-id").value,
-    tipo: $("fin-tipo").value,
-    nombre: $("fin-nombre").value.trim(),
-    metaMonto: Number($("fin-meta").value) || 0,
-    actualMonto: Number($("fin-actual").value) || 0,
-    fechaRegistro: $("fin-fecha").value || keyOf(new Date()),
-    responsable: currentUser[0],
-    notasPagos: $("fin-notas").value.trim()
+    action: "guardarFinanza", fila: $("fin-fila").value, id: $("fin-id").value, tipo: $("fin-tipo").value,
+    nombre: $("fin-nombre").value.trim(), metaMonto: Number($("fin-meta").value) || 0,
+    actualMonto: Number($("fin-actual").value) || 0, fechaRegistro: $("fin-fecha").value || keyOf(new Date()),
+    responsable: currentUser[0], notasPagos: $("fin-notas").value.trim()
   };
   if (!body.nombre) return toast("Escribe el nombre del fondo o meta");
   toast("Guardando en Finanzas…");
@@ -822,20 +887,19 @@ $("btn-save-fin").onclick = async () => {
   } catch { toast("Sin conexión"); }
 };
 
-/* ---------- Información pública (sin Misión ni Visión, con Mapa e Instagram clicable) ---------- */
+/* ---------- Información pública (sin Misión ni Visión, con Mapa y Vista Previa de Instagram) ---------- */
 function renderInfo() {
   const rows = state.info.slice(1).filter(r => r[0]);
-  let mapUrl = MAP_LINK_DEFAULT;
-  let igUrl = IG_LINK_DEFAULT;
+  let mapUrl = MAP_LINK_DEFAULT, igUrl = IG_LINK_DEFAULT, igHandle = "@GAPE.TDA";
 
   rows.forEach(([campo, valor]) => {
-    const c = String(campo || "").trim();
-    const v = String(valor || "").trim();
+    const c = String(campo || "").trim(), v = String(valor || "").trim();
     if (c === "Nombre_Ministerio" && v) $("min-title").textContent = v;
     if (c === "Iglesia" && v) $("min-church").textContent = v;
     if (c === "Link_Google_Forms" && v.startsWith("http")) $("form-link").href = v;
     if (c === "Link_Ubicacion" && v.startsWith("http")) mapUrl = v;
     if (c === "Link_Instagram" && v.startsWith("http")) igUrl = v;
+    if (c === "Instagram" && v) igHandle = v;
   });
 
   let h = "";
@@ -860,8 +924,19 @@ function renderInfo() {
 
     if (c === "Instagram") {
       h += `<div class="card" style="animation:in .4s ${i * 50}ms both">
-        <div class="k">Instagram</div>
-        <div><a href="${esc(igUrl)}" target="_blank" rel="noopener">${esc(v)} ↗</a></div>
+        <div class="k">Instagram · Vista previa de perfil</div>
+        <div class="ig-preview">
+          <div class="ig-head">
+            <div class="ig-ring"><span>GAPE</span></div>
+            <div style="flex:1">
+              <strong>${esc(igHandle)}</strong>
+              <div class="muted">Generación Apostólica y Profética Escogida · Tabernáculo de Adoración</div>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <a class="btn sm" href="${esc(igUrl)}" target="_blank" rel="noopener">Ver perfil en Instagram ↗</a>
+          </div>
+        </div>
       </div>`;
       return;
     }
@@ -872,7 +947,7 @@ function renderInfo() {
   $("info").innerHTML = h;
 }
 
-/* ---------- Sesión ---------- */
+/* ---------- Sesión persistente ---------- */
 const ini = n => String(n || "?").replace("@", "").slice(0, 2).toUpperCase();
 function aplicarSesion() {
   const u = currentUser;
@@ -904,6 +979,7 @@ $("btn-login").onclick = async () => {
     const d = await api(null, `action=login&user=${encodeURIComponent(user)}`);
     if (d.status === "ok") {
       currentUser = d.perfil;
+      localStorage.setItem("gape_session_user", d.perfil[0]);
       state.lideres = d.lideres || [];
       state.jovenes = d.jovenes || [];
       state.eventos = d.eventos || state.eventos;
@@ -913,6 +989,7 @@ $("btn-login").onclick = async () => {
   } catch { toast("Sin conexión"); }
 };
 $("btn-logout").onclick = () => {
+  localStorage.removeItem("gape_session_user");
   currentUser = null; state.lideres = []; state.jovenes = []; state.finanzas = [];
   if (["v-lid", "v-lid-cal", "v-fin"].some(id => $(id).classList.contains("on"))) show("cal");
   aplicarSesion(); toast("Sesión cerrada");
@@ -924,10 +1001,10 @@ $("btn-request").onclick = async () => {
   try { const d = await api(b); toast(d.message || "Solicitud enviada ✓"); } catch { toast("Sin conexión"); }
 };
 
-/* ---------- Control de Asistencia Bidireccional (Desplegable) ---------- */
+/* ---------- Asistencias desplegables ---------- */
 function controlAsistenciaHTML(tipo, fila, count) {
   const n = Math.max(0, Number(count) || 0);
-  return `<div class="att-box" title="Asistencias (sincronizado con Sheets/Excel)">
+  return `<div class="att-box">
     <button class="att-btn" data-att-tipo="${tipo}" data-att-fila="${fila}" data-att-delta="-1" aria-label="Restar asistencia">−</button>
     <span class="att-num" data-att-edit="${tipo}" data-att-fila="${fila}">${n}</span>
     <button class="att-btn plus" data-att-tipo="${tipo}" data-att-fila="${fila}" data-att-delta="1" aria-label="Sumar asistencia">+1</button>
@@ -936,13 +1013,8 @@ function controlAsistenciaHTML(tipo, fila, count) {
 
 async function cambiarAsistencia(tipo, fila, nuevoValor) {
   const val = Math.max(0, Number(nuevoValor) || 0);
-  if (tipo === "lider") {
-    if (!state.lideres[fila - 1]) return;
-    state.lideres[fila - 1][6] = val;
-  } else {
-    if (!state.jovenes[fila - 1]) return;
-    state.jovenes[fila - 1][8] = val;
-  }
+  if (tipo === "lider") { if (!state.lideres[fila - 1]) return; state.lideres[fila - 1][6] = val; }
+  else { if (!state.jovenes[fila - 1]) return; state.jovenes[fila - 1][8] = val; }
   renderLeaders();
   toast("Guardando asistencia…");
   try {
@@ -953,43 +1025,27 @@ async function cambiarAsistencia(tipo, fila, nuevoValor) {
 }
 
 $("v-lid").addEventListener("click", e => {
-  // Desplegar jóvenes a cargo al hacer clic sobre un líder
   const head = e.target.closest("[data-toggle-leader]");
-  if (head) {
-    const box = head.parentElement.querySelector(".leader-youth");
-    if (box) box.classList.toggle("open");
-    return;
-  }
-
+  if (head) { const box = head.parentElement.querySelector(".leader-youth"); if (box) box.classList.toggle("open"); return; }
   const btn = e.target.closest("[data-att-delta]");
   if (btn) {
-    const tipo = btn.dataset.attTipo;
-    const fila = Number(btn.dataset.attFila);
-    const delta = Number(btn.dataset.attDelta);
-    const actual = tipo === "lider"
-      ? (Number(state.lideres[fila - 1]?.[6]) || 0)
-      : (Number(state.jovenes[fila - 1]?.[8]) || 0);
+    const tipo = btn.dataset.attTipo, fila = Number(btn.dataset.attFila), delta = Number(btn.dataset.attDelta);
+    const actual = tipo === "lider" ? (Number(state.lideres[fila - 1]?.[6]) || 0) : (Number(state.jovenes[fila - 1]?.[8]) || 0);
     cambiarAsistencia(tipo, fila, actual + delta);
     return;
   }
   const num = e.target.closest("[data-att-edit]");
   if (num) {
-    const tipo = num.dataset.attEdit;
-    const fila = Number(num.dataset.attFila);
-    const actual = tipo === "lider"
-      ? (Number(state.lideres[fila - 1]?.[6]) || 0)
-      : (Number(state.jovenes[fila - 1]?.[8]) || 0);
+    const tipo = num.dataset.attEdit, fila = Number(num.dataset.attFila);
+    const actual = tipo === "lider" ? (Number(state.lideres[fila - 1]?.[6]) || 0) : (Number(state.jovenes[fila - 1]?.[8]) || 0);
     const entrada = prompt("Escribe el número total de asistencias:", String(actual));
-    if (entrada !== null && !isNaN(Number(entrada))) {
-      cambiarAsistencia(tipo, fila, Number(entrada));
-    }
+    if (entrada !== null && !isNaN(Number(entrada))) cambiarAsistencia(tipo, fila, Number(entrada));
   }
 });
 
-/* ---------- Líderes y jóvenes (privado) ---------- */
+/* ---------- Líderes y jóvenes ---------- */
 function renderLeaders() {
   if (!currentUser) { $("lid-roles").innerHTML = ""; return; }
-
   const todosLideres = state.lideres.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[0]);
   const activos = todosLideres.filter(x => String(x.r[5]).trim() === "Activo").map(x => x.r);
   const jovConFila = state.jovenes.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[2]);
@@ -997,7 +1053,6 @@ function renderLeaders() {
   $("count-lid-att").textContent = `(${todosLideres.length})`;
   $("count-jov-att").textContent = `(${jovConFila.length})`;
 
-  // 1. Líderes agrupados por rol: al seleccionar un líder se despliega su lista de jóvenes a cargo
   $("lid-roles").innerHTML = ["Pastor", "Líder de Apoyo", "Líder Joven"].map(rol => {
     const ls = activos.filter(l => l[3] === rol);
     const body = ls.length ? ls.map(l => {
@@ -1009,10 +1064,7 @@ function renderLeaders() {
       return `<div class="leader-item">
         <div class="leader-head" data-toggle-leader="1">
           <div class="av" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
-          <div style="flex:1">
-            <strong>${esc(l[1])}</strong>
-            <div class="muted">${esc(l[0])} · <b>${aCargo.length} a cargo</b> (toca para ver)</div>
-          </div>
+          <div style="flex:1"><strong>${esc(l[1])}</strong><div class="muted">${esc(l[0])} · <b>${aCargo.length} a cargo</b> (toca para ver)</div></div>
           <span class="muted">▾</span>
         </div>
         <div class="leader-youth">${listaJovHTML}</div>
@@ -1021,38 +1073,26 @@ function renderLeaders() {
     return `<div style="margin-top:12px"><div class="k">${esc(rol)}s</div>${body}</div>`;
   }).join("");
 
-  // 2. Lista desplegable de asistencia de TODOS los líderes (cerrada por defecto)
   $("all-leaders-list").innerHTML = todosLideres.length
     ? todosLideres.map(({ r: l, fila }) => {
         const estado = String(l[5] || "Pendiente").trim();
         const cFijo = estado === "Activo" ? colorDeLider(l[0]) : "#6b7a8c";
         return `<div class="lr">
           <div class="av" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
-          <div style="flex:1">
-            <strong>${esc(l[1] || l[0])}</strong>
-            <div class="muted">${esc(l[0])} · ${esc(l[3] || "Líder")} · <b>${esc(estado)}</b></div>
-          </div>
+          <div style="flex:1"><strong>${esc(l[1] || l[0])}</strong><div class="muted">${esc(l[0])} · ${esc(l[3] || "Líder")} · <b>${esc(estado)}</b></div></div>
           ${controlAsistenciaHTML("lider", fila, l[6])}
         </div>`;
       }).join("")
     : `<p class="muted">No hay líderes registrados.</p>`;
 
-  $("sel-joven").innerHTML = jovConFila.map(({ r: j, fila }) =>
-    `<option value="${fila}">${esc(j[2])} (líder: ${esc(j[6] || "ninguno")})</option>`
-  ).join("");
-  $("sel-lider").innerHTML = activos.map(l =>
-    `<option value="${esc(l[0])}">${esc(l[0])} — ${esc(l[1])} (${esc(l[3])})</option>`
-  ).join("");
+  $("sel-joven").innerHTML = jovConFila.map(({ r: j, fila }) => `<option value="${fila}">${esc(j[2])} (líder: ${esc(j[6] || "ninguno")})</option>`).join("");
+  $("sel-lider").innerHTML = activos.map(l => `<option value="${esc(l[0])}">${esc(l[0])} — ${esc(l[1])} (${esc(l[3])})</option>`).join("");
 
-  // 3. Lista desplegable de Jóvenes y Asistencia (oculta hasta tocarla)
   $("youth").innerHTML = jovConFila.map(({ r: j, fila }) => {
     const cMarca = j[6] ? colorDeLider(j[6]) : (j[7] || "#0B2A4A");
     return `<div class="lr">
       <div class="av" style="background:${esc(cMarca)}">${esc(ini(j[2]))}</div>
-      <div style="flex:1">
-        <strong>${esc(j[2])}</strong>
-        <div class="muted">${esc(j[4] || "Sin teléfono")} · ${esc(j[6] || "Sin asignar")}</div>
-      </div>
+      <div style="flex:1"><strong>${esc(j[2])}</strong><div class="muted">${esc(j[4] || "Sin teléfono")} · ${esc(j[6] || "Sin asignar")}</div></div>
       ${controlAsistenciaHTML("joven", fila, j[8])}
     </div>`;
   }).join("") || `<p class="muted">Aún no hay jóvenes registrados.</p>`;
@@ -1074,7 +1114,7 @@ $("btn-assign").onclick = async () => {
   } catch { toast("Sin conexión"); }
 };
 
-/* ---------- Carga y actualización de datos ---------- */
+/* ---------- Carga y actualización de datos con sesión persistente ---------- */
 async function cargarDatos(manual) {
   const btn = $("btn-refresh");
   if (manual) btn.classList.add("spin");
@@ -1085,7 +1125,21 @@ async function cargarDatos(manual) {
       state.eventos = d.eventos || [];
       renderInfo();
       renderCal();
-      if (currentUser) {
+
+      const savedUser = localStorage.getItem("gape_session_user");
+      if (!currentUser && savedUser) {
+        const autoLogin = await api(null, `action=login&user=${encodeURIComponent(savedUser)}`);
+        if (autoLogin.status === "ok") {
+          currentUser = autoLogin.perfil;
+          state.lideres = autoLogin.lideres || state.lideres;
+          state.jovenes = autoLogin.jovenes || state.jovenes;
+          state.finanzas = autoLogin.finanzas || state.finanzas;
+          if (autoLogin.eventos) state.eventos = autoLogin.eventos;
+          aplicarSesion();
+        } else {
+          localStorage.removeItem("gape_session_user");
+        }
+      } else if (currentUser) {
         const loginRes = await api(null, `action=login&user=${encodeURIComponent(currentUser[0])}`);
         if (loginRes.status === "ok") {
           state.lideres = loginRes.lideres || state.lideres;
@@ -1099,7 +1153,8 @@ async function cargarDatos(manual) {
           verificarNotificacionDineroProfe();
         }
       }
-      revisarCambiosCalendario(todosEventos());
+
+      verificarAvisosEventos(todosEventos());
       if (manual) toast("Datos actualizados ✓");
     }
   } catch (err) {
