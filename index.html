@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
-:root{--navy:#0B2A4A;--o1:#FF7A00;--o2:#FFA733;--cream:#F5F6F8;--card:#fff;--line:#e4e8ee;--muted:#6b7a8c;--grad:linear-gradient(135deg,#FF7A00,#FFA733)}
+:root{--navy:#0B2A4A;--o1:#FF7A00;--o2:#FFA733;--cream:#F5F6F8;--card:#fff;--line:#e4e8ee;--muted:#6b7a8c;--danger:#c62828;--grad:linear-gradient(135deg,#FF7A00,#FFA733)}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Montserrat',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--cream);color:var(--navy);line-height:1.45;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 button{cursor:pointer;border:0;background:none;color:inherit}
@@ -43,6 +43,7 @@ h2{font-size:1.05rem;font-weight:800}h3{font-size:.95rem;font-weight:700}
 .mh h2{text-transform:capitalize}
 .arr{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--cream);transition:.2s}
 .arr:active{transform:scale(.88);background:var(--line)}
+.arr.del{color:var(--danger);background:rgba(198,40,40,.08)}
 .wd,.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .wd{font-size:.68rem;font-weight:700;color:var(--muted);margin-bottom:4px}
 .grid.sl{animation:sl .32s cubic-bezier(.2,.8,.2,1)}.grid.sr{animation:sr .32s cubic-bezier(.2,.8,.2,1)}
@@ -63,6 +64,7 @@ h2{font-size:1.05rem;font-weight:800}h3{font-size:.95rem;font-weight:700}
 .meta{display:flex;gap:12px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin-top:3px;align-items:center}
 .meta span{display:inline-flex;gap:4px;align-items:center}.meta svg{width:14px;height:14px}
 .chip{display:inline-block;padding:2px 9px;border-radius:99px;color:#fff;font-size:.68rem;font-weight:700}
+.ev-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .prof{text-align:center;padding:22px 16px}
 .prof .ring{width:92px;height:92px;margin:0 auto 10px}
 .prof p{margin-top:4px}
@@ -71,6 +73,7 @@ h2{font-size:1.05rem;font-weight:800}h3{font-size:.95rem;font-weight:700}
 .btn.s{background:var(--cream);color:var(--navy);box-shadow:none;border:1px solid var(--line)}
 .btn.sm{padding:7px 12px;font-size:.76rem;border-radius:10px}
 .btn.w{width:100%;margin-top:12px}
+.btn.danger{background:var(--danger);color:#fff;box-shadow:0 6px 14px rgba(198,40,40,.22)}
 .row{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
 label{display:block;font-size:.74rem;font-weight:700;margin:12px 0 4px}
 input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--cream);font-size:.9rem;color:var(--navy);outline:0;transition:.2s}
@@ -80,6 +83,8 @@ input:focus,select:focus{border-color:var(--o1);background:#fff;box-shadow:0 0 0
 .k+div a{color:var(--navy)}
 .lr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .av{width:38px;height:38px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.wa-link{display:inline-flex;align-items:center;gap:4px;color:#1b8a46;font-weight:700;text-decoration:none;vertical-align:middle}
+.wa-link svg{width:15px;height:15px;flex:none}
 .att-box{display:inline-flex;align-items:center;gap:6px;background:var(--cream);border:1px solid var(--line);border-radius:99px;padding:3px 6px}
 .att-btn{width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--line);font-weight:800;font-size:.85rem;display:grid;place-items:center;color:var(--navy)}
 .att-btn.plus{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -159,6 +164,8 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
 <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
 <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
 <symbol id="i-fin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 3 5 2 5 5a2.5 2.5 0 0 1-5 0M12 6v12"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m5.53 14.08c-.23.66-1.36 1.26-1.87 1.34-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-3 0-1.43.75-2.13 1.01-2.42.27-.29.59-.36.79-.36.2 0 .4.01.57.01.18 0 .43-.07.67.51.25.6.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.18-.31.4-.45.54-.15.15-.3.31-.13.61.17.3.77 1.27 1.65 2.05 1.13 1.01 2.08 1.32 2.38 1.47.3.15.47.12.65-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.72.81 2.02.96.3.15.5.22.57.34.07.12.07.7-.16 1.36"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></symbol>
 </defs>
 </svg>
 
@@ -174,18 +181,8 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
 <main>
   <div class="stories" id="stories"></div>
 
-  <!-- CALENDARIO GENERAL + EVENTOS ESPECÍFICOS POR GRUPO/LÍDER -->
+  <!-- CALENDARIO GENERAL -->
   <section class="view on" id="v-cal">
-    <div class="card">
-      <label for="filtro-grupo" style="margin-top:0">Ver eventos de grupo / líder específico</label>
-      <select id="filtro-grupo">
-        <option value="">Todos los eventos generales</option>
-        <option value="@tavo">Grupo @tavo (Gustavo Aular)</option>
-        <option value="@mafep">Grupo @mafep (María Fernanda)</option>
-        <option value="@valevalss">Grupo @valevalss (Valeria Grey)</option>
-        <option value="@JulitoVergara">Grupo @JulitoVergara (Julio Vergara)</option>
-      </select>
-    </div>
     <div class="card">
       <div class="mh">
         <button class="arr" id="prev" aria-label="Mes anterior"><svg class="i"><use href="#i-l"/></svg></button>
@@ -202,10 +199,10 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
   <!-- CALENDARIO SOLO LÍDERES -->
   <section class="view" id="v-lid-cal">
     <div class="card">
-      <div class="k">Solo líderes · Reuniones y grupos específicos</div>
-      <h2 style="margin-top:4px">Calendario de Líderes</h2>
-      <p class="muted">Crea reuniones de líderes o eventos dirigidos a un grupo/líder específico.</p>
-      <button class="btn w" id="btn-new-leader-ev"><svg class="i" style="width:18px;height:18px"><use href="#i-plus"/></svg>Programar reunión o evento específico</button>
+      <div class="k">Solo líderes</div>
+      <h2 style="margin-top:4px">Reuniones de Líderes</h2>
+      <p class="muted">Calendario privado para programar, editar o eliminar reuniones de líderes.</p>
+      <button class="btn w" id="btn-new-leader-ev"><svg class="i" style="width:18px;height:18px"><use href="#i-plus"/></svg>Programar reunión</button>
     </div>
     <div id="leader-meetings"></div>
   </section>
@@ -221,7 +218,7 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
         </div>
         <button class="btn sm" id="btn-new-meta">+ Meta</button>
       </div>
-      <p class="muted" style="margin-top:4px">Registra abonos y observa cuánto falta para cumplir cada meta del ministerio.</p>
+      <p class="muted" style="margin-top:4px">Registra abonos, edita o elimina metas del ministerio.</p>
       <div id="fin-metas" style="margin-top:8px"></div>
     </div>
     <div class="card">
@@ -340,16 +337,9 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
   <label for="ev-fecha">Fecha</label><input id="ev-fecha" type="date" />
   <label for="ev-hora">Hora</label><input id="ev-hora" type="time" />
   <label for="ev-actividad">Actividad</label><input id="ev-actividad" placeholder="Ej. Reunión de Líderes / Servicio" />
-  <label for="ev-grupo">Dirigido a (opcional para jóvenes sin cuenta)</label>
-  <select id="ev-grupo">
-    <option value="">General (todos)</option>
-    <option value="@tavo">Grupo @tavo</option>
-    <option value="@mafep">Grupo @mafep</option>
-    <option value="@valevalss">Grupo @valevalss</option>
-    <option value="@JulitoVergara">Grupo @JulitoVergara</option>
-  </select>
   <label for="ev-lugar">Lugar</label><input id="ev-lugar" placeholder="Ej. Auditorio / Apartamento" />
   <button class="btn w" id="btn-save">Guardar evento</button>
+  <button class="btn danger w" id="btn-delete-ev" style="display:none">Eliminar evento</button>
 </div></div>
 
 <div class="ov" id="ov-fin"><div class="sheet"><div class="grab"></div>
@@ -376,6 +366,7 @@ nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5
 const API_URL = "https://script.google.com/macros/s/AKfycbxwiVxpPfgD0ATe5p94EM0saXtbp9Wnc3n6mpZPoCZtVGm_7BXFezSXS7GPpJ3paszS/exec";
 const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
 const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
+const CACHE_STATE_KEY = "gape_cached_state_v1";
 
 const $ = id => document.getElementById(id);
 const p2 = n => String(n).padStart(2, "0");
@@ -394,13 +385,51 @@ async function api(body, qs) {
   return r.json();
 }
 
+function guardarCacheLocal() {
+  try {
+    localStorage.setItem(CACHE_STATE_KEY, JSON.stringify({
+      info: state.info,
+      eventos: state.eventos,
+      lideres: state.lideres,
+      jovenes: state.jovenes,
+      finanzas: state.finanzas
+    }));
+  } catch {}
+}
+
+function restaurarCacheLocal() {
+  try {
+    const raw = localStorage.getItem(CACHE_STATE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    state = { ...state, ...parsed };
+    return true;
+  } catch { return false; }
+}
+
+/* ---------- Verificación de usuario para borrados sensibles ---------- */
+function confirmarConUsuario(etiquetaAccion) {
+  if (!currentUser || !currentUser[0]) {
+    toast("Debes tener una sesión iniciada");
+    return false;
+  }
+  const usuarioEsperado = String(currentUser[0]).trim();
+  const ingresado = prompt(`Verificación para ${etiquetaAccion}:\nEscribe tu usuario exacto (${usuarioEsperado}) para confirmar:`);
+  if (ingresado === null) return false;
+  if (ingresado.trim().toLowerCase() !== usuarioEsperado.toLowerCase()) {
+    toast("El usuario no coincide. Eliminación cancelada.");
+    return false;
+  }
+  return true;
+}
+
 /* ---------- Sonido propio de notificación GAPE (Web Audio API) ---------- */
 function sonarNotificacionGape() {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
-    const notas = [587.33, 783.99, 987.77]; // D5 - G5 - B5 campana cálida
+    const notas = [587.33, 783.99, 987.77];
     notas.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -417,7 +446,6 @@ function sonarNotificacionGape() {
   } catch {}
 }
 
-/* ---------- Service Worker y Notificaciones Emergentes ---------- */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js").then(reg => { swReg = reg; }).catch(() => {});
@@ -512,7 +540,6 @@ function verificarAvisosEventos(eventos) {
     const horaTexto = horaFmt(ev.hora) || "Hora por definir";
     const tipoLabel = ev.soloLideres ? "Reunión de líderes" : "Evento";
 
-    // 1. Un día antes (cuando el evento es mañana)
     if (ev.fecha === mananaKey) {
       const k1d = `gape_ev_1d_${ev.id || ev.actividad}_${ev.fecha}`;
       if (!localStorage.getItem(k1d)) {
@@ -523,7 +550,6 @@ function verificarAvisosEventos(eventos) {
       }
     }
 
-    // 2. Dos horas antes (cuando el evento es hoy)
     const mins = horaMin(ev.hora);
     if (ev.fecha === hoyKey && mins !== null) {
       const dtEv = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), Math.floor(mins / 60), mins % 60);
@@ -541,7 +567,45 @@ function verificarAvisosEventos(eventos) {
   });
 }
 
-/* ---------- Fecha, hora y grupos ---------- */
+/* ---------- Descargar evento al calendario (.ics) ---------- */
+function descargarCalendarioICS(ev) {
+  const [y, m, d] = ev.fecha.split("-").map(Number);
+  const mins = horaMin(ev.hora);
+  const hIni = mins !== null ? Math.floor(mins / 60) : 9;
+  const mIni = mins !== null ? mins % 60 : 0;
+  const dtStart = new Date(y, m - 1, d, hIni, mIni, 0);
+  const dtEnd = new Date(dtStart.getTime() + 2 * 60 * 60 * 1000);
+  const fmtICS = dt => `${dt.getFullYear()}${p2(dt.getMonth() + 1)}${p2(dt.getDate())}T${p2(dt.getHours())}${p2(dt.getMinutes())}00`;
+
+  const icsContent = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//GAPE//Calendario Ministerial//ES",
+    "BEGIN:VEVENT",
+    `UID:${ev.id || Date.now()}@gape-tda`,
+    `DTSTAMP:${fmtICS(new Date())}`,
+    `DTSTART:${fmtICS(dtStart)}`,
+    `DTEND:${fmtICS(dtEnd)}`,
+    `SUMMARY:${String(ev.actividad || "Evento GAPE").replace(/[,;]/g, " ")}`,
+    `LOCATION:${String(ev.lugar || "Por definir").replace(/[,;]/g, " ")}`,
+    "DESCRIPTION:Evento programado en GAPE",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ].join("\r\n");
+
+  const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${(ev.actividad || "evento-gape").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${ev.fecha}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("Archivo de calendario descargado ✓");
+}
+
+/* ---------- Fecha y hora ---------- */
 function fechaISO(v) {
   const s = String(v || ""); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
   const d = new Date(s); return isNaN(d) ? "" : `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
@@ -557,12 +621,8 @@ function horaInput(v) { const t = horaMin(v); return t === null ? "" : `${p2(Mat
 const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
 const keyOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 
-function extraerGrupo(act) {
-  const m = String(act || "").match(/\[(@[^\]]+)\]/);
-  return m ? m[1].trim() : "";
-}
 function limpiarActividad(act) {
-  return String(act || "").replace(/\[lideres\]/gi, "").replace(/\[@[^\]]+\]/g, "").trim();
+  return String(act || "").replace(/\[lideres\]/gi, "").trim();
 }
 
 function todosEventos() {
@@ -577,21 +637,13 @@ function todosEventos() {
       actividad: limpiarActividad(rawAct) || rawAct,
       lugar: r[4],
       editor: r[5],
-      grupo: extraerGrupo(rawAct),
       color: r[6] || colorDeLider(r[5]),
       soloLideres: /\[lideres\]|reuni[oó]n de l[ií]deres/i.test(rawAct) || String(r[0] || "").startsWith("LID-")
     };
   }).filter(e => e.actividad && e.fecha);
 }
 
-function eventosCalendarioVisible() {
-  const filtroGrupo = $("filtro-grupo").value.trim().toLowerCase();
-  return todosEventos().filter(e => {
-    if (e.soloLideres) return false;
-    if (!filtroGrupo) return !e.grupo; // General: muestra eventos sin etiqueta de grupo específico
-    return e.grupo.toLowerCase() === filtroGrupo;
-  });
-}
+const eventosGenerales = () => todosEventos().filter(e => !e.soloLideres);
 const eventosLideres = () => todosEventos().filter(e => e.soloLideres);
 
 /* ---------- Navegación ---------- */
@@ -624,12 +676,10 @@ $("stories").addEventListener("click", e => {
 });
 
 /* ---------- Calendario ---------- */
-$("filtro-grupo").onchange = () => renderCal();
-
 function renderCal(dir) {
   const y = cur.getFullYear(), m = cur.getMonth();
   $("mtitle").textContent = cur.toLocaleDateString("es-CO", { month: "long", year: "numeric" });
-  const map = {}; eventosCalendarioVisible().forEach(e => (map[e.fecha] = map[e.fecha] || []).push(e));
+  const map = {}; eventosGenerales().forEach(e => (map[e.fecha] = map[e.fecha] || []).push(e));
   const start = (new Date(y, m, 1).getDay() + 6) % 7, todayK = keyOf(new Date());
   let h = "";
   for (let i = 0; i < 42; i++) {
@@ -652,36 +702,51 @@ $("grid").addEventListener("click", e => { const b = e.target.closest(".day"); i
 function evCard(e, i, full) {
   const d = parseKey(e.fecha);
   const cEditor = colorDeLider(e.editor);
-  return `<div class="ev" style="animation-delay:${i * 60}ms" data-k="${e.fecha}">
+  return `<div class="ev" style="animation-delay:${i * 60}ms" data-k="${e.fecha}" data-ev-id="${esc(e.id || "")}">
     <div class="db"><b>${d.getDate()}</b><small>${d.toLocaleDateString("es-CO", { month: "short" }).replace(".", "")}</small></div>
     <div style="flex:1"><h3>${esc(e.actividad)}</h3>
     <div class="meta"><span>${ic("clock")}${esc(horaFmt(e.hora) || "Por definir")}</span><span>${ic("pin")}${esc(e.lugar || "Por definir")}</span>
-    ${e.grupo ? `<span class="chip" style="background:#0B2A4A">${esc(e.grupo)}</span>` : ""}
-    ${full && currentUser ? `<span class="chip" style="background:${esc(cEditor)}">${esc(e.editor || "GAPE")}</span>` : ""}</div></div>
+    ${full && currentUser ? `<span class="chip" style="background:${esc(cEditor)}">${esc(e.editor || "GAPE")}</span>` : ""}</div>
+    ${full ? `<div class="ev-actions">
+      <button class="btn sm s" data-ics="${esc(e.id || e.actividad + "|" + e.fecha)}"><svg class="i" style="width:14px;height:14px"><use href="#i-dl"/></svg>Guardar en calendario</button>
+    </div>` : ""}</div>
     ${full && currentUser ? `<button class="arr" data-edit="${e.fila}" aria-label="Editar">✎</button>` : ""}</div>`;
 }
+
 function renderUpcoming() {
   const t = keyOf(new Date());
-  const list = eventosCalendarioVisible().filter(e => e.fecha >= t).sort((a, b) => a.fecha.localeCompare(b.fecha) || (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0)).slice(0, 5);
-  $("upcoming").innerHTML = list.length ? list.map((e, i) => evCard(e, i)).join("") : `<p class="muted" style="margin:12px 4px">No hay eventos próximos para esta selección.</p>`;
+  const list = eventosGenerales().filter(e => e.fecha >= t).sort((a, b) => a.fecha.localeCompare(b.fecha) || (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0)).slice(0, 5);
+  $("upcoming").innerHTML = list.length ? list.map((e, i) => evCard(e, i)).join("") : `<p class="muted" style="margin:12px 4px">No hay eventos próximos.</p>`;
 }
 $("upcoming").addEventListener("click", e => { const c = e.target.closest(".ev"); if (c) { sel = c.dataset.k; cur = parseKey(sel); cur.setDate(1); renderCal(); openDay(sel); } });
 
 function openDay(k) {
   sel = k; document.querySelectorAll(".day").forEach(b => b.classList.toggle("sel", b.dataset.k === k));
   $("day-title").textContent = parseKey(k).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
-  const evs = eventosCalendarioVisible().filter(e => e.fecha === k).sort((a, b) => (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0));
+  const evs = eventosGenerales().filter(e => e.fecha === k).sort((a, b) => (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0));
   $("day-body").innerHTML = (evs.length ? evs.map((e, i) => evCard(e, i, true)).join("") : `<p class="muted" style="margin:14px 0">No hay eventos este día.</p>`)
     + (currentUser ? `<button class="btn w" id="add-day">Agregar evento</button>` : "");
   $("ov-day").classList.add("on");
 }
+
 $("day-body").addEventListener("click", e => {
+  const btnIcs = e.target.closest("[data-ics]");
+  if (btnIcs) {
+    e.stopPropagation();
+    const evCardEl = btnIcs.closest(".ev");
+    const evObj = todosEventos().find(item =>
+      (evCardEl?.dataset.evId && String(item.id) === evCardEl.dataset.evId) ||
+      (item.fecha === evCardEl?.dataset.k && item.actividad === evCardEl?.querySelector("h3")?.textContent)
+    );
+    if (evObj) descargarCalendarioICS(evObj);
+    return;
+  }
   if (e.target.closest("#add-day")) return abrirEditor(null, sel, false);
   const b = e.target.closest("[data-edit]"); if (b) abrirEditor(+b.dataset.edit);
 });
 document.querySelectorAll(".ov").forEach(o => o.addEventListener("click", e => { if (e.target === o) o.classList.remove("on"); }));
 
-/* ---------- Calendario líderes y eventos específicos ---------- */
+/* ---------- Calendario líderes ---------- */
 function renderLeaderMeetings() {
   if (!currentUser) { $("leader-meetings").innerHTML = ""; return; }
   const list = eventosLideres().sort((a, b) => a.fecha.localeCompare(b.fecha) || (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0));
@@ -689,7 +754,20 @@ function renderLeaderMeetings() {
     ? list.map((e, i) => evCard(e, i, true)).join("")
     : `<div class="card"><p class="muted">Aún no hay reuniones de líderes programadas.</p></div>`;
 }
-$("leader-meetings").addEventListener("click", e => { const b = e.target.closest("[data-edit]"); if (b) abrirEditor(+b.dataset.edit); });
+$("leader-meetings").addEventListener("click", e => {
+  const btnIcs = e.target.closest("[data-ics]");
+  if (btnIcs) {
+    e.stopPropagation();
+    const evCardEl = btnIcs.closest(".ev");
+    const evObj = todosEventos().find(item =>
+      (evCardEl?.dataset.evId && String(item.id) === evCardEl.dataset.evId) ||
+      (item.fecha === evCardEl?.dataset.k && item.actividad === evCardEl?.querySelector("h3")?.textContent)
+    );
+    if (evObj) descargarCalendarioICS(evObj);
+    return;
+  }
+  const b = e.target.closest("[data-edit]"); if (b) abrirEditor(+b.dataset.edit);
+});
 $("btn-new-leader-ev").onclick = () => abrirEditor(null, keyOf(new Date()), true);
 
 function abrirEditor(fila, fecha, soloLideres) {
@@ -702,19 +780,18 @@ function abrirEditor(fila, fecha, soloLideres) {
   $("ev-fecha").value = r ? fechaISO(r[1]) : fecha || sel || keyOf(new Date());
   $("ev-hora").value = r ? horaInput(r[2]) : "";
   $("ev-actividad").value = r ? limpiarActividad(rawAct) : (esLider ? "Reunión de Líderes - " : "");
-  $("ev-grupo").value = r ? extraerGrupo(rawAct) : "";
   $("ev-lugar").value = r ? (r[4] || "") : "";
   $("ed-title").textContent = r ? "Editar evento" : (esLider ? "Nueva reunión de líderes" : "Nuevo evento");
+  $("btn-delete-ev").style.display = r ? "" : "none";
   $("ov-day").classList.remove("on"); $("ov-ed").classList.add("on");
 }
 $("fab").onclick = () => abrirEditor(null, null, $("v-lid-cal").classList.contains("on"));
+
 $("btn-save").onclick = async () => {
   if (!currentUser) return;
   let actividad = $("ev-actividad").value.trim();
   const esLider = $("ev-solo-lideres").value === "1";
-  const grupo = $("ev-grupo").value.trim();
   if (!actividad || !$("ev-fecha").value) return toast("Escribe la fecha y la actividad");
-  if (grupo && !esLider) actividad = `[${grupo}] ${actividad}`;
   if (esLider && !/\[lideres\]/i.test(actividad)) actividad = `[Lideres] ${actividad}`;
 
   const body = {
@@ -733,6 +810,33 @@ $("btn-save").onclick = async () => {
     const d = await api(body);
     if (d.status === "ok") { $("ov-ed").classList.remove("on"); toast("Evento guardado ✓"); await cargarDatos(false); }
     else toast(d.message || "Error al guardar");
+  } catch { toast("Sin conexión"); }
+};
+
+$("btn-delete-ev").onclick = async () => {
+  if (!currentUser) return;
+  if (!confirmarConUsuario("eliminar este evento")) return;
+  const fila = $("ev-fila").value;
+  const id = $("ev-id").value;
+  toast("Eliminando evento…");
+  try {
+    const d = await api({
+      action: "eliminarEvento",
+      fila,
+      id,
+      usuario: currentUser[0]
+    });
+    if (d.status === "ok") {
+      if (fila && state.eventos[fila - 1]) {
+        state.eventos.splice(fila - 1, 1);
+      }
+      guardarCacheLocal();
+      renderCal();
+      renderLeaderMeetings();
+      $("ov-ed").classList.remove("on");
+      toast("Evento eliminado ✓");
+      await cargarDatos(false);
+    } else toast(d.message || "No se pudo eliminar el evento");
   } catch { toast("Sin conexión"); }
 };
 
@@ -790,6 +894,7 @@ function renderFinanzas() {
         <div style="display:flex;gap:6px">
           <button class="btn sm" data-abonar-fin="${m.fila}">+ Abonar</button>
           <button class="arr" data-edit-fin="${m.fila}" aria-label="Editar meta">✎</button>
+          <button class="arr del" data-del-fin="${m.fila}" data-fin-id="${esc(m.id)}" aria-label="Eliminar meta">🗑</button>
         </div>
       </div>
       <div class="pbar"><i style="width:${pct}%"></i></div>
@@ -806,6 +911,7 @@ function renderFinanzas() {
         <div class="muted" style="font-size:.72rem">Actualizado: ${esc(f.fechaRegistro || "—")} · ${esc(f.responsable || "GAPE")} ${f.notasPagos ? "· " + esc(f.notasPagos) : ""}</div>
       </div>
       <button class="arr" data-edit-fin="${f.fila}" aria-label="Editar fondo">✎</button>
+      <button class="arr del" data-del-fin="${f.fila}" data-fin-id="${esc(f.id)}" aria-label="Eliminar fondo">🗑</button>
     </div>
   `).join("") : `<p class="muted">No hay fondos registrados aún.</p>`;
 }
@@ -851,6 +957,30 @@ $("v-fin").addEventListener("click", async e => {
   if (btnEdit) {
     const fila = Number(btnEdit.dataset.editFin), r = state.finanzas[fila - 1]; if (!r) return;
     abrirEditorFinanza(fila, r[1], r);
+    return;
+  }
+  const btnDel = e.target.closest("[data-del-fin]");
+  if (btnDel) {
+    const fila = Number(btnDel.dataset.delFin);
+    const id = btnDel.dataset.finId || "";
+    const r = state.finanzas[fila - 1];
+    if (!confirmarConUsuario(`eliminar "${r ? r[2] : "este registro"}"`)) return;
+    toast("Eliminando registro…");
+    try {
+      const d = await api({
+        action: "eliminarFinanza",
+        fila,
+        id,
+        usuario: currentUser[0]
+      });
+      if (d.status === "ok") {
+        if (state.finanzas[fila - 1]) state.finanzas.splice(fila - 1, 1);
+        guardarCacheLocal();
+        renderFinanzas();
+        toast("Registro eliminado ✓");
+        await cargarDatos(false);
+      } else toast(d.message || "No se pudo eliminar");
+    } catch { toast("Sin conexión"); }
   }
 });
 
@@ -887,7 +1017,7 @@ $("btn-save-fin").onclick = async () => {
   } catch { toast("Sin conexión"); }
 };
 
-/* ---------- Información pública (sin Misión ni Visión, con Mapa y Vista Previa de Instagram) ---------- */
+/* ---------- Información pública ---------- */
 function renderInfo() {
   const rows = state.info.slice(1).filter(r => r[0]);
   let mapUrl = MAP_LINK_DEFAULT, igUrl = IG_LINK_DEFAULT, igHandle = "@GAPE.TDA";
@@ -984,6 +1114,7 @@ $("btn-login").onclick = async () => {
       state.jovenes = d.jovenes || [];
       state.eventos = d.eventos || state.eventos;
       state.finanzas = d.finanzas || [];
+      guardarCacheLocal();
       aplicarSesion(); toast(`Bienvenido, ${currentUser[1]} 🔥`); show("cal");
     } else toast(d.message || "No se pudo iniciar sesión");
   } catch { toast("Sin conexión"); }
@@ -1015,6 +1146,7 @@ async function cambiarAsistencia(tipo, fila, nuevoValor) {
   const val = Math.max(0, Number(nuevoValor) || 0);
   if (tipo === "lider") { if (!state.lideres[fila - 1]) return; state.lideres[fila - 1][6] = val; }
   else { if (!state.jovenes[fila - 1]) return; state.jovenes[fila - 1][8] = val; }
+  guardarCacheLocal();
   renderLeaders();
   toast("Guardando asistencia…");
   try {
@@ -1043,6 +1175,15 @@ $("v-lid").addEventListener("click", e => {
   }
 });
 
+/* ---------- Teléfono + ícono directo de WhatsApp ---------- */
+function waLinkHTML(telRaw) {
+  const raw = String(telRaw || "").trim();
+  const digits = raw.replace(/\D+/g, "");
+  if (!digits) return `<span class="muted">Sin tel.</span>`;
+  const waDigits = digits.startsWith("57") && digits.length >= 12 ? digits : (digits.length === 10 ? "57" + digits : digits);
+  return `<a class="wa-link" href="https://wa.me/${esc(waDigits)}" target="_blank" rel="noopener" title="Abrir WhatsApp">${esc(raw)}<svg class="i"><use href="#i-wa"/></svg></a>`;
+}
+
 /* ---------- Líderes y jóvenes ---------- */
 function renderLeaders() {
   if (!currentUser) { $("lid-roles").innerHTML = ""; return; }
@@ -1059,7 +1200,10 @@ function renderLeaders() {
       const aCargo = jovConFila.filter(j => String(j.r[6]).toLowerCase().trim() === String(l[0]).toLowerCase().trim());
       const cFijo = colorDeLider(l[0]);
       const listaJovHTML = aCargo.length
-        ? aCargo.map(j => `<div style="padding:4px 0;border-bottom:1px solid var(--line)">• <b>${esc(j.r[2])}</b> <span class="muted">(${esc(j.r[4] || "Sin tel.")} · Asist: ${Number(j.r[8]) || 0})</span></div>`).join("")
+        ? aCargo.map(j => `<div style="padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <span>• <b>${esc(j.r[2])}</b> <span class="muted">(${waLinkHTML(j.r[4])})</span></span>
+            <span class="muted">Asist: ${Number(j.r[8]) || 0}</span>
+          </div>`).join("")
         : `<span class="muted">Aún no tiene jóvenes asignados.</span>`;
       return `<div class="leader-item">
         <div class="leader-head" data-toggle-leader="1">
@@ -1092,7 +1236,7 @@ function renderLeaders() {
     const cMarca = j[6] ? colorDeLider(j[6]) : (j[7] || "#0B2A4A");
     return `<div class="lr">
       <div class="av" style="background:${esc(cMarca)}">${esc(ini(j[2]))}</div>
-      <div style="flex:1"><strong>${esc(j[2])}</strong><div class="muted">${esc(j[4] || "Sin teléfono")} · ${esc(j[6] || "Sin asignar")}</div></div>
+      <div style="flex:1"><strong>${esc(j[2])}</strong><div class="muted">${waLinkHTML(j[4])} · ${esc(j[6] || "Sin asignar")}</div></div>
       ${controlAsistenciaHTML("joven", fila, j[8])}
     </div>`;
   }).join("") || `<p class="muted">Aún no hay jóvenes registrados.</p>`;
@@ -1108,6 +1252,7 @@ $("btn-assign").onclick = async () => {
     if (d.status === "ok") {
       state.jovenes[fila - 1][6] = liderAsignado;
       state.jovenes[fila - 1][7] = d.colorMarca || colorFijo;
+      guardarCacheLocal();
       renderLeaders();
       toast("Asignado y sincronizado en Sheets ✓");
     } else toast(d.message || "Error al asignar");
@@ -1154,12 +1299,13 @@ async function cargarDatos(manual) {
         }
       }
 
+      guardarCacheLocal();
       verificarAvisosEventos(todosEventos());
       if (manual) toast("Datos actualizados ✓");
     }
   } catch (err) {
     console.error(err);
-    toast("No se pudo actualizar");
+    toast(manual ? "Sin conexión · Mostrando caché" : "Sin conexión");
   } finally {
     btn.classList.remove("spin");
   }
@@ -1167,6 +1313,8 @@ async function cargarDatos(manual) {
 $("btn-refresh").onclick = () => cargarDatos(true);
 setInterval(() => cargarDatos(false), 120000);
 
+restaurarCacheLocal();
+renderInfo();
 renderStories();
 renderCal();
 cargarDatos(false);
