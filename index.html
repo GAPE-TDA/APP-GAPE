@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>GAPE — Una generación que arde</title>
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" href="./icon.svg" type="image/svg+xml" />
+<meta name="theme-color" content="#0B2A4A" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{--navy:#0B2A4A;--o1:#FF7A00;--o2:#FFA733;--cream:#F5F6F8;--card:#fff;--line:#e4e8ee;--muted:#6b7a8c;--grad:linear-gradient(135deg,#FF7A00,#FFA733)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Montserrat',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--cream);color:var(--navy);line-height:1.45;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{cursor:pointer;border:0;background:none;color:inherit}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.top{position:sticky;top:0;z-index:20;background:rgba(245,246,248,.9);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.top-right{display:flex;align-items:center;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--line);color:var(--navy);display:grid;place-items:center;transition:transform .18s,background .2s}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn.spin svg{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.me{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;font-size:.85rem;display:grid;place-items:center;transition:transform .2s}
+.me:active{transform:scale(.9)}
+main{max-width:640px;margin:0 auto;padding:0 14px}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:14px 2px 10px;scrollbar-width:none}
+.stories::-webkit-scrollbar{display:none}
+.story{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.68rem;font-weight:600;min-width:66px;transition:transform .2s}
+.story:active{transform:scale(.92)}
+.ring{width:62px;height:62px;border-radius:50%;padding:3px;background:var(--grad);display:grid;place-items:center}
+.ring>span{width:100%;height:100%;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;border:2.5px solid var(--cream)}
+.view{display:none;animation:in .35s cubic-bezier(.2,.8,.2,1)}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0;box-shadow:0 4px 18px rgba(11,42,74,.05)}
+h2{font-size:1.05rem;font-weight:800}h3{font-size:.95rem;font-weight:700}
+.muted{color:var(--muted);font-size:.8rem}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mh h2{text-transform:capitalize}
+.arr{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--cream);transition:.2s}
+.arr:active{transform:scale(.88);background:var(--line)}
+.wd,.grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.wd{font-size:.68rem;font-weight:700;color:var(--muted);margin-bottom:4px}
+.grid.sl{animation:sl .32s cubic-bezier(.2,.8,.2,1)}.grid.sr{animation:sr .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes sl{from{opacity:0;transform:translateX(34px)}to{opacity:1;transform:none}}
+@keyframes sr{from{opacity:0;transform:translateX(-34px)}to{opacity:1;transform:none}}
+.day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:50%;font-size:.85rem;font-weight:600;transition:transform .15s,background .2s;margin:2px}
+.day:active{transform:scale(.86)}
+.day.out{opacity:.28}
+.day.today{box-shadow:inset 0 0 0 2px var(--o1)}
+.day.has{background:rgba(255,122,0,.1)}
+.day.sel{background:var(--navy);color:#fff}
+.dots{display:flex;gap:3px;height:5px}.dots i{width:5px;height:5px;border-radius:50%;background:var(--o1)}
+.ev{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--cream);margin-top:10px;animation:in .4s both;cursor:pointer;transition:transform .15s}
+.ev:active{transform:scale(.98)}
+.db{min-width:50px;text-align:center;background:var(--navy);color:#fff;border-radius:14px;padding:6px 0;line-height:1.1}
+.db b{display:block;font-size:1.2rem}.db small{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;color:var(--o2);font-weight:700}
+.ev h3{font-size:.9rem}
+.meta{display:flex;gap:12px;flex-wrap:wrap;font-size:.76rem;color:var(--muted);margin-top:3px;align-items:center}
+.meta span{display:inline-flex;gap:4px;align-items:center}.meta svg{width:14px;height:14px}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;color:#fff;font-size:.68rem;font-weight:700}
+.prof{text-align:center;padding:22px 16px}
+.prof .ring{width:92px;height:92px;margin:0 auto 10px}
+.prof p{margin-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:12px;background:var(--grad);color:#fff;font-weight:700;font-size:.84rem;text-decoration:none;transition:transform .15s,box-shadow .2s;box-shadow:0 6px 16px rgba(255,122,0,.28)}
+.btn:active{transform:scale(.95)}
+.btn.s{background:var(--cream);color:var(--navy);box-shadow:none;border:1px solid var(--line)}
+.btn.sm{padding:7px 12px;font-size:.76rem;border-radius:10px}
+.btn.w{width:100%;margin-top:12px}
+.row{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+label{display:block;font-size:.74rem;font-weight:700;margin:12px 0 4px}
+input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--cream);font-size:.9rem;color:var(--navy);outline:0;transition:.2s}
+input:focus,select:focus{border-color:var(--o1);background:#fff;box-shadow:0 0 0 3px rgba(255,122,0,.15)}
+.k{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--o1)}
+.k+div{margin-top:3px;font-weight:600;word-break:break-word}
+.k+div a{color:var(--navy)}
+.lr{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.av{width:38px;height:38px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:none;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.att-box{display:inline-flex;align-items:center;gap:6px;background:var(--cream);border:1px solid var(--line);border-radius:99px;padding:3px 6px}
+.att-btn{width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--line);font-weight:800;font-size:.85rem;display:grid;place-items:center;color:var(--navy)}
+.att-btn.plus{background:var(--navy);color:#fff;border-color:var(--navy)}
+.att-num{min-width:24px;text-align:center;font-weight:800;font-size:.82rem;cursor:pointer}
+details.acc-block summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:.95rem;padding:4px 0}
+details.acc-block summary::-webkit-details-marker{display:none}
+details.acc-block summary .chev{transition:transform .2s;font-size:.85rem;color:var(--muted)}
+details.acc-block[open] summary .chev{transform:rotate(180deg)}
+.leader-item{border-top:1px solid var(--line);padding:10px 0}
+.leader-head{display:flex;align-items:center;gap:10px;cursor:pointer}
+.leader-youth{display:none;margin:8px 0 2px 48px;padding:10px 12px;background:var(--cream);border-radius:12px;font-size:.8rem}
+.leader-youth.open{display:block;animation:in .25s both}
+.pbar{width:100%;height:12px;background:var(--cream);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:8px 0}
+.pbar>i{display:block;height:100%;background:var(--grad);border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.alert-profe{background:linear-gradient(135deg,#0B2A4A,#143f6b);color:#fff;border:0}
+.alert-profe .k{color:var(--o2)}
+.alert-profe .muted{color:rgba(255,255,255,.78)}
+.pay-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid rgba(255,255,255,.14)}
+.map-frame{width:100%;height:200px;border:0;border-radius:14px;margin-top:10px;display:block}
+.fab{position:fixed;right:18px;bottom:calc(88px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:var(--grad);color:#fff;display:none;place-items:center;box-shadow:0 8px 22px rgba(255,122,0,.45);z-index:15;transition:transform .2s}
+.fab.on{display:grid;animation:pop .4s}
+.fab:active{transform:scale(.88)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+nav{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;justify-content:space-around;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+nav .lg{display:none}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.6rem;font-weight:700;color:var(--muted);padding:4px 8px;position:relative;transition:color .2s,transform .15s}
+nav button:active{transform:scale(.88)}
+nav button.on{color:var(--navy)}
+nav button.on::after{content:"";position:absolute;bottom:-4px;width:5px;height:5px;border-radius:50%;background:var(--o1)}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(11,42,74,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s;display:flex;align-items:flex-end;justify-content:center}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{background:#fff;width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+.ov.on .sheet{transform:none}
+.grab{width:42px;height:4px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--navy);color:#fff;padding:10px 18px;border-radius:99px;font-size:.8rem;font-weight:600;z-index:80;opacity:0;pointer-events:none;transition:.35s;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:860px){
+ body{padding:0 0 0 230px}
+ nav{top:0;right:auto;bottom:0;width:230px;flex-direction:column;justify-content:flex-start;gap:6px;padding:24px 14px;border-top:0;border-right:1px solid var(--line)}
+ nav .lg{display:block;width:154px;margin:0 6px 22px}
+ nav button{flex-direction:row;gap:14px;font-size:.9rem;padding:12px 14px;border-radius:14px;width:100%}
+ nav button:hover{background:var(--cream)}
+ nav button.on::after{left:auto;right:14px;bottom:auto}
+ .top .logo-w{display:none}.top{justify-content:flex-end}
+ .fab{bottom:28px;right:28px}
+ .ov{align-items:center}.sheet{border-radius:26px;max-width:460px}.grab{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+<defs>
+<linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FF7A00"/><stop offset="1" stop-color="#FFA733"/></linearGradient>
+<symbol id="flame" viewBox="0 0 64 80">
+  <path fill="url(#fg)" d="M32 4c3 14 20 22 20 42 0 15-9 26-20 26S12 61 12 46c0-11 7-18 10-27 4 5 6 7 9 6 2-6 2-14 1-21z"/>
+</symbol>
+<symbol id="gape-wordmark" viewBox="0 0 420 120">
+  <path fill="#0B2A4A" d="M68 34c-19 0-33 13-33 32 0 20 14 33 34 33 10 0 18-3 24-8V64H66v14h13v5c-3 2-7 3-11 3-11 0-18-7-18-19s7-19 18-19c7 0 12 3 15 8l13-8c-6-9-15-13-29-13zm78 2l-31 62h18l6-13h28l6 13h18L162 36h-16zm1 21 8 18h-16l8-18zm64-21v62h16V77h17c15 0 25-9 25-21s-10-20-25-20h-33zm16 14h15c6 0 10 3 10 7s-4 7-10 7h-15V50zm66-14v62h54V84h-38V73h32V59h-32V50h37V36h-53z"/>
+  <path fill="url(#fg)" d="M154 44c3 10 15 16 14 31-1 11-7 17-14 17s-14-6-14-16c0-8 5-13 8-20 3 4 5 5 7 4 1-5 0-11-1-16z"/>
+</symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 5"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-7 8-7s8 3 8 7"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-form" viewBox="0 0 24 24"><path d="M7 3h8l4 4v14H7zM14 3v5h5M10 13h6M10 17h6"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+<symbol id="i-fin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-5 0c0 3 5 2 5 5a2.5 2.5 0 0 1-5 0M12 6v12"/></symbol>
+</defs>
+</svg>
+
+<header class="top">
+  <svg class="logo-w" viewBox="0 0 420 120" style="height:36px;width:auto" aria-label="GAPE"><use href="#gape-wordmark"/></svg>
+  <div class="top-right">
+    <button class="icon-btn" id="btn-refresh" aria-label="Actualizar datos" title="Actualizar datos"><svg class="i" style="width:19px;height:19px"><use href="#i-refresh"/></svg></button>
+    <button class="icon-btn" id="btn-notify" aria-label="Notificaciones" title="Activar notificaciones"><svg class="i" style="width:19px;height:19px"><use href="#i-bell"/></svg></button>
+    <button class="me" id="me" aria-label="Mi cuenta">GA</button>
+  </div>
+</header>
+
+<main>
+  <div class="stories" id="stories"></div>
+
+  <!-- CALENDARIO GENERAL -->
+  <section class="view on" id="v-cal">
+    <div class="card">
+      <div class="mh">
+        <button class="arr" id="prev" aria-label="Mes anterior"><svg class="i"><use href="#i-l"/></svg></button>
+        <h2 id="mtitle"></h2>
+        <button class="arr" id="next" aria-label="Mes siguiente"><svg class="i"><use href="#i-r"/></svg></button>
+      </div>
+      <div class="wd"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+    <h3 style="margin:18px 4px 0">Próximos eventos</h3>
+    <div id="upcoming"></div>
+  </section>
+
+  <!-- CALENDARIO SOLO LÍDERES -->
+  <section class="view" id="v-lid-cal">
+    <div class="card">
+      <div class="k">Solo líderes · Reuniones y coordinación</div>
+      <h2 style="margin-top:4px">Calendario de Líderes</h2>
+      <p class="muted">Espacio privado para organizar reuniones de líderes, ensayos, logística y seguimiento.</p>
+      <button class="btn w" id="btn-new-leader-ev"><svg class="i" style="width:18px;height:18px"><use href="#i-plus"/></svg>Programar reunión de líderes</button>
+    </div>
+    <div id="leader-meetings"></div>
+  </section>
+
+  <!-- FINANZAS DEL MINISTERIO (SOLO LÍDERES) -->
+  <section class="view" id="v-fin">
+    <!-- Recordatorio fijo primer sábado de mes: Dinero Profe -->
+    <div class="card alert-profe" id="profe-card"></div>
+
+    <!-- Metas de ahorro con barra de progreso -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <div class="k">Ahorro conjunto</div>
+          <h2 style="margin-top:2px">Metas de Ahorro</h2>
+        </div>
+        <button class="btn sm" id="btn-new-meta">+ Meta</button>
+      </div>
+      <p class="muted" style="margin-top:4px">Registra abonos y observa cuánto falta para cumplir cada meta del ministerio.</p>
+      <div id="fin-metas" style="margin-top:8px"></div>
+    </div>
+
+    <!-- Todos los fondos editables -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <div class="k">Recursos conjuntos</div>
+          <h2 style="margin-top:2px">Fondos del Ministerio</h2>
+        </div>
+        <button class="btn sm" id="btn-new-fondo">+ Fondo</button>
+      </div>
+      <p class="muted" style="margin-top:4px">Sincronizado con la pestaña <b>Finanzas</b> del Excel/Sheets.</p>
+      <div id="fin-fondos" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- INFORMACIÓN -->
+  <section class="view" id="v-info">
+    <div class="card prof">
+      <div class="ring"><span><svg width="34" height="44"><use href="#flame"/></svg></span></div>
+      <h2 id="min-title">GAPE — Generación Apostólica y Profética Escogida</h2>
+      <p class="muted" id="min-church">Ministerio Internacional Tabernáculo de Adoración</p>
+      <p class="muted" style="font-style:italic">Una generación que arde por su propósito</p>
+      <div class="row">
+        <a class="btn" id="form-link" href="https://forms.gle/TkywUzr1PcdM3U3ZA" target="_blank" rel="noopener"><svg class="i" style="width:18px;height:18px"><use href="#i-form"/></svg>Registrar joven</a>
+      </div>
+    </div>
+    <div id="info"></div>
+  </section>
+
+  <!-- LÍDERES Y ASISTENCIAS (PRIVADO) -->
+  <section class="view" id="v-lid">
+    <div class="card">
+      <div class="k">Directorio por rol · Selecciona un líder para ver sus jóvenes a cargo</div>
+      <h2 style="margin-top:4px">Líderes y Jóvenes a Cargo</h2>
+      <div id="lid-roles" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <h3>Asignar líder a un joven</h3>
+      <p class="muted">Al asignar un joven, sus datos pasan automáticamente a la pestaña del líder en Sheets.</p>
+      <label for="sel-joven">Joven registrado</label><select id="sel-joven"></select>
+      <label for="sel-lider">Líder asignado</label><select id="sel-lider"></select>
+      <button class="btn w" id="btn-assign">Asignar</button>
+    </div>
+
+    <!-- Desplegable: Asistencia de Líderes (cerrado por defecto) -->
+    <div class="card">
+      <details class="acc-block">
+        <summary>
+          <span>Asistencia de Líderes <small class="muted" id="count-lid-att"></small></span>
+          <span class="chev">▼</span>
+        </summary>
+        <p class="muted" style="margin-top:6px">Usa <b>−</b> / <b>+1</b> o toca el número para editar; sincronizado con Excel/Sheets.</p>
+        <div id="all-leaders-list" style="margin-top:8px"></div>
+      </details>
+    </div>
+
+    <!-- Desplegable: Lista y Asistencia de Jóvenes (oculta hasta seleccionarla) -->
+    <div class="card">
+      <details class="acc-block">
+        <summary>
+          <span>Lista de Jóvenes y Asistencia <small class="muted" id="count-jov-att"></small></span>
+          <span class="chev">▼</span>
+        </summary>
+        <p class="muted" style="margin-top:6px">Toca para desplegar. Cualquier cambio actualiza la hoja general y la pestaña de su líder.</p>
+        <div id="youth" style="margin-top:8px"></div>
+      </details>
+    </div>
+
+    <!-- Acceso directo a la Base de Datos en Google Sheets -->
+    <div class="card">
+      <div class="k">Base de datos sincronizada</div>
+      <h3 style="margin-top:4px">Google Sheets — datos GAPE (Respuestas)</h3>
+      <p class="muted">Abre directamente el archivo en donde se guardan las listas generales, pestañas por líder y finanzas.</p>
+      <a class="btn w" href="https://docs.google.com/spreadsheets/d/1cJ_72XnDQpYbXwfSEFDF4NRc0n0QwFrzZdIwxYEXF5w/edit?usp=sharing" target="_blank" rel="noopener">Abrir Base de Datos en Sheets ↗</a>
+    </div>
+  </section>
+
+  <!-- ACCESO -->
+  <section class="view" id="v-acc">
+    <div class="card" id="acc-in">
+      <h3>Entrar con usuario corto</h3>
+      <p class="muted">Sin contraseña. Solo líderes aprobados.</p>
+      <label for="login-user">Usuario</label>
+      <input id="login-user" placeholder="Ingresa tu usuario de líder" autocomplete="off" autocapitalize="off" />
+      <button class="btn w" id="btn-login">Ingresar</button>
+    </div>
+    <div class="card" id="acc-out" style="display:none;text-align:center">
+      <div class="av" id="acc-av" style="width:64px;height:64px;font-size:1.2rem;margin:0 auto 8px"></div>
+      <h3 id="acc-name"></h3><p class="muted" id="acc-role"></p>
+      <button class="btn s w" id="btn-logout">Cerrar sesión</button>
+    </div>
+    <div class="card" id="acc-req">
+      <h3>Solicitar nuevo acceso</h3>
+      <p class="muted">Se enviará la solicitud al administrador y se creará tu pestaña en Sheets con color fijo único.</p>
+      <label for="req-user">Usuario corto deseado</label><input id="req-user" placeholder="Ej. @usuario" autocomplete="off" autocapitalize="off" />
+      <label for="req-name">Nombre completo</label><input id="req-name" placeholder="Nombre y apellido" />
+      <label for="req-email">Correo electrónico</label><input id="req-email" type="email" placeholder="correo@ejemplo.com" />
+      <label for="req-role">Rol</label>
+      <select id="req-role"><option>Líder Joven</option><option>Líder de Apoyo</option><option>Pastor</option></select>
+      <button class="btn w" id="btn-request">Enviar solicitud</button>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fab" aria-label="Nuevo evento"><svg class="i" style="width:26px;height:26px"><use href="#i-plus"/></svg></button>
+
+<nav id="nav">
+  <svg class="lg" viewBox="0 0 420 120" aria-label="GAPE"><use href="#gape-wordmark"/></svg>
+  <button data-v="cal" class="on"><svg class="i"><use href="#i-cal"/></svg><span>Calendario</span></button>
+  <button data-v="lid-cal" id="nav-lid-cal" style="display:none"><svg class="i"><use href="#i-lock"/></svg><span>Reuniones</span></button>
+  <button data-v="fin" id="nav-fin" style="display:none"><svg class="i"><use href="#i-fin"/></svg><span>Finanzas</span></button>
+  <button data-v="info"><svg class="i"><use href="#i-info"/></svg><span>Información</span></button>
+  <button data-v="lid" id="nav-lid" style="display:none"><svg class="i"><use href="#i-users"/></svg><span>Líderes</span></button>
+  <button data-v="acc"><svg class="i"><use href="#i-user"/></svg><span>Acceso</span></button>
+</nav>
+
+<!-- Hoja: detalle del día -->
+<div class="ov" id="ov-day"><div class="sheet"><div class="grab"></div><h2 id="day-title" style="text-transform:capitalize"></h2><div id="day-body"></div></div></div>
+
+<!-- Hoja: editor de evento -->
+<div class="ov" id="ov-ed"><div class="sheet"><div class="grab"></div>
+  <h2 id="ed-title">Nuevo evento</h2>
+  <input type="hidden" id="ev-fila" /><input type="hidden" id="ev-id" /><input type="hidden" id="ev-solo-lideres" value="0" />
+  <label for="ev-fecha">Fecha</label><input id="ev-fecha" type="date" />
+  <label for="ev-hora">Hora</label><input id="ev-hora" type="time" />
+  <label for="ev-actividad">Actividad</label><input id="ev-actividad" placeholder="Ej. Reunión de Líderes / Servicio" />
+  <label for="ev-lugar">Lugar</label><input id="ev-lugar" placeholder="Ej. Auditorio / Apartamento" />
+  <button class="btn w" id="btn-save">Guardar evento</button>
+</div></div>
+
+<!-- Hoja: editor de Finanzas (Fondos / Metas) -->
+<div class="ov" id="ov-fin"><div class="sheet"><div class="grab"></div>
+  <h2 id="fin-ed-title">Editar registro financiero</h2>
+  <input type="hidden" id="fin-fila" /><input type="hidden" id="fin-id" /><input type="hidden" id="fin-tipo" />
+  <label for="fin-nombre">Nombre del fondo o meta</label>
+  <input id="fin-nombre" placeholder="Ej. Campamento GAPE / Fondo General" />
+  <div id="fin-meta-wrap">
+    <label for="fin-meta">Monto de la meta (COP)</label>
+    <input id="fin-meta" type="number" min="0" step="1000" placeholder="500000" />
+  </div>
+  <label for="fin-actual">Monto actual acumulado (COP)</label>
+  <input id="fin-actual" type="number" min="0" step="1000" placeholder="0" />
+  <label for="fin-fecha">Fecha de registro / último aporte</label>
+  <input id="fin-fecha" type="date" />
+  <label for="fin-notas">Notas / detalle de aportes</label>
+  <input id="fin-notas" placeholder="Ej. Aporte sábado 5 dic" />
+  <button class="btn w" id="btn-save-fin">Guardar en Finanzas</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxwiVxpPfgD0ATe5p94EM0saXtbp9Wnc3n6mpZPoCZtVGm_7BXFezSXS7GPpJ3paszS/exec";
+const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
+const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
+
+const $ = id => document.getElementById(id);
+const p2 = n => String(n).padStart(2, "0");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cop = n => "$" + (Number(n) || 0).toLocaleString("es-CO");
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+
+let currentUser = null, sel = null;
+let state = { info: [], eventos: [], lideres: [], jovenes: [], finanzas: [] };
+let cur = new Date(); cur.setDate(1);
+let lastKnownEventsSig = localStorage.getItem("gape_events_sig") || "";
+
+function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 2800); }
+async function api(body, qs) {
+  const r = body ? await fetch(API_URL, { method: "POST", body: JSON.stringify(body) }) : await fetch(`${API_URL}?${qs}`);
+  return r.json();
+}
+
+/* ---------- Color fijo permanente por líder ---------- */
+function colorDeLider(usuario) {
+  if (!usuario) return "#FF7A00";
+  const u = String(usuario).toLowerCase().trim();
+  const row = state.lideres.slice(1).find(r => String(r[0]).toLowerCase().trim() === u);
+  if (row && row[4]) return String(row[4]).trim();
+  if (u === "@tavo") return "#2E7D32";
+  if (u === "@mafep") return "#6A1B9A";
+  if (u === "@valevalss") return "#F9A825";
+  if (u === "@julitovergara") return "#AD1457";
+  return "#0B2A4A";
+}
+
+/* ---------- Recordatorio fijo Primer Sábado de Mes ("Dinero Profe") ---------- */
+function primerSabadoDelMes(year, month) {
+  const d = new Date(year, month, 1);
+  while (d.getDay() !== 6) d.setDate(d.getDate() + 1);
+  return d;
+}
+
+function proximoPrimerSabado() {
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
+  let sab = primerSabadoDelMes(hoy.getFullYear(), hoy.getMonth());
+  if (sab < hoy) {
+    sab = primerSabadoDelMes(hoy.getFullYear(), hoy.getMonth() + 1);
+  }
+  const diffDias = Math.round((sab - hoy) / 86400000);
+  return { fecha: sab, iso: keyOf(sab), diffDias };
+}
+
+function verificarNotificacionDineroProfe() {
+  if (!currentUser) return;
+  const { iso, diffDias } = proximoPrimerSabado();
+  if ([3, 2, 0].includes(diffDias)) {
+    const keyNotif = `gape_profe_notif_${iso}_${diffDias}`;
+    if (!localStorage.getItem(keyNotif)) {
+      const texto = diffDias === 0
+        ? "¡Hoy es primer sábado de mes! Recuerda entregar el Dinero Profe (pasajes)."
+        : `Faltan ${diffDias} días para el primer sábado de mes: recuerda el Dinero Profe (pasajes).`;
+      toast("💰 " + texto);
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification("GAPE — Recordatorio Dinero Profe", { body: texto, icon: "./icon.svg" }); } catch {}
+      }
+      localStorage.setItem(keyNotif, "1");
+    }
+  }
+}
+
+/* ---------- Notificaciones generales ---------- */
+async function solicitarNotificaciones() {
+  if (!("Notification" in window)) return toast("Este navegador no soporta notificaciones");
+  if (Notification.permission === "granted") return toast("Notificaciones activas ✓");
+  const perm = await Notification.requestPermission();
+  toast(perm === "granted" ? "¡Notificaciones activadas! Te avisaremos de eventos y Dinero Profe." : "Permiso no concedido");
+}
+$("btn-notify").onclick = solicitarNotificaciones;
+
+function revisarCambiosCalendario(evs) {
+  const sig = JSON.stringify(evs.map(e => [e.id, e.fecha, e.hora, e.actividad, e.lugar, e.editor]));
+  if (lastKnownEventsSig && sig !== lastKnownEventsSig) {
+    const msg = "Se actualizó el calendario de GAPE. Revisa las nuevas fechas o actividades.";
+    toast("📅 " + msg);
+    if ("Notification" in window && Notification.permission === "granted") {
+      try { new Notification("GAPE — Calendario actualizado", { body: msg, icon: "./icon.svg" }); } catch {}
+    }
+  }
+  lastKnownEventsSig = sig;
+  localStorage.setItem("gape_events_sig", sig);
+}
+
+/* ---------- Formato de fecha y hora ---------- */
+function fechaISO(v) {
+  const s = String(v || ""); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+  const d = new Date(s); return isNaN(d) ? "" : `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+}
+function horaMin(v) {
+  const s = String(v || ""); if (!s) return null; if (/[ap]\.?\s?m/i.test(s)) return null;
+  if (/^\d{1,2}:\d{2}/.test(s)) { const [h, m] = s.split(":"); return parseInt(h) * 60 + parseInt(m); }
+  if (/^\d{4}-/.test(s)) { const d = new Date(s); return isNaN(d) ? null : Math.round(d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60) % 1440; }
+  return null;
+}
+function horaFmt(v) { const t = horaMin(v); if (t === null) return String(v || ""); const h = Math.floor(t / 60), m = t % 60; return `${(h % 12) || 12}:${p2(m)} ${h < 12 ? "a. m." : "p. m."}`; }
+function horaInput(v) { const t = horaMin(v); return t === null ? "" : `${p2(Math.floor(t / 60))}:${p2(t % 60)}`; }
+const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const keyOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+
+function todosEventos() {
+  return state.eventos.slice(1).map((r, i) => ({
+    fila: i + 2,
+    id: r[0],
+    fecha: fechaISO(r[1]),
+    hora: r[2],
+    actividad: r[3],
+    lugar: r[4],
+    editor: r[5],
+    color: r[6] || colorDeLider(r[5]),
+    soloLideres: /\[lideres\]|reuni[oó]n de l[ií]deres/i.test(String(r[3] || "")) || String(r[0] || "").startsWith("LID-")
+  })).filter(e => e.actividad && e.fecha);
+}
+const eventosPublicos = () => todosEventos().filter(e => !e.soloLideres);
+const eventosLideres = () => todosEventos().filter(e => e.soloLideres);
+
+/* ---------- Navegación ---------- */
+function show(v) {
+  if ((v === "lid" || v === "lid-cal" || v === "fin") && !currentUser) {
+    toast("Inicia sesión como líder para ver este apartado");
+    v = "acc";
+  }
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  $("fab").classList.toggle("on", (v === "cal" || v === "lid-cal") && !!currentUser);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); });
+$("me").onclick = () => show("acc");
+
+function renderStories() {
+  const items = [
+    ["cal", "Calendario", "i-cal"],
+    ...(currentUser ? [["lid-cal", "Reuniones", "i-lock"], ["fin", "Finanzas", "i-fin"]] : []),
+    ["info", "Info", "i-info"],
+    ["form", "Registro", "i-form"],
+    ...(currentUser ? [["lid", "Líderes", "i-users"]] : [["acc", "Acceso", "i-user"]])
+  ];
+  $("stories").innerHTML = items.map(([v, t, i]) => `<button class="story" data-v="${v}"><div class="ring"><span><svg class="i"><use href="#${i}"/></svg></span></div>${t}</button>`).join("");
+}
+$("stories").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  b.dataset.v === "form" ? window.open($("form-link").href, "_blank", "noopener") : show(b.dataset.v);
+});
+
+/* ---------- Calendario público ---------- */
+function renderCal(dir) {
+  const y = cur.getFullYear(), m = cur.getMonth();
+  $("mtitle").textContent = cur.toLocaleDateString("es-CO", { month: "long", year: "numeric" });
+  const map = {}; eventosPublicos().forEach(e => (map[e.fecha] = map[e.fecha] || []).push(e));
+  const start = (new Date(y, m, 1).getDay() + 6) % 7, todayK = keyOf(new Date());
+  let h = "";
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(y, m, 1 - start + i), k = keyOf(d), evs = map[k] || [];
+    if (i >= 35 && d.getMonth() !== m) break;
+    const dots = evs.slice(0, 3).map(e => `<i style="background:${currentUser ? colorDeLider(e.editor) : "#FF7A00"}"></i>`).join("");
+    h += `<button class="day${d.getMonth() !== m ? " out" : ""}${k === todayK ? " today" : ""}${evs.length ? " has" : ""}${k === sel ? " sel" : ""}" data-k="${k}">${d.getDate()}<span class="dots">${dots}</span></button>`;
+  }
+  const g = $("grid"); g.innerHTML = h;
+  g.classList.remove("sl", "sr"); void g.offsetWidth; if (dir) g.classList.add(dir > 0 ? "sl" : "sr");
+  renderUpcoming();
+}
+function moveMonth(n) { cur.setMonth(cur.getMonth() + n); renderCal(n); }
+$("prev").onclick = () => moveMonth(-1); $("next").onclick = () => moveMonth(1);
+let tx = 0;
+$("grid").addEventListener("touchstart", e => tx = e.touches[0].clientX, { passive: true });
+$("grid").addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) moveMonth(dx < 0 ? 1 : -1); });
+$("grid").addEventListener("click", e => { const b = e.target.closest(".day"); if (b) openDay(b.dataset.k); });
+
+function evCard(e, i, full) {
+  const d = parseKey(e.fecha);
+  const cEditor = colorDeLider(e.editor);
+  return `<div class="ev" style="animation-delay:${i * 60}ms" data-k="${e.fecha}">
+    <div class="db"><b>${d.getDate()}</b><small>${d.toLocaleDateString("es-CO", { month: "short" }).replace(".", "")}</small></div>
+    <div style="flex:1"><h3>${esc(e.actividad)}</h3>
+    <div class="meta"><span>${ic("clock")}${esc(horaFmt(e.hora) || "Por definir")}</span><span>${ic("pin")}${esc(e.lugar || "Por definir")}</span>
+    ${full && currentUser ? `<span class="chip" style="background:${esc(cEditor)}">${esc(e.editor || "GAPE")}</span>` : ""}</div></div>
+    ${full && currentUser ? `<button class="arr" data-edit="${e.fila}" aria-label="Editar">✎</button>` : ""}</div>`;
+}
+function renderUpcoming() {
+  const t = keyOf(new Date());
+  const list = eventosPublicos().filter(e => e.fecha >= t).sort((a, b) => a.fecha.localeCompare(b.fecha) || (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0)).slice(0, 5);
+  $("upcoming").innerHTML = list.length ? list.map((e, i) => evCard(e, i)).join("") : `<p class="muted" style="margin:12px 4px">Aún no hay eventos próximos.</p>`;
+}
+$("upcoming").addEventListener("click", e => { const c = e.target.closest(".ev"); if (c) { sel = c.dataset.k; cur = parseKey(sel); cur.setDate(1); renderCal(); openDay(sel); } });
+
+function openDay(k) {
+  sel = k; document.querySelectorAll(".day").forEach(b => b.classList.toggle("sel", b.dataset.k === k));
+  $("day-title").textContent = parseKey(k).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+  const evs = eventosPublicos().filter(e => e.fecha === k).sort((a, b) => (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0));
+  $("day-body").innerHTML = (evs.length ? evs.map((e, i) => evCard(e, i, true)).join("") : `<p class="muted" style="margin:14px 0">No hay eventos este día.</p>`)
+    + (currentUser ? `<button class="btn w" id="add-day">Agregar evento</button>` : "");
+  $("ov-day").classList.add("on");
+}
+$("day-body").addEventListener("click", e => {
+  if (e.target.closest("#add-day")) return abrirEditor(null, sel, false);
+  const b = e.target.closest("[data-edit]"); if (b) abrirEditor(+b.dataset.edit);
+});
+document.querySelectorAll(".ov").forEach(o => o.addEventListener("click", e => { if (e.target === o) o.classList.remove("on"); }));
+
+/* ---------- Calendario exclusivo de líderes ---------- */
+function renderLeaderMeetings() {
+  if (!currentUser) { $("leader-meetings").innerHTML = ""; return; }
+  const list = eventosLideres().sort((a, b) => a.fecha.localeCompare(b.fecha) || (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0));
+  $("leader-meetings").innerHTML = list.length
+    ? list.map((e, i) => evCard(e, i, true)).join("")
+    : `<div class="card"><p class="muted">Aún no hay reuniones de líderes programadas.</p></div>`;
+}
+$("leader-meetings").addEventListener("click", e => { const b = e.target.closest("[data-edit]"); if (b) abrirEditor(+b.dataset.edit); });
+$("btn-new-leader-ev").onclick = () => abrirEditor(null, keyOf(new Date()), true);
+
+/* ---------- Editor de eventos ---------- */
+function abrirEditor(fila, fecha, soloLideres) {
+  const r = fila ? state.eventos[fila - 1] : null;
+  const esLider = r ? (/\[lideres\]|reuni[oó]n de l[ií]deres/i.test(String(r[3] || "")) || String(r[0] || "").startsWith("LID-")) : !!soloLideres;
+  $("ev-fila").value = fila || "";
+  $("ev-id").value = r ? (r[0] || "") : (esLider ? "LID-" + Date.now() : "");
+  $("ev-solo-lideres").value = esLider ? "1" : "0";
+  $("ev-fecha").value = r ? fechaISO(r[1]) : fecha || sel || keyOf(new Date());
+  $("ev-hora").value = r ? horaInput(r[2]) : "";
+  $("ev-actividad").value = r ? (r[3] || "") : (esLider ? "Reunión de Líderes - " : "");
+  $("ev-lugar").value = r ? (r[4] || "") : "";
+  $("ed-title").textContent = r ? "Editar evento" : (esLider ? "Nueva reunión de líderes" : "Nuevo evento");
+  $("ov-day").classList.remove("on"); $("ov-ed").classList.add("on");
+}
+$("fab").onclick = () => abrirEditor(null, null, $("v-lid-cal").classList.contains("on"));
+$("btn-save").onclick = async () => {
+  if (!currentUser) return;
+  let actividad = $("ev-actividad").value.trim();
+  const esLider = $("ev-solo-lideres").value === "1";
+  if (esLider && !/\[lideres\]/i.test(actividad)) actividad = "[Lideres] " + actividad;
+  const body = {
+    action: "guardarEvento",
+    fila: $("ev-fila").value,
+    id: $("ev-id").value || (esLider ? "LID-" + Date.now() : ""),
+    fecha: $("ev-fecha").value,
+    hora: $("ev-hora").value,
+    actividad,
+    lugar: $("ev-lugar").value.trim(),
+    ultimoEditor: currentUser[0],
+    colorEditor: colorDeLider(currentUser[0])
+  };
+  if (!body.actividad || !body.fecha) return toast("Escribe la fecha y la actividad");
+  toast("Guardando…");
+  try {
+    const d = await api(body);
+    if (d.status === "ok") { $("ov-ed").classList.remove("on"); toast("Evento guardado ✓"); await cargarDatos(false); }
+    else toast(d.message || "Error al guardar");
+  } catch { toast("Sin conexión"); }
+};
+
+/* ---------- Finanzas del Ministerio (Dinero Profe, Metas con Barra, Fondos) ---------- */
+function renderFinanzas() {
+  if (!currentUser) return;
+  const rows = state.finanzas.slice(1).map((r, i) => ({
+    fila: i + 2,
+    id: String(r[0] || "").trim(),
+    tipo: String(r[1] || "").trim(),
+    nombre: String(r[2] || "").trim(),
+    metaMonto: Number(r[3]) || 0,
+    actualMonto: Number(r[4]) || 0,
+    fechaRegistro: fechaISO(r[5]),
+    responsable: String(r[6] || "").trim(),
+    notasPagos: String(r[7] || "").trim()
+  })).filter(x => x.id);
+
+  // 1. Dinero Profe (1er sábado de mes)
+  const { fecha: sabDate, iso: sabIso, diffDias } = proximoPrimerSabado();
+  const mesId = "PRF-" + sabIso.slice(0, 7);
+  let regProfe = rows.find(x => x.tipo === "DineroProfe" && x.id === mesId) || rows.find(x => x.tipo === "DineroProfe");
+  let pagosMap = {};
+  try { pagosMap = regProfe && regProfe.notasPagos ? JSON.parse(regProfe.notasPagos) : {}; } catch { pagosMap = {}; }
+
+  const activos = state.lideres.slice(1).filter(r => String(r[5]).trim() === "Activo");
+  const fechaTxt = sabDate.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+  const avisoDias = diffDias === 0 ? "¡ES HOY!" : (diffDias <= 3 ? `¡Faltan ${diffDias} días!` : `Faltan ${diffDias} días`);
+
+  $("profe-card").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <div class="k">Recordatorio fijo · Primer sábado de mes</div>
+      <span class="chip" style="background:#FF7A00">${esc(avisoDias)}</span>
+    </div>
+    <h2 style="margin-top:4px">Dinero Profe (Pasajes)</h2>
+    <p class="muted">Próxima fecha: <b>${esc(fechaTxt)}</b> · Alertas automáticas 3 días antes, 2 días antes y el mismo día.</p>
+    <div style="margin-top:10px">
+      ${activos.map(l => {
+        const u = String(l[0]).trim();
+        const pagado = !!pagosMap[u];
+        const esYo = u.toLowerCase() === String(currentUser[0]).toLowerCase().trim();
+        return `<div class="pay-row">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="av" style="width:30px;height:30px;font-size:.7rem;background:${esc(colorDeLider(u))}">${esc(ini(u))}</span>
+            <div><strong>${esc(l[1])}</strong><div class="muted" style="font-size:.72rem">${esc(u)}</div></div>
+          </div>
+          ${esYo
+            ? `<button class="btn sm ${pagado ? "s" : ""}" data-toggle-profe="${esc(u)}" data-mes-id="${esc(mesId)}" data-sab-iso="${esc(sabIso)}">${pagado ? "✅ Listo (Pagado)" : "Marcar Listo"}</button>`
+            : `<span class="chip" style="background:${pagado ? "#2E7D32" : "rgba(255,255,255,.18)"}">${pagado ? "✅ Pagó" : "Pendiente"}</span>`
+          }
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+
+  // 2. Metas de Ahorro con barra proporcional
+  const metas = rows.filter(x => x.tipo === "Meta");
+  $("fin-metas").innerHTML = metas.length ? metas.map(m => {
+    const pct = m.metaMonto > 0 ? Math.min(100, Math.round((m.actualMonto / m.metaMonto) * 100)) : 0;
+    return `<div class="lr" style="flex-direction:column;align-items:stretch">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <strong>${esc(m.nombre)}</strong>
+          <div class="muted">${cop(m.actualMonto)} de ${cop(m.metaMonto)} (<b>${pct}%</b>)</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn sm" data-abonar-fin="${m.fila}">+ Abonar</button>
+          <button class="arr" data-edit-fin="${m.fila}" aria-label="Editar meta">✎</button>
+        </div>
+      </div>
+      <div class="pbar"><i style="width:${pct}%"></i></div>
+      <div class="muted" style="font-size:.72rem">Último movimiento: ${esc(m.fechaRegistro || "Sin fecha")} · ${esc(m.responsable || "GAPE")} ${m.notasPagos ? "· " + esc(m.notasPagos) : ""}</div>
+    </div>`;
+  }).join("") : `<p class="muted">No hay metas de ahorro creadas aún.</p>`;
+
+  // 3. Fondos del ministerio
+  const fondos = rows.filter(x => x.tipo === "Fondo");
+  $("fin-fondos").innerHTML = fondos.length ? fondos.map(f => `
+    <div class="lr">
+      <div style="flex:1">
+        <strong>${esc(f.nombre)}</strong>
+        <div class="muted" style="font-size:.92rem;color:var(--navy);font-weight:700">${cop(f.actualMonto)}</div>
+        <div class="muted" style="font-size:.72rem">Actualizado: ${esc(f.fechaRegistro || "—")} · ${esc(f.responsable || "GAPE")} ${f.notasPagos ? "· " + esc(f.notasPagos) : ""}</div>
+      </div>
+      <button class="arr" data-edit-fin="${f.fila}" aria-label="Editar fondo">✎</button>
+    </div>
+  `).join("") : `<p class="muted">No hay fondos registrados aún.</p>`;
+}
+
+$("v-fin").addEventListener("click", async e => {
+  const btnProfe = e.target.closest("[data-toggle-profe]");
+  if (btnProfe) {
+    const u = btnProfe.dataset.toggleProfe;
+    const mesId = btnProfe.dataset.mesId;
+    const sabIso = btnProfe.dataset.sabIso;
+    const rows = state.finanzas.slice(1).map((r, i) => ({ fila: i + 2, r }));
+    const found = rows.find(x => String(x.r[0]).trim() === mesId);
+    let pagosMap = {};
+    try { pagosMap = found && found.r[7] ? JSON.parse(found.r[7]) : {}; } catch { pagosMap = {}; }
+    pagosMap[u] = !pagosMap[u];
+
+    toast("Actualizando estado de pago…");
+    try {
+      const d = await api({
+        action: "guardarFinanza",
+        fila: found ? found.fila : "",
+        id: mesId,
+        tipo: "DineroProfe",
+        nombre: `Dinero Profe - ${sabIso}`,
+        metaMonto: 0,
+        actualMonto: Object.values(pagosMap).filter(Boolean).length,
+        fechaRegistro: keyOf(new Date()),
+        responsable: currentUser[0],
+        notasPagos: JSON.stringify(pagosMap)
+      });
+      if (d.status === "ok") {
+        toast(pagosMap[u] ? "¡Marcado como pagado! ✓" : "Marcado como pendiente");
+        await cargarDatos(false);
+      }
+    } catch { toast("Sin conexión"); }
+    return;
+  }
+
+  const btnAbonar = e.target.closest("[data-abonar-fin]");
+  if (btnAbonar) {
+    const fila = Number(btnAbonar.dataset.abonarFin);
+    const r = state.finanzas[fila - 1];
+    if (!r) return;
+    const montoStr = prompt(`¿Cuánto deseas agregar a "${r[2]}"? (COP)`, "10000");
+    if (!montoStr || isNaN(Number(montoStr))) return;
+    const suma = Number(montoStr);
+    const nuevoTotal = (Number(r[4]) || 0) + suma;
+    const hoyIso = keyOf(new Date());
+    toast("Registrando aporte…");
+    try {
+      const d = await api({
+        action: "guardarFinanza",
+        fila,
+        id: r[0],
+        tipo: r[1],
+        nombre: r[2],
+        metaMonto: Number(r[3]) || 0,
+        actualMonto: nuevoTotal,
+        fechaRegistro: hoyIso,
+        responsable: currentUser[0],
+        notasPagos: `+${cop(suma)} por ${currentUser[0]} (${hoyIso})`
+      });
+      if (d.status === "ok") { toast("Aporte agregado ✓"); await cargarDatos(false); }
+    } catch { toast("Sin conexión"); }
+    return;
+  }
+
+  const btnEdit = e.target.closest("[data-edit-fin]");
+  if (btnEdit) {
+    const fila = Number(btnEdit.dataset.editFin);
+    const r = state.finanzas[fila - 1];
+    if (!r) return;
+    abrirEditorFinanza(fila, r[1], r);
+  }
+});
+
+function abrirEditorFinanza(fila, tipo, r) {
+  $("fin-fila").value = fila || "";
+  $("fin-id").value = r ? (r[0] || "") : ((tipo === "Meta" ? "MTA-" : "FND-") + Date.now());
+  $("fin-tipo").value = tipo;
+  $("fin-nombre").value = r ? (r[2] || "") : "";
+  $("fin-meta").value = r ? (Number(r[3]) || 0) : "";
+  $("fin-actual").value = r ? (Number(r[4]) || 0) : 0;
+  $("fin-fecha").value = r ? (fechaISO(r[5]) || keyOf(new Date())) : keyOf(new Date());
+  $("fin-notas").value = r ? (r[7] || "") : "";
+  $("fin-meta-wrap").style.display = tipo === "Meta" ? "" : "none";
+  $("fin-ed-title").textContent = r ? `Editar ${tipo}` : (tipo === "Meta" ? "Nueva Meta de Ahorro" : "Nuevo Fondo");
+  $("ov-fin").classList.add("on");
+}
+$("btn-new-meta").onclick = () => abrirEditorFinanza(null, "Meta", null);
+$("btn-new-fondo").onclick = () => abrirEditorFinanza(null, "Fondo", null);
+
+$("btn-save-fin").onclick = async () => {
+  if (!currentUser) return;
+  const body = {
+    action: "guardarFinanza",
+    fila: $("fin-fila").value,
+    id: $("fin-id").value,
+    tipo: $("fin-tipo").value,
+    nombre: $("fin-nombre").value.trim(),
+    metaMonto: Number($("fin-meta").value) || 0,
+    actualMonto: Number($("fin-actual").value) || 0,
+    fechaRegistro: $("fin-fecha").value || keyOf(new Date()),
+    responsable: currentUser[0],
+    notasPagos: $("fin-notas").value.trim()
+  };
+  if (!body.nombre) return toast("Escribe el nombre del fondo o meta");
+  toast("Guardando en Finanzas…");
+  try {
+    const d = await api(body);
+    if (d.status === "ok") { $("ov-fin").classList.remove("on"); toast("Finanzas actualizadas ✓"); await cargarDatos(false); }
+    else toast(d.message || "Error al guardar");
+  } catch { toast("Sin conexión"); }
+};
+
+/* ---------- Información pública (sin Misión ni Visión, con Mapa e Instagram clicable) ---------- */
+function renderInfo() {
+  const rows = state.info.slice(1).filter(r => r[0]);
+  let mapUrl = MAP_LINK_DEFAULT;
+  let igUrl = IG_LINK_DEFAULT;
+
+  rows.forEach(([campo, valor]) => {
+    const c = String(campo || "").trim();
+    const v = String(valor || "").trim();
+    if (c === "Nombre_Ministerio" && v) $("min-title").textContent = v;
+    if (c === "Iglesia" && v) $("min-church").textContent = v;
+    if (c === "Link_Google_Forms" && v.startsWith("http")) $("form-link").href = v;
+    if (c === "Link_Ubicacion" && v.startsWith("http")) mapUrl = v;
+    if (c === "Link_Instagram" && v.startsWith("http")) igUrl = v;
+  });
+
+  let h = "";
+  rows.forEach(([campo, valor], i) => {
+    const c = String(campo || "").trim();
+    if (["Mision", "Vision", "Link_Ubicacion", "Link_Instagram", "Link_Google_Forms"].includes(c)) return;
+    const v = String(valor || "—");
+
+    if (c === "Ubicacion") {
+      h += `<div class="card" style="animation:in .4s ${i * 50}ms both">
+        <div class="k">Ubicación</div>
+        <div><a href="${esc(mapUrl)}" target="_blank" rel="noopener">${esc(v)}</a></div>
+        <div style="margin-top:8px">
+          <a class="btn sm" href="${esc(mapUrl)}" target="_blank" rel="noopener">${ic("pin")}Abrir en Google Maps</a>
+        </div>
+        <iframe class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q=Ministerio+Internacional+Tabernaculo+de+Adoracion+San+Pedro+Cartagena&t=&z=16&ie=UTF8&iwloc=&output=embed"
+          title="Mapa de ubicación GAPE"></iframe>
+      </div>`;
+      return;
+    }
+
+    if (c === "Instagram") {
+      h += `<div class="card" style="animation:in .4s ${i * 50}ms both">
+        <div class="k">Instagram</div>
+        <div><a href="${esc(igUrl)}" target="_blank" rel="noopener">${esc(v)} ↗</a></div>
+      </div>`;
+      return;
+    }
+
+    const val = v.startsWith("http") ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
+    h += `<div class="card" style="animation:in .4s ${i * 50}ms both"><div class="k">${esc(c.replace(/_/g, " "))}</div><div>${val}</div></div>`;
+  });
+  $("info").innerHTML = h;
+}
+
+/* ---------- Sesión ---------- */
+const ini = n => String(n || "?").replace("@", "").slice(0, 2).toUpperCase();
+function aplicarSesion() {
+  const u = currentUser;
+  $("me").textContent = u ? ini(u[0]) : "GA";
+  $("me").style.background = u ? colorDeLider(u[0]) : "";
+  $("nav-lid").style.display = u ? "" : "none";
+  $("nav-lid-cal").style.display = u ? "" : "none";
+  $("nav-fin").style.display = u ? "" : "none";
+  $("acc-in").style.display = u ? "none" : "";
+  $("acc-req").style.display = u ? "none" : "";
+  $("acc-out").style.display = u ? "" : "none";
+  if (u) {
+    $("acc-av").textContent = ini(u[0]);
+    $("acc-av").style.background = colorDeLider(u[0]);
+    $("acc-name").textContent = u[1];
+    $("acc-role").textContent = `${u[0]} · ${u[3]}`;
+  }
+  renderStories();
+  renderCal();
+  renderLeaderMeetings();
+  renderFinanzas();
+  renderLeaders();
+  verificarNotificacionDineroProfe();
+}
+$("btn-login").onclick = async () => {
+  const user = $("login-user").value.trim(); if (!user) return toast("Escribe tu usuario corto");
+  toast("Verificando acceso…");
+  try {
+    const d = await api(null, `action=login&user=${encodeURIComponent(user)}`);
+    if (d.status === "ok") {
+      currentUser = d.perfil;
+      state.lideres = d.lideres || [];
+      state.jovenes = d.jovenes || [];
+      state.eventos = d.eventos || state.eventos;
+      state.finanzas = d.finanzas || [];
+      aplicarSesion(); toast(`Bienvenido, ${currentUser[1]} 🔥`); show("cal");
+    } else toast(d.message || "No se pudo iniciar sesión");
+  } catch { toast("Sin conexión"); }
+};
+$("btn-logout").onclick = () => {
+  currentUser = null; state.lideres = []; state.jovenes = []; state.finanzas = [];
+  if (["v-lid", "v-lid-cal", "v-fin"].some(id => $(id).classList.contains("on"))) show("cal");
+  aplicarSesion(); toast("Sesión cerrada");
+};
+$("btn-request").onclick = async () => {
+  const b = { action: "solicitarAcceso", usuario: $("req-user").value.trim(), nombre: $("req-name").value.trim(), correo: $("req-email").value.trim(), rol: $("req-role").value };
+  if (!b.usuario || !b.nombre || !b.correo) return toast("Completa usuario, nombre y correo");
+  toast("Enviando solicitud…");
+  try { const d = await api(b); toast(d.message || "Solicitud enviada ✓"); } catch { toast("Sin conexión"); }
+};
+
+/* ---------- Control de Asistencia Bidireccional (Desplegable) ---------- */
+function controlAsistenciaHTML(tipo, fila, count) {
+  const n = Math.max(0, Number(count) || 0);
+  return `<div class="att-box" title="Asistencias (sincronizado con Sheets/Excel)">
+    <button class="att-btn" data-att-tipo="${tipo}" data-att-fila="${fila}" data-att-delta="-1" aria-label="Restar asistencia">−</button>
+    <span class="att-num" data-att-edit="${tipo}" data-att-fila="${fila}">${n}</span>
+    <button class="att-btn plus" data-att-tipo="${tipo}" data-att-fila="${fila}" data-att-delta="1" aria-label="Sumar asistencia">+1</button>
+  </div>`;
+}
+
+async function cambiarAsistencia(tipo, fila, nuevoValor) {
+  const val = Math.max(0, Number(nuevoValor) || 0);
+  if (tipo === "lider") {
+    if (!state.lideres[fila - 1]) return;
+    state.lideres[fila - 1][6] = val;
+  } else {
+    if (!state.jovenes[fila - 1]) return;
+    state.jovenes[fila - 1][8] = val;
+  }
+  renderLeaders();
+  toast("Guardando asistencia…");
+  try {
+    const d = await api({ action: "actualizarAsistencia", tipo, fila, asistencias: val });
+    if (d.status === "ok") toast(`Asistencia actualizada (${d.asistencias}) ✓`);
+    else toast(d.message || "Error al guardar asistencia");
+  } catch { toast("Sin conexión al guardar asistencia"); }
+}
+
+$("v-lid").addEventListener("click", e => {
+  // Desplegar jóvenes a cargo al hacer clic sobre un líder
+  const head = e.target.closest("[data-toggle-leader]");
+  if (head) {
+    const box = head.parentElement.querySelector(".leader-youth");
+    if (box) box.classList.toggle("open");
+    return;
+  }
+
+  const btn = e.target.closest("[data-att-delta]");
+  if (btn) {
+    const tipo = btn.dataset.attTipo;
+    const fila = Number(btn.dataset.attFila);
+    const delta = Number(btn.dataset.attDelta);
+    const actual = tipo === "lider"
+      ? (Number(state.lideres[fila - 1]?.[6]) || 0)
+      : (Number(state.jovenes[fila - 1]?.[8]) || 0);
+    cambiarAsistencia(tipo, fila, actual + delta);
+    return;
+  }
+  const num = e.target.closest("[data-att-edit]");
+  if (num) {
+    const tipo = num.dataset.attEdit;
+    const fila = Number(num.dataset.attFila);
+    const actual = tipo === "lider"
+      ? (Number(state.lideres[fila - 1]?.[6]) || 0)
+      : (Number(state.jovenes[fila - 1]?.[8]) || 0);
+    const entrada = prompt("Escribe el número total de asistencias:", String(actual));
+    if (entrada !== null && !isNaN(Number(entrada))) {
+      cambiarAsistencia(tipo, fila, Number(entrada));
+    }
+  }
+});
+
+/* ---------- Líderes y jóvenes (privado) ---------- */
+function renderLeaders() {
+  if (!currentUser) { $("lid-roles").innerHTML = ""; return; }
+
+  const todosLideres = state.lideres.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[0]);
+  const activos = todosLideres.filter(x => String(x.r[5]).trim() === "Activo").map(x => x.r);
+  const jovConFila = state.jovenes.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[2]);
+
+  $("count-lid-att").textContent = `(${todosLideres.length})`;
+  $("count-jov-att").textContent = `(${jovConFila.length})`;
+
+  // 1. Líderes agrupados por rol: al seleccionar un líder se despliega su lista de jóvenes a cargo
+  $("lid-roles").innerHTML = ["Pastor", "Líder de Apoyo", "Líder Joven"].map(rol => {
+    const ls = activos.filter(l => l[3] === rol);
+    const body = ls.length ? ls.map(l => {
+      const aCargo = jovConFila.filter(j => String(j.r[6]).toLowerCase().trim() === String(l[0]).toLowerCase().trim());
+      const cFijo = colorDeLider(l[0]);
+      const listaJovHTML = aCargo.length
+        ? aCargo.map(j => `<div style="padding:4px 0;border-bottom:1px solid var(--line)">• <b>${esc(j.r[2])}</b> <span class="muted">(${esc(j.r[4] || "Sin tel.")} · Asist: ${Number(j.r[8]) || 0})</span></div>`).join("")
+        : `<span class="muted">Aún no tiene jóvenes asignados.</span>`;
+      return `<div class="leader-item">
+        <div class="leader-head" data-toggle-leader="1">
+          <div class="av" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
+          <div style="flex:1">
+            <strong>${esc(l[1])}</strong>
+            <div class="muted">${esc(l[0])} · <b>${aCargo.length} a cargo</b> (toca para ver)</div>
+          </div>
+          <span class="muted">▾</span>
+        </div>
+        <div class="leader-youth">${listaJovHTML}</div>
+      </div>`;
+    }).join("") : `<p class="muted" style="margin-top:4px">Sin líderes registrados.</p>`;
+    return `<div style="margin-top:12px"><div class="k">${esc(rol)}s</div>${body}</div>`;
+  }).join("");
+
+  // 2. Lista desplegable de asistencia de TODOS los líderes (cerrada por defecto)
+  $("all-leaders-list").innerHTML = todosLideres.length
+    ? todosLideres.map(({ r: l, fila }) => {
+        const estado = String(l[5] || "Pendiente").trim();
+        const cFijo = estado === "Activo" ? colorDeLider(l[0]) : "#6b7a8c";
+        return `<div class="lr">
+          <div class="av" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
+          <div style="flex:1">
+            <strong>${esc(l[1] || l[0])}</strong>
+            <div class="muted">${esc(l[0])} · ${esc(l[3] || "Líder")} · <b>${esc(estado)}</b></div>
+          </div>
+          ${controlAsistenciaHTML("lider", fila, l[6])}
+        </div>`;
+      }).join("")
+    : `<p class="muted">No hay líderes registrados.</p>`;
+
+  $("sel-joven").innerHTML = jovConFila.map(({ r: j, fila }) =>
+    `<option value="${fila}">${esc(j[2])} (líder: ${esc(j[6] || "ninguno")})</option>`
+  ).join("");
+  $("sel-lider").innerHTML = activos.map(l =>
+    `<option value="${esc(l[0])}">${esc(l[0])} — ${esc(l[1])} (${esc(l[3])})</option>`
+  ).join("");
+
+  // 3. Lista desplegable de Jóvenes y Asistencia (oculta hasta tocarla)
+  $("youth").innerHTML = jovConFila.map(({ r: j, fila }) => {
+    const cMarca = j[6] ? colorDeLider(j[6]) : (j[7] || "#0B2A4A");
+    return `<div class="lr">
+      <div class="av" style="background:${esc(cMarca)}">${esc(ini(j[2]))}</div>
+      <div style="flex:1">
+        <strong>${esc(j[2])}</strong>
+        <div class="muted">${esc(j[4] || "Sin teléfono")} · ${esc(j[6] || "Sin asignar")}</div>
+      </div>
+      ${controlAsistenciaHTML("joven", fila, j[8])}
+    </div>`;
+  }).join("") || `<p class="muted">Aún no hay jóvenes registrados.</p>`;
+}
+
+$("btn-assign").onclick = async () => {
+  const fila = $("sel-joven").value, liderAsignado = $("sel-lider").value;
+  if (!fila) return toast("Aún no hay jóvenes registrados");
+  const colorFijo = colorDeLider(liderAsignado);
+  toast("Asignando y moviendo a pestaña del líder…");
+  try {
+    const d = await api({ action: "asignarJoven", fila, liderAsignado, colorMarca: colorFijo });
+    if (d.status === "ok") {
+      state.jovenes[fila - 1][6] = liderAsignado;
+      state.jovenes[fila - 1][7] = d.colorMarca || colorFijo;
+      renderLeaders();
+      toast("Asignado y sincronizado en Sheets ✓");
+    } else toast(d.message || "Error al asignar");
+  } catch { toast("Sin conexión"); }
+};
+
+/* ---------- Carga y actualización de datos ---------- */
+async function cargarDatos(manual) {
+  const btn = $("btn-refresh");
+  if (manual) btn.classList.add("spin");
+  try {
+    const d = await api(null, "action=getPublicData");
+    if (d.status === "ok") {
+      state.info = d.info || [];
+      state.eventos = d.eventos || [];
+      renderInfo();
+      renderCal();
+      if (currentUser) {
+        const loginRes = await api(null, `action=login&user=${encodeURIComponent(currentUser[0])}`);
+        if (loginRes.status === "ok") {
+          state.lideres = loginRes.lideres || state.lideres;
+          state.jovenes = loginRes.jovenes || state.jovenes;
+          state.eventos = loginRes.eventos || state.eventos;
+          state.finanzas = loginRes.finanzas || state.finanzas;
+          renderCal();
+          renderLeaderMeetings();
+          renderFinanzas();
+          renderLeaders();
+          verificarNotificacionDineroProfe();
+        }
+      }
+      revisarCambiosCalendario(todosEventos());
+      if (manual) toast("Datos actualizados ✓");
+    }
+  } catch (err) {
+    console.error(err);
+    toast("No se pudo actualizar");
+  } finally {
+    btn.classList.remove("spin");
+  }
+}
+$("btn-refresh").onclick = () => cargarDatos(true);
+setInterval(() => cargarDatos(false), 120000);
+
+renderStories();
+renderCal();
+cargarDatos(false);
+</script>
+</body>
+</html>
