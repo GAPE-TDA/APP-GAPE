@@ -9,6 +9,7 @@
     :root {
       --navy: #0B2A4A;
       --navy-2: #123B66;
+      --navy-soft: #1D4A78;
       --o1: #FF7A00;
       --o2: #FFA733;
       --bg: #F4F6F9;
@@ -37,7 +38,7 @@
 
     .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 
-    /* Topbar */
+    /* Topbar con logo GAPE y botones en líneas */
     .top {
       position: sticky; top: 0; z-index: 30;
       background: linear-gradient(135deg, var(--navy), var(--navy-2));
@@ -46,13 +47,18 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       box-shadow: 0 4px 16px rgba(11, 42, 74, .22);
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-badge {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--o1), var(--o2));
-      display: grid; place-items: center; font-weight: 900; font-size: .82rem; color: #fff; flex-shrink: 0;
+    .gape-logo {
+      display: inline-flex; align-items: center; gap: 8px;
+      user-select: none; cursor: pointer;
     }
-    .brand b { display: block; font-size: 1.05rem; letter-spacing: .03em; white-space: nowrap; }
+    .gape-logo svg.flame {
+      width: 28px; height: 32px; flex-shrink: 0;
+    }
+    .gape-logo .word {
+      font-size: 1.35rem; font-weight: 900; letter-spacing: .04em;
+      color: #fff; line-height: 1;
+    }
+    .gape-logo .word span { color: var(--o1); }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .icon-btn {
@@ -65,7 +71,7 @@
 
     .me-btn {
       width: 36px; height: 36px; border-radius: 50%;
-      border: 2px solid var(--o2); background: var(--o1); color: #fff;
+      border: 2px solid var(--o2); background: var(--navy); color: #fff;
       font-weight: 800; font-size: .8rem; cursor: pointer;
     }
 
@@ -82,7 +88,7 @@
     }
     .story .ring {
       width: 54px; height: 54px; border-radius: 50%; padding: 2.5px;
-      background: linear-gradient(135deg, var(--o1), var(--o2));
+      background: var(--navy);
       display: grid; place-items: center;
     }
     .story .ring span {
@@ -119,6 +125,7 @@
       background: linear-gradient(135deg, var(--o1), var(--o2));
       color: #fff; font-weight: 700; font-size: .86rem; cursor: pointer;
     }
+    .btn.navy { background: var(--navy); color: #fff; }
     .btn:active { transform: scale(.98); }
     .btn.s { background: #E2E8F0; color: var(--ink); }
     .card.dark .btn.s { background: rgba(255,255,255,.16); color: #fff; }
@@ -132,9 +139,9 @@
     }
     label { display: block; font-size: .8rem; font-weight: 700; margin-top: 10px; color: var(--ink); }
 
-    /* Circular Calendar */
+    /* Calendario con círculos azul oscuro */
     .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    #mtitle { text-transform: capitalize; font-size: 1.08rem; font-weight: 800; }
+    #mtitle { text-transform: capitalize; font-size: 1.08rem; font-weight: 800; color: var(--navy); }
     .dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: .72rem; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
     .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; justify-items: center; }
     .grid.sl { animation: sl .22s ease; }
@@ -143,14 +150,15 @@
     @keyframes sr { from { opacity: .4; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
 
     .day {
-      width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%;
-      background: #fff; color: var(--ink); font-weight: 700; font-size: .86rem;
+      width: 42px; height: 42px; border: 1.5px solid var(--navy); border-radius: 50%;
+      background: rgba(11, 42, 74, .06); color: var(--navy); font-weight: 700; font-size: .86rem;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       position: relative; cursor: pointer; padding: 0; transition: .15s ease;
     }
-    .day:hover { border-color: var(--navy); }
-    .day.out { opacity: .35; }
-    .day.today { border-color: var(--o1); box-shadow: inset 0 0 0 1.5px var(--o1); color: var(--o1); }
+    .day:hover { background: rgba(11, 42, 74, .16); }
+    .day.out { opacity: .35; border-color: var(--line); background: #fff; color: var(--muted); }
+    .day.today { background: var(--navy-soft); color: #fff; border-color: var(--navy); }
+    .day.has { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
     .day.sel { background: var(--navy); color: #fff; border-color: var(--navy); }
     .dots { display: flex; gap: 2.5px; position: absolute; bottom: 5px; }
     .dots i { width: 4.5px; height: 4.5px; border-radius: 50%; display: block; }
@@ -175,7 +183,7 @@
     .arr { border: 0; background: #F1F5F9; color: var(--ink); border-radius: 10px; width: 34px; height: 34px; cursor: pointer; flex-shrink: 0; }
     .arr.del { background: #FEE2E2; color: var(--err); }
 
-    /* Leaders, Collapsible Sections & Youth */
+    /* Líderes y despliegue individual de cada joven */
     .lr { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
     .lr:last-child { border-bottom: 0; }
     .av {
@@ -202,27 +210,24 @@
     }
     .online-chip i { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; }
 
-    details.sec-fold {
-      background: var(--card); border-radius: var(--r); box-shadow: var(--sh);
-      margin-bottom: 14px; border: 1px solid var(--line); overflow: hidden;
-    }
-    details.sec-fold > summary.sec-head {
-      list-style: none; cursor: pointer; padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      font-weight: 800; font-size: 1rem; color: var(--ink); user-select: none;
-    }
-    details.sec-fold > summary.sec-head::-webkit-details-marker { display: none; }
-    details.sec-fold > summary.sec-head .fold-tag {
-      font-size: .75rem; font-weight: 700; color: var(--o1);
-      background: rgba(255, 122, 0, .12); padding: 4px 10px; border-radius: 999px;
-    }
-    details.sec-fold[open] > summary.sec-head { border-bottom: 1px solid var(--line); }
-    .sec-body { padding: 12px 16px 16px; }
-
     .leader-item { border: 1px solid var(--line); border-radius: 14px; margin-top: 8px; overflow: hidden; background: #fff; }
     .leader-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
     .leader-youth { display: none; padding: 8px 12px 12px; background: #F8FAFC; border-top: 1px solid var(--line); font-size: .82rem; }
     .leader-youth.open { display: block; }
+
+    /* Acordeón individual por cada joven */
+    .joven-item { border: 1px solid var(--line); border-radius: 14px; margin-top: 8px; overflow: hidden; background: #fff; }
+    .joven-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; cursor: pointer;
+    }
+    .joven-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .joven-detail {
+      display: none; padding: 10px 12px 12px; background: #F8FAFC;
+      border-top: 1px solid var(--line); font-size: .82rem;
+    }
+    .joven-detail.open { display: block; }
+    .joven-detail-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; flex-wrap: wrap; }
 
     .att-box { display: inline-flex; align-items: center; gap: 6px; background: #F1F5F9; padding: 4px 6px; border-radius: 12px; }
     .att-btn { width: 26px; height: 26px; border-radius: 8px; border: 0; background: #fff; color: var(--navy); font-weight: 800; cursor: pointer; }
@@ -262,7 +267,7 @@
     .map-frame { width: 100%; height: 190px; border: 0; border-radius: 12px; margin-top: 10px; }
     .ig-preview { margin-top: 8px; }
     .ig-head { display: flex; align-items: center; gap: 12px; }
-    .ig-ring { width: 48px; height: 48px; border-radius: 50%; padding: 2px; background: linear-gradient(45deg, #F58529, #DD2A7B, #8134AF); display: grid; place-items: center; flex-shrink: 0; }
+    .ig-ring { width: 48px; height: 48px; border-radius: 50%; padding: 2px; background: var(--navy); display: grid; place-items: center; flex-shrink: 0; }
     .ig-ring span { width: 100%; height: 100%; border-radius: 50%; background: var(--navy); color: #fff; font-size: .68rem; font-weight: 800; display: grid; place-items: center; }
 
     /* FAB & Bottom Nav */
@@ -323,20 +328,30 @@
     <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
     <symbol id="i-dl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
     <symbol id="i-wa" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></symbol>
   </svg>
 
   <canvas id="gape-confetti"></canvas>
 
   <header class="top">
-    <div class="brand">
-      <div class="brand-badge">G</div>
-      <b id="min-title">GAPE</b>
+    <div class="gape-logo" id="min-logo" title="GAPE">
+      <svg class="flame" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M19.5 3C19.5 3 29 12.2 29 22.5C29 30.8 22.8 37 15.5 37C9.7 37 5.5 32.8 5.5 27.2C5.5 22.8 8.2 19.2 10.6 17.2C10.1 20.4 11.7 22.5 13.8 22.5C16.2 22.5 17.5 19.8 17.5 16.5C17.5 10.5 19.5 3 19.5 3Z" fill="#FF7A00"/>
+        <path d="M18.8 20.5C18.8 20.5 24 25.2 24 30.5C24 34.4 20.9 37 17.2 37C14.2 37 12 34.9 12 32C12 29.6 13.7 27.6 15.3 26.3C15.1 28.2 16.2 29.4 17.5 29.4C18.7 29.4 18.8 26.2 18.8 20.5Z" fill="#FFA733"/>
+      </svg>
+      <span class="word" id="min-title">G<span>A</span>PE</span>
     </div>
     <div class="top-actions">
-      <button class="icon-btn" id="btn-install" style="display:none" title="Instalar app" aria-label="Instalar app">⬇</button>
-      <button class="icon-btn" id="btn-notify" title="Activar notificaciones" aria-label="Activar notificaciones">🔔</button>
-      <button class="icon-btn" id="btn-refresh" title="Actualizar" aria-label="Actualizar">
+      <button class="icon-btn" id="btn-install" style="display:none" title="Instalar app" aria-label="Instalar app">
         <svg class="i"><use href="#i-dl"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-notify" title="Activar notificaciones" aria-label="Activar notificaciones">
+        <svg class="i"><use href="#i-bell"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-refresh" title="Recargar datos" aria-label="Recargar datos">
+        <svg class="i"><use href="#i-reload"/></svg>
       </button>
       <button class="me-btn" id="me" title="Mi cuenta">GA</button>
     </div>
@@ -395,47 +410,50 @@
       </div>
     </section>
 
-    <!-- Líderes y Usuarios -->
+    <!-- Líderes y Jóvenes -->
     <section class="view" id="v-lid">
       <div class="card dark" id="online-card"></div>
       <div class="card" id="bday-card"></div>
 
-      <details class="sec-fold" id="fold-lideres">
-        <summary class="sec-head">
-          <span>Líderes <span class="muted" id="count-lid-att">(0)</span></span>
-          <span class="fold-tag">Desplegar / Ocultar</span>
-        </summary>
-        <div class="sec-body">
-          <div id="lid-roles"></div>
-          <div style="margin-top:14px">
-            <div class="k">Asistencias de líderes</div>
-            <div id="all-leaders-list" style="margin-top:6px"></div>
-          </div>
+      <div class="card">
+        <div class="k">Liderazgo</div>
+        <h2 style="margin-top:4px">Líderes</h2>
+        <div id="lid-roles"></div>
+        <div style="margin-top:14px">
+          <div class="k">Asistencias de líderes</div>
+          <div id="all-leaders-list" style="margin-top:6px"></div>
         </div>
-      </details>
+      </div>
 
-      <details class="sec-fold" id="fold-usuarios">
-        <summary class="sec-head">
-          <span>Todos los usuarios <span class="muted" id="count-jov-att">(0)</span></span>
-          <span class="fold-tag">Desplegar / Ocultar</span>
-        </summary>
-        <div class="sec-body">
-          <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)">
-            <div class="k">Asignar líder</div>
-            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
-              <input type="checkbox" id="chk-sin-lider" style="width:auto;margin:0" />
-              Mostrar solo sin líder activo (<span id="count-sin-lider">0</span>)
-            </label>
-            <label for="sel-joven">Usuario</label>
-            <select id="sel-joven"></select>
-            <label for="sel-lider">Líder</label>
-            <select id="sel-lider"></select>
-            <button class="btn w" id="btn-assign">Guardar asignación</button>
-          </div>
-          <div class="k">Listado general y asistencias</div>
-          <div id="youth" style="margin-top:6px"></div>
-        </div>
-      </details>
+      <div class="card">
+        <div class="k">Agregar joven a un líder</div>
+        <h2 style="margin-top:4px">Asignar líder</h2>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+          <input type="checkbox" id="chk-sin-lider" style="width:auto;margin:0" />
+          Mostrar solo sin líder activo (<span id="count-sin-lider">0</span>)
+        </label>
+        <label for="sel-joven">Joven</label>
+        <select id="sel-joven"></select>
+        <label for="sel-lider">Líder</label>
+        <select id="sel-lider"></select>
+        <button class="btn navy w" id="btn-assign">Agregar a líder</button>
+      </div>
+
+      <div class="card">
+        <div class="k">Despliegue individual</div>
+        <h2 style="margin-top:4px">Jóvenes</h2>
+        <p class="muted">Toca a un joven para desplegar su información, líder asignado y asistencias.</p>
+        <div id="youth" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card" id="sheets-access-card">
+        <div class="k">Base de datos</div>
+        <h2 style="margin-top:4px">Google Sheets</h2>
+        <p class="muted">Abre directamente la hoja de cálculo vinculada a GAPE.</p>
+        <a class="btn navy w" id="sheets-link" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener">
+          <svg class="i"><use href="#i-sheet"/></svg>Abrir Google Sheets ↗
+        </a>
+      </div>
     </section>
 
     <!-- Información -->
@@ -607,7 +625,8 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbxwiVxpPfgD0ATe5p94EM0saXtbp9Wnc3n6mpZPoCZtVGm_7BXFezSXS7GPpJ3paszS/exec";
   const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
   const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
-  const CACHE_STATE_KEY = "gape_cached_state_v5";
+  const SHEETS_LINK_DEFAULT = "https://docs.google.com/spreadsheets/";
+  const CACHE_STATE_KEY = "gape_cached_state_v6";
   const CUOTA_PROFE_MENSUAL = 20000;
   const VENTANA_ONLINE_MS = 2 * 60 * 1000;
 
@@ -619,7 +638,7 @@
   const prefiereMovimientoReducido = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let currentUser = null, sel = null, deferredInstallPrompt = null, qrTempBase64 = undefined;
-  let state = { info: [], eventos: [], lideres: [], jovenes: [], finanzas: [], presencia: {} };
+  let state = { info: [], eventos: [], lideres: [], jovenes: [], finanzas: [], presencia: {}, sheetUrl: "" };
   let cur = new Date(); cur.setDate(1);
   let swReg = null;
 
@@ -637,7 +656,8 @@
         lideres: state.lideres,
         jovenes: state.jovenes,
         finanzas: state.finanzas,
-        presencia: state.presencia
+        presencia: state.presencia,
+        sheetUrl: state.sheetUrl
       }));
     } catch {}
   }
@@ -974,7 +994,7 @@
           : diffDias === 1
             ? "Mañana es primer sábado de mes: recordatorio de las 10:00 a. m. para el Dinero Profe ($20.000 c/u)."
             : `Faltan ${diffDias} días para el primer sábado de mes: recordatorio de las 10:00 a. m. para el Dinero Profe ($20.000 c/u).`;
-        toast("💰 " + texto);
+        toast(texto);
         dispararNotificacionEmergente("GAPE · Recordatorio Dinero Profe (10:00 a. m.)", texto);
         localStorage.setItem(keyNotif, "1");
       }
@@ -997,7 +1017,7 @@
         const k1d = `gape_ev_1d_${ev.id || ev.actividad}_${ev.fecha}`;
         if (!localStorage.getItem(k1d)) {
           const msg = `${ev.actividad} — Mañana ${ev.fecha} a las ${horaTexto}${ev.lugar ? " (" + ev.lugar + ")" : ""}`;
-          toast(`📅 Mañana: ${ev.actividad} (${horaTexto})`);
+          toast(`Mañana: ${ev.actividad} (${horaTexto})`);
           dispararNotificacionEmergente(`GAPE · ${tipoLabel} mañana`, msg);
           localStorage.setItem(k1d, "1");
         }
@@ -1011,7 +1031,7 @@
           const k2h = `gape_ev_2h_${ev.id || ev.actividad}_${ev.fecha}`;
           if (!localStorage.getItem(k2h)) {
             const msg = `${ev.actividad} — Hoy ${ev.fecha} a las ${horaTexto}${ev.lugar ? " · " + ev.lugar : ""}`;
-            toast(`⏰ En 2 horas: ${ev.actividad} (${horaTexto})`);
+            toast(`En 2 horas: ${ev.actividad} (${horaTexto})`);
             dispararNotificacionEmergente(`GAPE · ${tipoLabel} en 2 horas`, msg);
             localStorage.setItem(k2h, "1");
           }
@@ -1110,6 +1130,7 @@
   }
   $("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); });
   $("me").onclick = () => show("acc");
+  $("min-logo").onclick = () => show("cal");
 
   function renderStories() {
     const items = [
@@ -1410,7 +1431,7 @@
           const parcial = abonado > 0 && abonado < CUOTA_PROFE_MENSUAL;
           const esYo = u.toLowerCase() === String(currentUser[0]).toLowerCase().trim();
           const chipColor = completo ? "#2E7D32" : (parcial ? "#FF7A00" : "rgba(255,255,255,.18)");
-          const chipTxt = completo ? `✅ ${cop(abonado)} / ${cop(CUOTA_PROFE_MENSUAL)}` : (parcial ? `⏳ ${cop(abonado)} / ${cop(CUOTA_PROFE_MENSUAL)}` : `Pendiente (${cop(0)})`);
+          const chipTxt = completo ? `${cop(abonado)} / ${cop(CUOTA_PROFE_MENSUAL)}` : (parcial ? `${cop(abonado)} / ${cop(CUOTA_PROFE_MENSUAL)}` : `Pendiente (${cop(0)})`);
 
           return `<div class="pay-row">
             <div style="display:flex;align-items:center;gap:8px">
@@ -1754,7 +1775,12 @@
 
     rows.forEach(([campo, valor]) => {
       const c = String(campo || "").trim(), v = String(valor || "").trim();
-      if (c === "Nombre_Ministerio" && v) $("min-title").textContent = v;
+      if (c === "Nombre_Ministerio" && v) {
+        const parts = v.split(/\s+/);
+        $("min-title").innerHTML = parts.length === 1 && parts[0].toUpperCase() === "GAPE"
+          ? `G<span>A</span>PE`
+          : esc(v);
+      }
       if (c === "Link_Google_Forms" && v.startsWith("http")) $("form-link").href = v;
       if (c === "Link_Ubicacion" && v.startsWith("http")) mapUrl = v;
       if (c === "Link_Instagram" && v.startsWith("http")) igUrl = v;
@@ -1822,6 +1848,7 @@
       $("acc-av").style.background = colorDeLider(u[0]);
       $("acc-name").textContent = u[1];
       $("acc-role").textContent = `${u[0]} · ${u[3]}`;
+      $("sheets-link").href = state.sheetUrl || SHEETS_LINK_DEFAULT;
       reportarPresenciaLider(true);
     }
     renderStories();
@@ -1844,6 +1871,7 @@
         state.eventos = d.eventos || state.eventos;
         state.finanzas = d.finanzas || [];
         state.presencia = parsearMapaPresencia(d.presencia);
+        if (d.sheetUrl) state.sheetUrl = d.sheetUrl;
         if (d.info) state.info = d.info;
         guardarCacheLocal();
         aplicarSesion(); toast(`Bienvenido, ${currentUser[1]}`); show("cal");
@@ -1887,10 +1915,29 @@
   }
 
   $("v-lid").addEventListener("click", e => {
-    const head = e.target.closest("[data-toggle-leader]");
-    if (head) { const box = head.parentElement.querySelector(".leader-youth"); if (box) box.classList.toggle("open"); return; }
+    const headLider = e.target.closest("[data-toggle-leader]");
+    if (headLider) {
+      const box = headLider.parentElement.querySelector(".leader-youth");
+      if (box) box.classList.toggle("open");
+      return;
+    }
+    const headJoven = e.target.closest("[data-toggle-joven]");
+    if (headJoven && !e.target.closest("a") && !e.target.closest("button")) {
+      const box = headJoven.parentElement.querySelector(".joven-detail");
+      if (box) box.classList.toggle("open");
+      return;
+    }
+    const btnQuickAssign = e.target.closest("[data-pick-joven]");
+    if (btnQuickAssign) {
+      const filaJoven = btnQuickAssign.dataset.pickJoven;
+      $("sel-joven").value = filaJoven;
+      $("sel-joven").scrollIntoView({ behavior: "smooth", block: "center" });
+      toast("Joven seleccionado para asignar líder");
+      return;
+    }
     const btn = e.target.closest("[data-att-delta]");
     if (btn) {
+      e.stopPropagation();
       const tipo = btn.dataset.attTipo, fila = Number(btn.dataset.attFila), delta = Number(btn.dataset.attDelta);
       const actual = tipo === "lider" ? (Number(state.lideres[fila - 1]?.[6]) || 0) : (Number(state.jovenes[fila - 1]?.[8]) || 0);
       cambiarAsistencia(tipo, fila, actual + delta);
@@ -1898,6 +1945,7 @@
     }
     const num = e.target.closest("[data-att-edit]");
     if (num) {
+      e.stopPropagation();
       const tipo = num.dataset.attEdit, fila = Number(num.dataset.attFila);
       const actual = tipo === "lider" ? (Number(state.lideres[fila - 1]?.[6]) || 0) : (Number(state.jovenes[fila - 1]?.[8]) || 0);
       const entrada = prompt("Escribe el número total de asistencias:", String(actual));
@@ -1920,6 +1968,8 @@
       $("bday-card").innerHTML = "";
       return;
     }
+    $("sheets-link").href = state.sheetUrl || SHEETS_LINK_DEFAULT;
+
     const todosLideres = state.lideres.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[0]);
     const activos = todosLideres.filter(x => String(x.r[5]).trim().toLowerCase() === "activo").map(x => x.r);
     const usuariosActivosSet = new Set(activos.map(l => String(l[0]).trim().toLowerCase()));
@@ -1961,16 +2011,13 @@
             <small style="color:#fff">${esc(mesNombre.slice(0, 3))}</small>
           </div>
           <div style="flex:1">
-            <strong>${esc(c.nombre)}</strong> ${c.dia === diaActual ? `<span class="chip" style="background:#FF7A00">¡Hoy! 🎂</span>` : ""}
+            <strong>${esc(c.nombre)}</strong> ${c.dia === diaActual ? `<span class="chip" style="background:#FF7A00">¡Hoy!</span>` : ""}
             <div class="muted">${waLinkHTML(c.tel)} · ${esc(c.lider || "Sin líder")}</div>
           </div>
         </div>`).join("")}</div>`
         : `<p class="muted" style="margin-top:6px">No hay jóvenes cumpliendo años este mes.</p>`
       }
     `;
-
-    $("count-lid-att").textContent = `(${todosLideres.length})`;
-    $("count-jov-att").textContent = `(${jovConFila.length})`;
 
     $("lid-roles").innerHTML = ["Pastor", "Líder de Apoyo", "Líder Joven"].map(rol => {
       const ls = activos.filter(l => l[3] === rol);
@@ -1983,7 +2030,7 @@
               <span>• <b>${esc(j.r[2])}</b> <span class="muted">(${waLinkHTML(j.r[4])})</span></span>
               <span class="muted">Asist: ${Number(j.r[8]) || 0}</span>
             </div>`).join("")
-          : `<span class="muted">Aún no tiene usuarios asignados.</span>`;
+          : `<span class="muted">Aún no tiene jóvenes asignados.</span>`;
         return `<div class="leader-item">
           <div class="leader-head" data-toggle-leader="1">
             <div class="av ${online ? "online" : ""}" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
@@ -2022,24 +2069,47 @@
 
     $("sel-joven").innerHTML = listaSelector.length
       ? listaSelector.map(({ r: j, fila }) => `<option value="${fila}">${esc(j[2])} (líder: ${esc(j[6] || "ninguno")})</option>`).join("")
-      : `<option value="">No hay usuarios pendientes por asignar</option>`;
+      : `<option value="">No hay jóvenes pendientes por asignar</option>`;
     $("sel-lider").innerHTML = activos.map(l => `<option value="${esc(l[0])}">${esc(l[0])} — ${esc(l[1])} (${esc(l[3])})</option>`).join("");
 
+    /* Despliegue individual por cada joven */
     $("youth").innerHTML = jovConFila.map(({ r: j, fila }) => {
-      const cMarca = j[6] ? colorDeLider(j[6]) : (j[7] || "#0B2A4A");
-      return `<div class="lr">
-        <div class="av" style="background:${esc(cMarca)}">${esc(ini(j[2]))}</div>
-        <div style="flex:1"><strong>${esc(j[2])}</strong><div class="muted">${waLinkHTML(j[4])} · Líder: <b>${esc(j[6] || "Sin asignar")}</b></div></div>
-        ${controlAsistenciaHTML("joven", fila, j[8])}
+      const cMarca = j[6] ? colorDeLider(j[6]) : "#0B2A4A";
+      const asistNum = Number(j[8]) || 0;
+      const invitador = String(j[5] || "").trim();
+      const cumpleIso = fechaISO(j[3]);
+      return `<div class="joven-item">
+        <div class="joven-head" data-toggle-joven="1">
+          <div class="joven-head-left">
+            <div class="av" style="background:${esc(cMarca)}">${esc(ini(j[2]))}</div>
+            <div style="min-width:0;flex:1">
+              <strong>${esc(j[2])}</strong>
+              <div class="muted">Líder: <b>${esc(j[6] || "Sin asignar")}</b> · Asist: <b>${asistNum}</b></div>
+            </div>
+          </div>
+          <span class="muted">▾</span>
+        </div>
+        <div class="joven-detail">
+          <div class="joven-detail-row">
+            <span>Teléfono: ${waLinkHTML(j[4])}</span>
+            ${controlAsistenciaHTML("joven", fila, asistNum)}
+          </div>
+          <div class="joven-detail-row">
+            <span class="muted">Cumpleaños: <b>${esc(cumpleIso || "No registrado")}</b> · Invitado por: <b>${esc(invitador || "—")}</b></span>
+          </div>
+          <div class="joven-detail-row">
+            <button type="button" class="btn sm navy" data-pick-joven="${fila}">Asignar / cambiar líder</button>
+          </div>
+        </div>
       </div>`;
-    }).join("") || `<p class="muted">Aún no hay usuarios registrados.</p>`;
+    }).join("") || `<p class="muted">Aún no hay jóvenes registrados.</p>`;
   }
 
   $("chk-sin-lider").onchange = () => renderLeaders();
 
   $("btn-assign").onclick = async () => {
     const fila = $("sel-joven").value, liderAsignado = $("sel-lider").value;
-    if (!fila) return toast("Selecciona un usuario válido");
+    if (!fila) return toast("Selecciona un joven válido");
     const colorFijo = colorDeLider(liderAsignado);
     toast("Asignando y sincronizando…");
     try {
@@ -2049,7 +2119,7 @@
         state.jovenes[fila - 1][7] = d.colorMarca || colorFijo;
         guardarCacheLocal();
         renderLeaders();
-        toast("Asignado y sincronizado en Sheets ✓");
+        toast("Asignado a líder y sincronizado ✓");
       } else toast(d.message || "Error al asignar");
     } catch { toast("Sin conexión"); }
   };
@@ -2075,6 +2145,7 @@
             state.jovenes = autoLogin.jovenes || state.jovenes;
             state.finanzas = autoLogin.finanzas || state.finanzas;
             state.presencia = { ...parsearMapaPresencia(autoLogin.presencia), [currentUser[0]]: Date.now() };
+            if (autoLogin.sheetUrl) state.sheetUrl = autoLogin.sheetUrl;
             if (autoLogin.eventos) state.eventos = autoLogin.eventos;
             if (autoLogin.info) state.info = autoLogin.info;
             aplicarSesion();
@@ -2089,6 +2160,7 @@
             state.eventos = loginRes.eventos || state.eventos;
             state.finanzas = loginRes.finanzas || state.finanzas;
             state.presencia = { ...parsearMapaPresencia(loginRes.presencia), [currentUser[0]]: Date.now() };
+            if (loginRes.sheetUrl) state.sheetUrl = loginRes.sheetUrl;
             if (loginRes.info) state.info = loginRes.info;
             renderCal();
             renderLeaderMeetings();
