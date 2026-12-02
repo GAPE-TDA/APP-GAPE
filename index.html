@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0B2A4A" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <title>GAPE · Calendario y Gestión</title>
   <style>
     :root {
@@ -51,8 +53,9 @@
       display: inline-flex; align-items: center; gap: 8px;
       user-select: none; cursor: pointer;
     }
-    .gape-logo svg.flame {
-      width: 28px; height: 32px; flex-shrink: 0;
+    .gape-logo img.logo-img {
+      width: 30px; height: 30px; border-radius: 8px;
+      object-fit: contain; flex-shrink: 0;
     }
     .gape-logo .word {
       font-size: 1.35rem; font-weight: 900; letter-spacing: .04em;
@@ -337,14 +340,11 @@
 
   <header class="top">
     <div class="gape-logo" id="min-logo" title="GAPE">
-      <svg class="flame" viewBox="0 0 36 42" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M19.5 3C19.5 3 29 12.2 29 22.5C29 30.8 22.8 37 15.5 37C9.7 37 5.5 32.8 5.5 27.2C5.5 22.8 8.2 19.2 10.6 17.2C10.1 20.4 11.7 22.5 13.8 22.5C16.2 22.5 17.5 19.8 17.5 16.5C17.5 10.5 19.5 3 19.5 3Z" fill="#FF7A00"/>
-        <path d="M18.8 20.5C18.8 20.5 24 25.2 24 30.5C24 34.4 20.9 37 17.2 37C14.2 37 12 34.9 12 32C12 29.6 13.7 27.6 15.3 26.3C15.1 28.2 16.2 29.4 17.5 29.4C18.7 29.4 18.8 26.2 18.8 20.5Z" fill="#FFA733"/>
-      </svg>
+      <img class="logo-img" src="./icon.svg" alt="Logo GAPE" />
       <span class="word" id="min-title">G<span>A</span>PE</span>
     </div>
     <div class="top-actions">
-      <button class="icon-btn" id="btn-install" style="display:none" title="Instalar app" aria-label="Instalar app">
+      <button class="icon-btn" id="btn-install" style="display:none" title="Descargar / Instalar app" aria-label="Descargar o instalar app">
         <svg class="i"><use href="#i-dl"/></svg>
       </button>
       <button class="icon-btn" id="btn-notify" title="Activar notificaciones" aria-label="Activar notificaciones">
@@ -484,7 +484,7 @@
         <div class="k">Acceso de líderes</div>
         <h2 style="margin-top:4px">Iniciar sesión</h2>
         <label for="login-user">Usuario corto</label>
-        <input type="text" id="login-user" placeholder="Ej. @tavo o tavo" autocomplete="username" />
+        <input type="text" id="login-user" value="" placeholder="Ej. @usuario o usuario" autocomplete="off" />
         <button class="btn w" id="btn-login">Entrar</button>
       </div>
 
@@ -626,7 +626,7 @@
   const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
   const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
   const SHEETS_LINK_DEFAULT = "https://docs.google.com/spreadsheets/";
-  const CACHE_STATE_KEY = "gape_cached_state_v6";
+  const CACHE_STATE_KEY = "gape_cached_state_v7";
   const CUOTA_PROFE_MENSUAL = 20000;
   const VENTANA_ONLINE_MS = 2 * 60 * 1000;
 
@@ -786,30 +786,40 @@
     lanzarConfetiNotificacion.raf = requestAnimationFrame(cuadro);
   }
 
+  /* Visibilidad del botón de descargar/instalar solo cuando está en navegador */
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  const isBrowserContext = window.matchMedia("(display-mode: browser)").matches || !isStandalone;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+  function actualizarVisibilidadBotonDescargar() {
+    const btn = $("btn-install");
+    if (!btn) return;
+    const enNavegador = isBrowserContext && !isStandalone;
+    btn.style.display = (enNavegador && (deferredInstallPrompt || isIOS)) ? "" : "none";
+  }
 
   window.addEventListener("beforeinstallprompt", e => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    if (!isStandalone) $("btn-install").style.display = "";
+    actualizarVisibilidadBotonDescargar();
   });
 
-  if (isIOS && !isStandalone) {
-    $("btn-install").style.display = "";
-  }
+  window.addEventListener("DOMContentLoaded", actualizarVisibilidadBotonDescargar);
+  actualizarVisibilidadBotonDescargar();
 
   $("btn-install").onclick = async () => {
     if (deferredInstallPrompt) {
       deferredInstallPrompt.prompt();
       const res = await deferredInstallPrompt.userChoice;
       if (res && res.outcome === "accepted") {
-        $("btn-install").style.display = "none";
+        deferredInstallPrompt = null;
+        actualizarVisibilidadBotonDescargar();
         lanzarConfetiNotificacion(45);
         toast("Instalando GAPE…");
+      } else {
+        deferredInstallPrompt = null;
       }
-      deferredInstallPrompt = null;
-    } else if (isIOS) {
+    } else if (isIOS && isBrowserContext && !isStandalone) {
       toast("En iPhone: toca Compartir (↑) y luego 'Agregar a inicio'");
     }
   };
