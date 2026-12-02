@@ -48,12 +48,11 @@
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-badge {
-      width: 38px; height: 38px; border-radius: 12px;
+      width: 38px; height: 38px; border-radius: 50%;
       background: linear-gradient(135deg, var(--o1), var(--o2));
-      display: grid; place-items: center; font-weight: 900; color: #fff; flex-shrink: 0;
+      display: grid; place-items: center; font-weight: 900; font-size: .82rem; color: #fff; flex-shrink: 0;
     }
-    .brand b { display: block; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .brand small { display: block; font-size: .72rem; opacity: .82; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand b { display: block; font-size: 1.05rem; letter-spacing: .03em; white-space: nowrap; }
 
     .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .icon-btn {
@@ -133,27 +132,28 @@
     }
     label { display: block; font-size: .8rem; font-weight: 700; margin-top: 10px; color: var(--ink); }
 
-    /* Calendar */
+    /* Circular Calendar */
     .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     #mtitle { text-transform: capitalize; font-size: 1.08rem; font-weight: 800; }
-    .dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: .72rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
-    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: .72rem; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; justify-items: center; }
     .grid.sl { animation: sl .22s ease; }
     .grid.sr { animation: sr .22s ease; }
     @keyframes sl { from { opacity: .4; transform: translateX(18px); } to { opacity: 1; transform: none; } }
     @keyframes sr { from { opacity: .4; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
 
     .day {
-      aspect-ratio: 1; border: 1px solid var(--line); border-radius: 12px;
+      width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%;
       background: #fff; color: var(--ink); font-weight: 700; font-size: .86rem;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      position: relative; cursor: pointer; padding: 0;
+      position: relative; cursor: pointer; padding: 0; transition: .15s ease;
     }
-    .day.out { opacity: .38; }
-    .day.today { border-color: var(--o1); box-shadow: inset 0 0 0 1.5px var(--o1); }
+    .day:hover { border-color: var(--navy); }
+    .day.out { opacity: .35; }
+    .day.today { border-color: var(--o1); box-shadow: inset 0 0 0 1.5px var(--o1); color: var(--o1); }
     .day.sel { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .dots { display: flex; gap: 3px; position: absolute; bottom: 5px; }
-    .dots i { width: 5px; height: 5px; border-radius: 50%; display: block; }
+    .dots { display: flex; gap: 2.5px; position: absolute; bottom: 5px; }
+    .dots i { width: 4.5px; height: 4.5px; border-radius: 50%; display: block; }
 
     /* Event cards */
     .ev {
@@ -175,7 +175,7 @@
     .arr { border: 0; background: #F1F5F9; color: var(--ink); border-radius: 10px; width: 34px; height: 34px; cursor: pointer; flex-shrink: 0; }
     .arr.del { background: #FEE2E2; color: var(--err); }
 
-    /* Leaders & Youth */
+    /* Leaders, Collapsible Sections & Youth */
     .lr { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
     .lr:last-child { border-bottom: 0; }
     .av {
@@ -198,9 +198,26 @@
     .online-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .online-chip {
       display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(255,255,255,.12); padding: 5px 10px; border-radius: 999px; font-size: .78rem;
+      background: rgba(255,255,255,.12); padding: 6px 11px; border-radius: 999px; font-size: .78rem;
     }
     .online-chip i { width: 7px; height: 7px; border-radius: 50%; background: #22C55E; }
+
+    details.sec-fold {
+      background: var(--card); border-radius: var(--r); box-shadow: var(--sh);
+      margin-bottom: 14px; border: 1px solid var(--line); overflow: hidden;
+    }
+    details.sec-fold > summary.sec-head {
+      list-style: none; cursor: pointer; padding: 14px 16px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1rem; color: var(--ink); user-select: none;
+    }
+    details.sec-fold > summary.sec-head::-webkit-details-marker { display: none; }
+    details.sec-fold > summary.sec-head .fold-tag {
+      font-size: .75rem; font-weight: 700; color: var(--o1);
+      background: rgba(255, 122, 0, .12); padding: 4px 10px; border-radius: 999px;
+    }
+    details.sec-fold[open] > summary.sec-head { border-bottom: 1px solid var(--line); }
+    .sec-body { padding: 12px 16px 16px; }
 
     .leader-item { border: 1px solid var(--line); border-radius: 14px; margin-top: 8px; overflow: hidden; background: #fff; }
     .leader-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; cursor: pointer; }
@@ -291,8 +308,6 @@
     .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     #gape-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 65; }
-    #gape-llama-anim { transition: transform .35s ease; }
-    #gape-llama-anim.ardiendo { transform: scale(1.18) rotate(-4deg); }
   </style>
 </head>
 <body>
@@ -314,11 +329,8 @@
 
   <header class="top">
     <div class="brand">
-      <div class="brand-badge" id="gape-llama-anim">🔥</div>
-      <div>
-        <b id="min-title">GAPE</b>
-        <small id="min-church">Ministerio Internacional Tabernáculo de Adoración</small>
-      </div>
+      <div class="brand-badge">G</div>
+      <b id="min-title">GAPE</b>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="btn-install" style="display:none" title="Instalar app" aria-label="Instalar app">⬇</button>
@@ -383,45 +395,54 @@
       </div>
     </section>
 
-    <!-- Líderes y Jóvenes -->
+    <!-- Líderes y Usuarios -->
     <section class="view" id="v-lid">
       <div class="card dark" id="online-card"></div>
       <div class="card" id="bday-card"></div>
 
-      <div class="card">
-        <h2>Equipo de Liderazgo</h2>
-        <div id="lid-roles"></div>
-      </div>
+      <details class="sec-fold" id="fold-lideres">
+        <summary class="sec-head">
+          <span>Líderes <span class="muted" id="count-lid-att">(0)</span></span>
+          <span class="fold-tag">Desplegar / Ocultar</span>
+        </summary>
+        <div class="sec-body">
+          <div id="lid-roles"></div>
+          <div style="margin-top:14px">
+            <div class="k">Asistencias de líderes</div>
+            <div id="all-leaders-list" style="margin-top:6px"></div>
+          </div>
+        </div>
+      </details>
 
-      <div class="card">
-        <h2>Asignar Líder a Joven</h2>
-        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
-          <input type="checkbox" id="chk-sin-lider" style="width:auto;margin:0" />
-          Mostrar solo sin líder activo (<span id="count-sin-lider">0</span>)
-        </label>
-        <label for="sel-joven">Joven</label>
-        <select id="sel-joven"></select>
-        <label for="sel-lider">Líder</label>
-        <select id="sel-lider"></select>
-        <button class="btn w" id="btn-assign">Guardar asignación</button>
-      </div>
-
-      <div class="card">
-        <h2>Asistencias Líderes <span class="muted" id="count-lid-att">(0)</span></h2>
-        <div id="all-leaders-list" style="margin-top:8px"></div>
-      </div>
-
-      <div class="card">
-        <h2>Asistencias Jóvenes <span class="muted" id="count-jov-att">(0)</span></h2>
-        <div id="youth" style="margin-top:8px"></div>
-      </div>
+      <details class="sec-fold" id="fold-usuarios">
+        <summary class="sec-head">
+          <span>Todos los usuarios <span class="muted" id="count-jov-att">(0)</span></span>
+          <span class="fold-tag">Desplegar / Ocultar</span>
+        </summary>
+        <div class="sec-body">
+          <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+            <div class="k">Asignar líder</div>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600">
+              <input type="checkbox" id="chk-sin-lider" style="width:auto;margin:0" />
+              Mostrar solo sin líder activo (<span id="count-sin-lider">0</span>)
+            </label>
+            <label for="sel-joven">Usuario</label>
+            <select id="sel-joven"></select>
+            <label for="sel-lider">Líder</label>
+            <select id="sel-lider"></select>
+            <button class="btn w" id="btn-assign">Guardar asignación</button>
+          </div>
+          <div class="k">Listado general y asistencias</div>
+          <div id="youth" style="margin-top:6px"></div>
+        </div>
+      </details>
     </section>
 
     <!-- Información -->
     <section class="view" id="v-info">
       <div id="info"></div>
       <div class="card">
-        <div class="k">Registro de jóvenes</div>
+        <div class="k">Registro</div>
         <h2 style="margin-top:4px">Formulario de inscripción</h2>
         <p class="muted">Completa tus datos para quedar registrado en la base de GAPE.</p>
         <a class="btn w" id="form-link" href="https://forms.gle/TkywUzr1PcdM3U3ZA" target="_blank" rel="noopener">Abrir formulario ↗</a>
@@ -586,7 +607,7 @@
   const API_URL = "https://script.google.com/macros/s/AKfycbxwiVxpPfgD0ATe5p94EM0saXtbp9Wnc3n6mpZPoCZtVGm_7BXFezSXS7GPpJ3paszS/exec";
   const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
   const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
-  const CACHE_STATE_KEY = "gape_cached_state_v4";
+  const CACHE_STATE_KEY = "gape_cached_state_v5";
   const CUOTA_PROFE_MENSUAL = 20000;
   const VENTANA_ONLINE_MS = 2 * 60 * 1000;
 
@@ -675,15 +696,6 @@
     } catch {
       if (!silencioso) toast("Sin conexión al actualizar estado en línea");
     }
-  }
-
-  function activarRafagaLlama() {
-    if (prefiereMovimientoReducido()) return;
-    const el = $("gape-llama-anim");
-    if (!el) return;
-    el.classList.remove("ardiendo");
-    void el.offsetWidth;
-    el.classList.add("ardiendo");
   }
 
   function lanzarConfetiNotificacion(cantidad = 58) {
@@ -828,7 +840,6 @@
   async function dispararNotificacionEmergente(titulo, cuerpo) {
     sonarNotificacionGape();
     lanzarConfetiNotificacion(64);
-    activarRafagaLlama();
     if (!("Notification" in window) || Notification.permission !== "granted") return;
     try {
       if (swReg && swReg.showNotification) {
@@ -847,7 +858,6 @@
 
   async function solicitarNotificaciones() {
     lanzarConfetiNotificacion(60);
-    activarRafagaLlama();
     if (!("Notification" in window)) return toast("Este navegador no soporta notificaciones");
     const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
     if (perm === "granted") {
@@ -1095,7 +1105,6 @@
     document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
     document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     $("fab").classList.toggle("on", (v === "cal" || v === "lid-cal") && !!currentUser);
-    if (v === "info") activarRafagaLlama();
     if (currentUser) reportarPresenciaLider(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1725,6 +1734,7 @@
   const CAMPOS_OCULTOS_INFO = new Set([
     "mision",
     "vision",
+    "iglesia",
     "link_ubicacion",
     "link_instagram",
     "link_google_forms",
@@ -1745,7 +1755,6 @@
     rows.forEach(([campo, valor]) => {
       const c = String(campo || "").trim(), v = String(valor || "").trim();
       if (c === "Nombre_Ministerio" && v) $("min-title").textContent = v;
-      if (c === "Iglesia" && v) $("min-church").textContent = v;
       if (c === "Link_Google_Forms" && v.startsWith("http")) $("form-link").href = v;
       if (c === "Link_Ubicacion" && v.startsWith("http")) mapUrl = v;
       if (c === "Link_Instagram" && v.startsWith("http")) igUrl = v;
@@ -1837,7 +1846,7 @@
         state.presencia = parsearMapaPresencia(d.presencia);
         if (d.info) state.info = d.info;
         guardarCacheLocal();
-        aplicarSesion(); toast(`Bienvenido, ${currentUser[1]} 🔥`); show("cal");
+        aplicarSesion(); toast(`Bienvenido, ${currentUser[1]}`); show("cal");
       } else toast(d.message || "No se pudo iniciar sesión");
     } catch { toast("Sin conexión"); }
   };
@@ -1919,14 +1928,13 @@
     const enLinea = activos.filter(l => estaLiderEnLinea(l[0]));
     $("online-card").innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <div class="k">Actividad en vivo</div>
+        <div class="k">Líderes en línea</div>
         <span class="online-pill"><i></i>${enLinea.length} en línea</span>
       </div>
-      <h2 style="margin-top:4px">Líderes con la app abierta</h2>
       <div class="online-bar">
         ${enLinea.length
-          ? enLinea.map(l => `<span class="online-chip"><i></i>${esc(l[1])} <span class="muted" style="font-size:.68rem">(${esc(l[0])})</span></span>`).join("")
-          : `<span class="muted">Ningún líder reportó actividad recientemente.</span>`
+          ? enLinea.map(l => `<span class="online-chip"><i></i>${esc(l[1])} · <b>${esc(l[0])}</b></span>`).join("")
+          : `<span class="muted">Ningún líder en línea en este momento.</span>`
         }
       </div>
     `;
@@ -1975,13 +1983,13 @@
               <span>• <b>${esc(j.r[2])}</b> <span class="muted">(${waLinkHTML(j.r[4])})</span></span>
               <span class="muted">Asist: ${Number(j.r[8]) || 0}</span>
             </div>`).join("")
-          : `<span class="muted">Aún no tiene jóvenes asignados.</span>`;
+          : `<span class="muted">Aún no tiene usuarios asignados.</span>`;
         return `<div class="leader-item">
           <div class="leader-head" data-toggle-leader="1">
             <div class="av ${online ? "online" : ""}" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
             <div style="flex:1">
-              <strong>${esc(l[1])}</strong> ${online ? `<span class="online-pill" style="margin-left:4px"><i></i>En línea</span>` : ""}
-              <div class="muted">${esc(l[0])} · <b>${aCargo.length} a cargo</b> (toca para ver)</div>
+              <strong>${esc(l[1])}</strong> ${online ? `<span class="online-pill" style="margin-left:4px"><i></i>en línea</span>` : ""}
+              <div class="muted">Líder: <b>${esc(l[0])}</b> · ${aCargo.length} a cargo (toca para ver)</div>
             </div>
             <span class="muted">▾</span>
           </div>
@@ -1998,7 +2006,10 @@
           const online = estado.toLowerCase() === "activo" && estaLiderEnLinea(l[0]);
           return `<div class="lr">
             <div class="av ${online ? "online" : ""}" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
-            <div style="flex:1"><strong>${esc(l[1] || l[0])}</strong> ${online ? `<span class="online-pill" style="margin-left:4px"><i></i>En línea</span>` : ""}<div class="muted">${esc(l[0])} · ${esc(l[3] || "Líder")} · <b>${esc(estado)}</b></div></div>
+            <div style="flex:1">
+              <strong>${esc(l[1] || l[0])}</strong> ${online ? `<span class="online-pill" style="margin-left:4px"><i></i>en línea</span>` : ""}
+              <div class="muted">Líder: <b>${esc(l[0])}</b> · ${esc(l[3] || "Líder")} · ${esc(estado)}</div>
+            </div>
             ${controlAsistenciaHTML("lider", fila, l[6])}
           </div>`;
         }).join("")
@@ -2011,26 +2022,26 @@
 
     $("sel-joven").innerHTML = listaSelector.length
       ? listaSelector.map(({ r: j, fila }) => `<option value="${fila}">${esc(j[2])} (líder: ${esc(j[6] || "ninguno")})</option>`).join("")
-      : `<option value="">No hay jóvenes pendientes por asignar</option>`;
+      : `<option value="">No hay usuarios pendientes por asignar</option>`;
     $("sel-lider").innerHTML = activos.map(l => `<option value="${esc(l[0])}">${esc(l[0])} — ${esc(l[1])} (${esc(l[3])})</option>`).join("");
 
     $("youth").innerHTML = jovConFila.map(({ r: j, fila }) => {
       const cMarca = j[6] ? colorDeLider(j[6]) : (j[7] || "#0B2A4A");
       return `<div class="lr">
         <div class="av" style="background:${esc(cMarca)}">${esc(ini(j[2]))}</div>
-        <div style="flex:1"><strong>${esc(j[2])}</strong><div class="muted">${waLinkHTML(j[4])} · ${esc(j[6] || "Sin asignar")}</div></div>
+        <div style="flex:1"><strong>${esc(j[2])}</strong><div class="muted">${waLinkHTML(j[4])} · Líder: <b>${esc(j[6] || "Sin asignar")}</b></div></div>
         ${controlAsistenciaHTML("joven", fila, j[8])}
       </div>`;
-    }).join("") || `<p class="muted">Aún no hay jóvenes registrados.</p>`;
+    }).join("") || `<p class="muted">Aún no hay usuarios registrados.</p>`;
   }
 
   $("chk-sin-lider").onchange = () => renderLeaders();
 
   $("btn-assign").onclick = async () => {
     const fila = $("sel-joven").value, liderAsignado = $("sel-lider").value;
-    if (!fila) return toast("Selecciona un joven válido");
+    if (!fila) return toast("Selecciona un usuario válido");
     const colorFijo = colorDeLider(liderAsignado);
-    toast("Asignando y sincronizando pestañas de líderes…");
+    toast("Asignando y sincronizando…");
     try {
       const d = await api({ action: "asignarJoven", fila, liderAsignado, colorMarca: colorFijo });
       if (d.status === "ok") {
