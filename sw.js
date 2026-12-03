@@ -1,4 +1,4 @@
-const CACHE_NAME = "gape-cache-v3";
+const CACHE_NAME = "gape-cache-v4";
 const ASSETS_OFFLINE = [
   "./",
   "./index.html",
