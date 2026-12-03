@@ -3,9 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0B2A4A" />
+  <meta name="theme-color" content="#FFFFFF" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
   <title>GAPE · Calendario y Gestión</title>
   <style>
     :root {
@@ -14,22 +17,22 @@
       --navy-soft: #1D4A78;
       --o1: #FF7A00;
       --o2: #FFA733;
-      --bg: #F4F6F9;
+      --bg: #F5F6F8;
       --card: #FFFFFF;
       --ink: #132238;
       --muted: #64748B;
       --line: #E2E8F0;
       --ok: #2E7D32;
       --err: #C62828;
-      --r: 18px;
-      --sh: 0 8px 24px rgba(11, 42, 74, .08);
+      --r: 14px;
+      --sh: 0 1px 3px rgba(11, 42, 74, .05);
     }
 
     * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Montserrat", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--ink);
       -webkit-tap-highlight-color: transparent;
@@ -40,64 +43,67 @@
 
     .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 
+    /* ===== Cabecera estilo Instagram ===== */
     .top {
       position: sticky; top: 0; z-index: 30;
-      background: linear-gradient(135deg, var(--navy), var(--navy-2));
-      color: #fff;
-      padding: 12px 16px;
+      background: rgba(255, 255, 255, .94);
+      -webkit-backdrop-filter: saturate(180%) blur(12px); backdrop-filter: saturate(180%) blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(8px + env(safe-area-inset-top)) max(14px, calc((100vw - 620px) / 2)) 8px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 4px 16px rgba(11, 42, 74, .22);
     }
-    .gape-logo {
-      display: inline-flex; align-items: center; gap: 8px;
-      user-select: none; cursor: pointer;
-    }
-    .gape-logo img.logo-img {
-      width: 30px; height: 30px; border-radius: 8px;
-      object-fit: contain; flex-shrink: 0;
-    }
+    .gape-logo { display: inline-flex; align-items: center; user-select: none; cursor: pointer; }
     .gape-logo .word {
-      font-size: 1.35rem; font-weight: 900; letter-spacing: .04em;
-      color: #fff; line-height: 1;
+      font-size: 1.75rem; font-weight: 900; letter-spacing: .01em;
+      color: var(--navy); line-height: 1; white-space: nowrap;
     }
-    .gape-logo .word span { color: var(--o1); }
+    .a-glyph { display: inline-block; height: .86em; width: .88em; vertical-align: baseline; margin: 0 .02em; color: var(--navy); overflow: visible; }
 
-    .top-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .top-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
     .icon-btn {
-      width: 36px; height: 36px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18);
-      background: rgba(255,255,255,.1); color: #fff; display: grid; place-items: center; cursor: pointer;
+      width: 38px; height: 38px; border-radius: 50%; border: 0;
+      background: transparent; color: var(--navy); display: grid; place-items: center; cursor: pointer;
     }
-    .icon-btn:active { transform: scale(.96); }
+    .icon-btn .i { width: 22px; height: 22px; }
+    .icon-btn:active { background: rgba(11, 42, 74, .08); }
     .icon-btn.spin svg { animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .me-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      border: 2px solid var(--o2); background: var(--navy); color: #fff;
-      font-weight: 800; font-size: .8rem; cursor: pointer;
+      width: 32px; height: 32px; margin-left: 8px; border-radius: 50%; border: 0;
+      background: var(--navy); color: #fff; font-family: inherit;
+      font-weight: 800; font-size: .72rem; cursor: pointer;
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--o1);
     }
 
+    /* ===== Historias ===== */
     .stories {
-      display: flex; gap: 12px; overflow-x: auto; padding: 12px 16px 4px;
-      scrollbar-width: none;
+      display: flex; gap: 14px; overflow-x: auto;
+      padding: 12px max(14px, calc((100vw - 620px) / 2)) 10px;
+      scrollbar-width: none; background: #fff; border-bottom: 1px solid var(--line);
     }
     .stories::-webkit-scrollbar { display: none; }
     .story {
-      border: 0; background: transparent; padding: 0; cursor: pointer;
+      border: 0; background: transparent; padding: 0; cursor: pointer; font-family: inherit;
       display: flex; flex-direction: column; align-items: center; gap: 6px;
-      min-width: 64px; font-size: .72rem; font-weight: 700; color: var(--ink);
+      min-width: 66px; font-size: .68rem; font-weight: 600; color: var(--ink);
     }
     .story .ring {
-      width: 54px; height: 54px; border-radius: 50%; padding: 2.5px;
-      background: var(--navy);
-      display: grid; place-items: center;
+      width: 62px; height: 62px; border-radius: 50%; padding: 3px;
+      background: conic-gradient(from 200deg, var(--o2), var(--o1), var(--navy-soft), var(--o2));
+      display: grid; place-items: center; transition: transform .15s ease;
     }
+    .story:active .ring { transform: scale(.94); }
     .story .ring span {
-      width: 100%; height: 100%; border-radius: 50%; background: var(--card);
-      display: grid; place-items: center; color: var(--navy);
+      width: 100%; height: 100%; border-radius: 50%; border: 2.5px solid #fff;
+      background: linear-gradient(145deg, var(--navy-2), var(--navy));
+      display: grid; place-items: center; color: #fff;
     }
+    .story .ring .i { width: 22px; height: 22px; }
+    .story.on { font-weight: 800; color: var(--navy); }
+    .story.on .ring { background: var(--navy); }
 
-    .wrap { max-width: 780px; margin: 0 auto; padding: 10px 14px 96px; }
+    .wrap { max-width: 620px; margin: 0 auto; padding: 12px 12px 100px; }
     .view { display: none; }
     .view.on { display: block; animation: in .28s ease both; }
     @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -148,31 +154,52 @@
     @keyframes sr { from { opacity: .4; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
 
     .day {
-      width: 42px; height: 42px; border: 1.5px solid var(--navy); border-radius: 50%;
-      background: rgba(11, 42, 74, .06); color: var(--navy); font-weight: 700; font-size: .86rem;
+      width: 40px; height: 40px; border: 0; border-radius: 50%; font-family: inherit;
+      background: transparent; color: var(--ink); font-weight: 700; font-size: .86rem;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       position: relative; cursor: pointer; padding: 0; transition: .15s ease;
     }
-    .day:hover { background: rgba(11, 42, 74, .16); }
-    .day.out { opacity: .35; border-color: var(--line); background: #fff; color: var(--muted); }
-    .day.today { background: var(--navy-soft); color: #fff; border-color: var(--navy); }
-    .day.has { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
-    .day.sel { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .day:hover { background: rgba(11, 42, 74, .08); }
+    .day.out { opacity: .3; }
+    .day.has { background: rgba(11, 42, 74, .06); color: var(--navy); box-shadow: inset 0 0 0 2px var(--o1); }
+    .day.today { background: linear-gradient(135deg, var(--o1), var(--o2)); color: #fff; box-shadow: none; }
+    .day.today .dots i { background: #fff !important; }
+    .day.sel { background: var(--navy); color: #fff; box-shadow: none; }
     .dots { display: flex; gap: 2.5px; position: absolute; bottom: 5px; }
     .dots i { width: 4.5px; height: 4.5px; border-radius: 50%; display: block; }
 
+    /* ===== Evento = publicación ===== */
     .ev {
       background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
-      padding: 12px; display: flex; align-items: flex-start; gap: 12px;
-      margin-bottom: 10px; box-shadow: var(--sh); cursor: pointer;
-      animation: in .32s ease both;
+      margin-bottom: 16px; overflow: hidden; cursor: pointer;
+      box-shadow: var(--sh); animation: in .32s ease both;
     }
+    .post-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+    .post-av {
+      width: 36px; height: 36px; border-radius: 50%; padding: 2px; flex-shrink: 0;
+      background: conic-gradient(from 200deg, var(--o2), var(--o1), var(--navy-soft), var(--o2));
+    }
+    .post-av img { width: 100%; height: 100%; border-radius: 50%; border: 2px solid #fff; background: #fff; display: block; }
+    .post-who { flex: 1; min-width: 0; line-height: 1.2; }
+    .post-who b { display: block; font-size: .84rem; font-weight: 800; }
+    .post-who small { display: block; font-size: .7rem; color: var(--muted); font-weight: 600; }
     .db {
-      min-width: 48px; padding: 6px 4px; border-radius: 12px;
-      background: var(--navy); color: #fff; text-align: center; line-height: 1.1;
+      position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+      min-height: 132px; padding: 14px 16px; color: #fff; overflow: hidden;
+      background:
+        radial-gradient(circle at 100% 100%, rgba(255, 122, 0, .28), transparent 55%),
+        linear-gradient(145deg, var(--navy-2), var(--navy));
     }
-    .db b { display: block; font-size: 1.05rem; }
-    .db small { font-size: .68rem; text-transform: uppercase; opacity: .85; }
+    .db::after {
+      content: ""; position: absolute; right: 16px; bottom: -12px; width: 70px; height: 108px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='196 226 120 188'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='0' y2='0'%3E%3Cstop offset='0' stop-color='%23FF7A00'/%3E%3Cstop offset='1' stop-color='%23FFA733'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url%28%23g%29' d='M256 236C262 276 306 299 306 349C306 381 284 404 256 404C228 404 206 381 206 349C206 320 222 304 232 280C240 294 246 300 250 300C256 282 258 258 256 236Z'/%3E%3Cpath fill='%23FFD28A' opacity='.85' d='M256 318C262 336 280 346 280 370C280 386 269 396 256 396C243 396 232 386 232 370C232 356 243 348 256 318Z'/%3E%3C/svg%3E") no-repeat center / contain; opacity: .95; pointer-events: none;
+    }
+    .db .d-n { line-height: 1; position: relative; z-index: 1; }
+    .db b { display: block; font-size: 3.1rem; font-weight: 900; letter-spacing: -.02em; }
+    .db small { display: block; margin-top: 4px; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; color: var(--o2); }
+    .db .d-w { position: absolute; top: 12px; right: 12px; z-index: 1; font-size: .78rem; font-weight: 700; text-transform: capitalize; padding: 5px 11px; border-radius: 999px; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .22); }
+    .post-body { padding: 12px 14px 14px; }
+    .post-body h3 { font-size: 1rem; font-weight: 800; line-height: 1.25; }
     .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: .78rem; color: var(--muted); align-items: center; }
     .meta span { display: inline-flex; align-items: center; gap: 4px; }
     .ev-actions { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
@@ -297,26 +324,33 @@
     .ig-ring span { width: 100%; height: 100%; border-radius: 50%; background: var(--navy); color: #fff; font-size: .68rem; font-weight: 800; display: grid; place-items: center; }
 
     .fab {
-      position: fixed; right: 18px; bottom: 78px; z-index: 25;
-      width: 52px; height: 52px; border-radius: 16px; border: 0;
+      position: fixed; right: max(18px, calc((100vw - 620px) / 2 + 14px)); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 25;
+      width: 54px; height: 54px; border-radius: 50%; border: 0;
       background: linear-gradient(135deg, var(--o1), var(--o2));
-      color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer;
-      box-shadow: 0 10px 24px rgba(255, 122, 0, .35); display: none;
+      color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer;
+      box-shadow: 0 10px 24px rgba(255, 122, 0, .38); display: none;
     }
     .fab.on { display: grid; place-items: center; }
 
     .nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: #fff; border-top: 1px solid var(--line);
-      display: flex; justify-content: space-around; padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, .96); border-top: 1px solid var(--line);
+      -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      display: flex; justify-content: space-around;
+      padding: 6px max(4px, calc((100vw - 620px) / 2)) calc(6px + env(safe-area-inset-bottom));
     }
     .nav button {
-      border: 0; background: transparent; color: var(--muted);
-      font-size: .68rem; font-weight: 700; display: flex; flex-direction: column;
-      align-items: center; gap: 3px; cursor: pointer; padding: 4px 8px; border-radius: 10px;
+      position: relative; flex: 1; border: 0; background: transparent; color: #7A8799; font-family: inherit;
+      font-size: .62rem; font-weight: 700; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; cursor: pointer; padding: 6px 2px; border-radius: 10px;
     }
-    .nav button.on { color: var(--o1); }
-
+    .nav button .i { width: 24px; height: 24px; }
+    .nav button.on { color: var(--navy); }
+    .nav button.on .i { stroke-width: 2.4; }
+    .nav button.on::before {
+      content: ""; position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
+      width: 28px; height: 3px; border-radius: 0 0 4px 4px; background: var(--o1);
+    }
     .ov {
       position: fixed; inset: 0; z-index: 50; background: rgba(11, 42, 74, .55);
       backdrop-filter: blur(3px); display: none; align-items: flex-end; justify-content: center;
@@ -337,10 +371,46 @@
     .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     #gape-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 65; }
+
+    /* ===== Calendario ===== */
+    .cal-head .btn { width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 1.25rem; line-height: 1; }
+    #mtitle { font-weight: 800; text-transform: none; }
+    #mtitle::first-letter { text-transform: uppercase; }
+
+    /* ===== Perfil (pestaña Info) ===== */
+    .profile { padding: 18px 16px 16px; }
+    .pf-top { display: flex; align-items: center; gap: 18px; }
+    .pf-av {
+      width: 84px; height: 84px; border-radius: 50%; padding: 3px; flex-shrink: 0;
+      background: conic-gradient(from 200deg, var(--o2), var(--o1), var(--navy-soft), var(--o2));
+    }
+    .pf-av img { width: 100%; height: 100%; border-radius: 50%; border: 3px solid #fff; background: #fff; display: block; }
+    .pf-stats { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+    .pf-stats b { display: block; font-size: 1.15rem; font-weight: 900; color: var(--navy); }
+    .pf-stats span { font-size: .7rem; font-weight: 600; color: var(--muted); }
+    .pf-name { margin: 12px 0 0; font-size: .95rem; font-weight: 800; }
+    .pf-sub { margin: 2px 0 0; font-size: .8rem; color: var(--muted); font-weight: 600; }
+    .pf-bio { margin: 6px 0 0; font-size: .86rem; line-height: 1.4; }
+    .pf-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .pf-tags span { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--navy); background: rgba(11, 42, 74, .07); padding: 5px 10px; border-radius: 999px; }
+    .pf-tags span:first-child { background: rgba(255, 122, 0, .14); color: #C25A00; }
+    .pf-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .pf-actions .btn { margin-top: 0; }
+
+    button, input, select, .btn { font-family: inherit; }
+    .ig-ring { background: conic-gradient(from 200deg, var(--o2), var(--o1), var(--navy-soft), var(--o2)); padding: 3px; }
+    .ig-ring img { width: 100%; height: 100%; border-radius: 50%; border: 2.5px solid #fff; background: #fff; display: block; }
   </style>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <symbol id="gape-a" viewBox="0 0 100 98.4">
+      <g transform="translate(50 0) scale(.2688) translate(-256 -82)">
+        <path d="M106 412 L256 118 L406 412" fill="none" stroke="currentColor" stroke-width="72" stroke-linecap="round" stroke-linejoin="round"/>
+        <path fill="#FF7A00" d="M256 236C262 276 306 299 306 349C306 381 284 404 256 404C228 404 206 381 206 349C206 320 222 304 232 280C240 294 246 300 250 300C256 282 258 258 256 236Z"/>
+        <path fill="#FFA733" d="M256 318C262 336 280 346 280 370C280 386 269 396 256 396C243 396 232 386 232 370C232 356 243 348 256 318Z"/>
+      </g>
+    </symbol>
     <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
     <symbol id="i-fin" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
@@ -360,9 +430,8 @@
   <canvas id="gape-confetti"></canvas>
 
   <header class="top">
-    <div class="gape-logo" id="min-logo" title="GAPE">
-      <img class="logo-img" src="./icon.svg" alt="Logo GAPE" />
-      <span class="word" id="min-title">G<span>A</span>PE</span>
+    <div class="gape-logo" id="min-logo" title="GAPE" role="button" tabindex="0" aria-label="GAPE, ir al calendario">
+      <span class="word" id="min-title">G<svg class="a-glyph" aria-hidden="true"><use href="#gape-a"/></svg>PE</span>
     </div>
     <div class="top-actions">
       <button class="icon-btn" id="btn-install" style="display:none" title="Descargar / Instalar app" aria-label="Descargar o instalar app">
@@ -508,6 +577,24 @@
     </section>
 
     <section class="view" id="v-info">
+      <div class="card profile">
+        <div class="pf-top">
+          <div class="pf-av"><img src="./icon.svg" alt="Logo GAPE" /></div>
+          <div class="pf-stats">
+            <div><b id="st-prox">0</b><span>Próximos</span></div>
+            <div><b id="st-mes">0</b><span>Este mes</span></div>
+            <div><b>4</b><span>Pilares</span></div>
+          </div>
+        </div>
+        <p class="pf-name">GAPE · Ministerio de Jóvenes</p>
+        <p class="pf-sub">Generación Apostólica y Profética Escogida</p>
+        <p class="pf-bio">Una generación que arde por su propósito.</p>
+        <div class="pf-tags"><span>Adoración</span><span>Palabra</span><span>Comunidad</span><span>Misión</span></div>
+        <div class="pf-actions">
+          <a class="btn" id="pf-form" href="https://forms.gle/TkywUzr1PcdM3U3ZA" target="_blank" rel="noopener">Inscribirme ↗</a>
+          <button type="button" class="btn s" id="pf-cal">Ver calendario</button>
+        </div>
+      </div>
       <div id="info"></div>
       <div class="card">
         <div class="k">Registro</div>
@@ -674,6 +761,7 @@
   const VENTANA_ONLINE_MS = 2 * 60 * 1000;
 
   const $ = id => document.getElementById(id);
+  const WORDMARK_HTML = `G<svg class="a-glyph" aria-hidden="true"><use href="#gape-a"/></svg>PE`;
   const p2 = n => String(n).padStart(2, "0");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const cop = n => "$" + (Number(n) || 0).toLocaleString("es-CO");
@@ -972,13 +1060,13 @@
       if (swReg && swReg.showNotification) {
         await swReg.showNotification(titulo, {
           body: cuerpo,
-          icon: "./icon.svg",
+          icon: "./icon-192.png",
           badge: "./icon.svg",
           vibrate: [200, 100, 200],
           data: { url: "./" }
         });
       } else {
-        new Notification(titulo, { body: cuerpo, icon: "./icon.svg" });
+        new Notification(titulo, { body: cuerpo, icon: "./icon-192.png" });
       }
     } catch {}
   }
@@ -1229,6 +1317,7 @@
     }
     document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
     document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+    document.querySelectorAll("#stories .story").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     $("fab").classList.toggle("on", (v === "cal" || v === "lid-cal") && !!currentUser);
     if (currentUser) reportarPresenciaLider(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1236,6 +1325,8 @@
   $("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.v); });
   $("me").onclick = () => show("acc");
   $("min-logo").onclick = () => show("cal");
+  $("min-logo").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show("cal"); } });
+  $("pf-cal").onclick = () => show("cal");
 
   function renderStories() {
     const items = [
@@ -1245,7 +1336,8 @@
       ["form", "Registro", "i-form"],
       ...(currentUser ? [["lid", "Líderes", "i-users"]] : [["acc", "Acceso", "i-user"]])
     ];
-    $("stories").innerHTML = items.map(([v, t, i]) => `<button class="story" data-v="${v}"><div class="ring"><span><svg class="i"><use href="#${i}"/></svg></span></div>${t}</button>`).join("");
+    const vistaActual = document.querySelector("#nav button.on")?.dataset.v || "cal";
+    $("stories").innerHTML = items.map(([v, t, i]) => `<button class="story${v === vistaActual ? " on" : ""}" data-v="${v}"><div class="ring"><span><svg class="i"><use href="#${i}"/></svg></span></div>${t}</button>`).join("");
   }
   $("stories").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
@@ -1278,21 +1370,31 @@
   function evCard(e, i, full) {
     const d = parseKey(e.fecha);
     const cEditor = colorDeLider(e.editor);
-    return `<div class="ev" style="animation-delay:${i * 60}ms" data-k="${e.fecha}" data-ev-id="${esc(e.id || "")}">
-      <div class="db"><b>${d.getDate()}</b><small>${d.toLocaleDateString("es-CO", { month: "short" }).replace(".", "")}</small></div>
-      <div style="flex:1"><h3>${esc(e.actividad)}</h3>
+    const mes = d.toLocaleDateString("es-CO", { month: "short" }).replace(".", "");
+    const dia = d.toLocaleDateString("es-CO", { weekday: "long" });
+    return `<article class="ev" style="animation-delay:${i * 60}ms" data-k="${e.fecha}" data-ev-id="${esc(e.id || "")}">
+      <div class="post-head">
+        <div class="post-av"><img src="./icon.svg" alt="" /></div>
+        <div class="post-who"><b>GAPE</b><small>Ministerio de Jóvenes</small></div>
+        ${full && currentUser ? `<button class="arr" data-edit="${e.fila}" aria-label="Editar">✎</button>` : ""}
+      </div>
+      <div class="db"><div class="d-n"><b>${d.getDate()}</b><small>${esc(mes)}</small></div><span class="d-w">${esc(dia)}</span></div>
+      <div class="post-body"><h3>${esc(e.actividad)}</h3>
       <div class="meta"><span>${ic("clock")}${esc(horaFmt(e.hora) || "Por definir")}</span><span>${ic("pin")}${esc(e.lugar || "Por definir")}</span>
       ${full && currentUser ? `<span class="chip" style="background:${esc(cEditor)}">${esc(e.editor || "GAPE")}</span>` : ""}</div>
       ${full ? `<div class="ev-actions">
         <button class="btn sm s" data-ics="${esc(e.id || e.actividad + "|" + e.fecha)}"><svg class="i" style="width:14px;height:14px"><use href="#i-dl"/></svg>Guardar en calendario</button>
-      </div>` : ""}</div>
-      ${full && currentUser ? `<button class="arr" data-edit="${e.fila}" aria-label="Editar">✎</button>` : ""}</div>`;
+      </div>` : ""}</div></article>`;
   }
 
   function renderUpcoming() {
     const t = keyOf(new Date());
     const list = eventosGenerales().filter(e => e.fecha >= t).sort((a, b) => a.fecha.localeCompare(b.fecha) || (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0)).slice(0, 5);
     $("upcoming").innerHTML = list.length ? list.map((e, i) => evCard(e, i)).join("") : `<p class="muted" style="margin:12px 4px">No hay eventos próximos.</p>`;
+    const hoy = new Date(), mesKey = `${hoy.getFullYear()}-${p2(hoy.getMonth() + 1)}`;
+    const todos = eventosGenerales();
+    if ($("st-prox")) $("st-prox").textContent = todos.filter(e => e.fecha >= t).length;
+    if ($("st-mes")) $("st-mes").textContent = todos.filter(e => String(e.fecha).startsWith(mesKey)).length;
   }
   $("upcoming").addEventListener("click", e => { const c = e.target.closest(".ev"); if (c) { sel = c.dataset.k; cur = parseKey(sel); cur.setDate(1); renderCal(); openDay(sel); } });
 
@@ -1858,6 +1960,7 @@
   };
 
   const CAMPOS_OCULTOS_INFO = new Set([
+    "nombre_ministerio",
     "mision",
     "vision",
     "iglesia",
@@ -1883,10 +1986,10 @@
       if (c === "Nombre_Ministerio" && v) {
         const parts = v.split(/\s+/);
         $("min-title").innerHTML = parts.length === 1 && parts[0].toUpperCase() === "GAPE"
-          ? `G<span>A</span>PE`
+          ? WORDMARK_HTML
           : esc(v);
       }
-      if (c === "Link_Google_Forms" && v.startsWith("http")) $("form-link").href = v;
+      if (c === "Link_Google_Forms" && v.startsWith("http")) { $("form-link").href = v; $("pf-form").href = v; }
       if (c === "Link_Ubicacion" && v.startsWith("http")) mapUrl = v;
       if (c === "Link_Instagram" && v.startsWith("http")) igUrl = v;
       if (c === "Instagram" && v) igHandle = v;
@@ -1917,7 +2020,7 @@
           <div class="k">Instagram · Vista previa de perfil</div>
           <div class="ig-preview">
             <div class="ig-head">
-              <div class="ig-ring"><span>GAPE</span></div>
+              <div class="ig-ring"><img src="./icon.svg" alt="" /></div>
               <div style="flex:1">
                 <strong>${esc(igHandle)}</strong>
                 <div class="muted">Generación Apostólica y Profética Escogida · Tabernáculo de Adoración</div>
