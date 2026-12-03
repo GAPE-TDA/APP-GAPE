@@ -40,7 +40,6 @@
 
     .i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 
-    /* Topbar con logo GAPE y botones en líneas */
     .top {
       position: sticky; top: 0; z-index: 30;
       background: linear-gradient(135deg, var(--navy), var(--navy-2));
@@ -78,7 +77,6 @@
       font-weight: 800; font-size: .8rem; cursor: pointer;
     }
 
-    /* Stories */
     .stories {
       display: flex; gap: 12px; overflow-x: auto; padding: 12px 16px 4px;
       scrollbar-width: none;
@@ -99,7 +97,6 @@
       display: grid; place-items: center; color: var(--navy);
     }
 
-    /* Main container & views */
     .wrap { max-width: 780px; margin: 0 auto; padding: 10px 14px 96px; }
     .view { display: none; }
     .view.on { display: block; animation: in .28s ease both; }
@@ -121,7 +118,6 @@
     .muted { color: var(--muted); font-size: .84rem; margin: 4px 0 0; }
     .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 
-    /* Buttons & inputs */
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border: 0; border-radius: 12px; padding: 10px 14px;
@@ -142,7 +138,6 @@
     }
     label { display: block; font-size: .8rem; font-weight: 700; margin-top: 10px; color: var(--ink); }
 
-    /* Calendario con círculos azul oscuro */
     .cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     #mtitle { text-transform: capitalize; font-size: 1.08rem; font-weight: 800; color: var(--navy); }
     .dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: .72rem; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
@@ -166,7 +161,6 @@
     .dots { display: flex; gap: 2.5px; position: absolute; bottom: 5px; }
     .dots i { width: 4.5px; height: 4.5px; border-radius: 50%; display: block; }
 
-    /* Event cards */
     .ev {
       background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
       padding: 12px; display: flex; align-items: flex-start; gap: 12px;
@@ -186,7 +180,6 @@
     .arr { border: 0; background: #F1F5F9; color: var(--ink); border-radius: 10px; width: 34px; height: 34px; cursor: pointer; flex-shrink: 0; }
     .arr.del { background: #FEE2E2; color: var(--err); }
 
-    /* Líderes y despliegue individual de cada joven */
     .lr { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
     .lr:last-child { border-bottom: 0; }
     .av {
@@ -218,7 +211,33 @@
     .leader-youth { display: none; padding: 8px 12px 12px; background: #F8FAFC; border-top: 1px solid var(--line); font-size: .82rem; }
     .leader-youth.open { display: block; }
 
-    /* Acordeón individual por cada joven */
+    /* Asistencia separada por Estudio Bíblico y Servicio GAPE */
+    .att-toolbar {
+      display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end;
+      background: #F8FAFC; border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 10px;
+    }
+    .att-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;
+    }
+    .att-tab {
+      border: 1.5px solid var(--line); background: #F8FAFC; color: var(--ink);
+      border-radius: 12px; padding: 10px 12px; font-weight: 800; font-size: .82rem;
+      cursor: pointer; text-align: center; transition: .15s ease;
+    }
+    .att-tab.on {
+      background: var(--navy); color: #fff; border-color: var(--navy);
+    }
+    .att-tab small { display: block; font-weight: 600; opacity: .82; font-size: .7rem; margin-top: 2px; }
+
+    .check-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-bottom: 1px solid var(--line); background: #fff;
+    }
+    .check-row:last-child { border-bottom: 0; }
+    .check-row label { margin: 0; display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; font-weight: 700; }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--o1); cursor: pointer; }
+    .checklist-box { border: 1px solid var(--line); border-radius: 14px; margin-top: 10px; max-height: 290px; overflow-y: auto; }
+
     .joven-item { border: 1px solid var(--line); border-radius: 14px; margin-top: 8px; overflow: hidden; background: #fff; }
     .joven-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -231,6 +250,12 @@
     }
     .joven-detail.open { display: block; }
     .joven-detail-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; flex-wrap: wrap; }
+    .badge-split {
+      display: inline-flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; font-size: .72rem;
+    }
+    .badge-split span {
+      background: #F1F5F9; color: var(--navy); padding: 2px 7px; border-radius: 8px; font-weight: 700;
+    }
 
     .att-box { display: inline-flex; align-items: center; gap: 6px; background: #F1F5F9; padding: 4px 6px; border-radius: 12px; }
     .att-btn { width: 26px; height: 26px; border-radius: 8px; border: 0; background: #fff; color: var(--navy); font-weight: 800; cursor: pointer; }
@@ -240,7 +265,6 @@
     .wa-link { display: inline-flex; align-items: center; gap: 4px; color: #16A34A; font-weight: 700; }
     .wa-link .i { width: 14px; height: 14px; }
 
-    /* Finanzas */
     .pay-row {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       flex-wrap: wrap; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,.12);
@@ -266,14 +290,12 @@
     .pbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--o1), var(--o2)); }
     .hist-list { margin-top: 8px; font-size: .74rem; color: var(--muted); background: #F8FAFC; padding: 8px 10px; border-radius: 10px; }
 
-    /* Info extras */
     .map-frame { width: 100%; height: 190px; border: 0; border-radius: 12px; margin-top: 10px; }
     .ig-preview { margin-top: 8px; }
     .ig-head { display: flex; align-items: center; gap: 12px; }
     .ig-ring { width: 48px; height: 48px; border-radius: 50%; padding: 2px; background: var(--navy); display: grid; place-items: center; flex-shrink: 0; }
     .ig-ring span { width: 100%; height: 100%; border-radius: 50%; background: var(--navy); color: #fff; font-size: .68rem; font-weight: 800; display: grid; place-items: center; }
 
-    /* FAB & Bottom Nav */
     .fab {
       position: fixed; right: 18px; bottom: 78px; z-index: 25;
       width: 52px; height: 52px; border-radius: 16px; border: 0;
@@ -295,7 +317,6 @@
     }
     .nav button.on { color: var(--o1); }
 
-    /* Overlays & Toast */
     .ov {
       position: fixed; inset: 0; z-index: 50; background: rgba(11, 42, 74, .55);
       backdrop-filter: blur(3px); display: none; align-items: flex-end; justify-content: center;
@@ -360,7 +381,6 @@
   <div class="stories" id="stories"></div>
 
   <main class="wrap">
-    <!-- Calendario General -->
     <section class="view on" id="v-cal">
       <div class="card">
         <div class="cal-head">
@@ -377,7 +397,6 @@
       <div id="upcoming"></div>
     </section>
 
-    <!-- Reuniones de Líderes -->
     <section class="view" id="v-lid-cal">
       <div class="card dark">
         <div class="row">
@@ -391,7 +410,6 @@
       <div id="leader-meetings"></div>
     </section>
 
-    <!-- Finanzas -->
     <section class="view" id="v-fin">
       <div class="card dark" id="profe-card"></div>
       <div class="card">
@@ -410,7 +428,6 @@
       </div>
     </section>
 
-    <!-- Líderes y Jóvenes -->
     <section class="view" id="v-lid">
       <div class="card dark" id="online-card"></div>
       <div class="card" id="bday-card"></div>
@@ -423,6 +440,40 @@
           <div class="k">Asistencias de líderes</div>
           <div id="all-leaders-list" style="margin-top:6px"></div>
         </div>
+      </div>
+
+      <!-- Asistencia por día separada en Estudio Bíblico y Servicio GAPE -->
+      <div class="card">
+        <div class="k">Registro diario por fecha</div>
+        <h2 style="margin-top:4px">Asistencia de Jóvenes</h2>
+        <p class="muted">Cada fecha crea o actualiza su columna en la hoja <b>Asistencia_Diaria</b> en Google Sheets.</p>
+
+        <div class="att-toolbar">
+          <div>
+            <label for="att-fecha-dia" style="margin-top:0">Fecha de asistencia</label>
+            <input type="date" id="att-fecha-dia" />
+          </div>
+          <button type="button" class="btn sm s" id="btn-hoy-att">Hoy</button>
+        </div>
+
+        <div class="att-tabs" role="tablist">
+          <button type="button" class="att-tab on" id="tab-estudio" data-att-apartado="estudio_biblico">
+            Estudio Bíblico
+            <small id="resumen-tab-estudio">0 presentes</small>
+          </button>
+          <button type="button" class="att-tab" id="tab-servicio" data-att-apartado="servicio_gape">
+            Servicio GAPE
+            <small id="resumen-tab-servicio">0 presentes</small>
+          </button>
+        </div>
+
+        <div class="checklist-box" id="att-checklist"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button type="button" class="btn sm s" id="btn-marcar-todos">Marcar todos</button>
+          <button type="button" class="btn sm s" id="btn-limpiar-todos">Limpiar marcas</button>
+        </div>
+        <button type="button" class="btn w" id="btn-guardar-asistencia-dia">Guardar asistencia del día</button>
       </div>
 
       <div class="card">
@@ -442,21 +493,20 @@
       <div class="card">
         <div class="k">Despliegue individual</div>
         <h2 style="margin-top:4px">Jóvenes</h2>
-        <p class="muted">Toca a un joven para desplegar su información, líder asignado y asistencias.</p>
+        <p class="muted">Toca a un joven para ver Estudio Bíblico, Servicio GAPE, líder asignado y ajustes.</p>
         <div id="youth" style="margin-top:10px"></div>
       </div>
 
       <div class="card" id="sheets-access-card">
         <div class="k">Base de datos</div>
         <h2 style="margin-top:4px">Google Sheets</h2>
-        <p class="muted">Abre directamente la hoja de cálculo vinculada a GAPE.</p>
+        <p class="muted">Abre directamente la hoja de cálculo vinculada a GAPE (incluye la tabla <b>Asistencia_Diaria</b>).</p>
         <a class="btn navy w" id="sheets-link" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener">
           <svg class="i"><use href="#i-sheet"/></svg>Abrir Google Sheets ↗
         </a>
       </div>
     </section>
 
-    <!-- Información -->
     <section class="view" id="v-info">
       <div id="info"></div>
       <div class="card">
@@ -467,7 +517,6 @@
       </div>
     </section>
 
-    <!-- Acceso / Cuenta -->
     <section class="view" id="v-acc">
       <div class="card" id="acc-out" style="display:none">
         <div class="lr">
@@ -519,7 +568,6 @@
     <button data-v="acc"><svg class="i"><use href="#i-user"/></svg>Acceso</button>
   </nav>
 
-  <!-- Overlay Día -->
   <div class="ov" id="ov-day">
     <div class="sheet">
       <div class="row">
@@ -530,7 +578,6 @@
     </div>
   </div>
 
-  <!-- Overlay Editor Evento -->
   <div class="ov" id="ov-ed">
     <div class="sheet">
       <h2 id="ed-title">Evento</h2>
@@ -550,7 +597,6 @@
     </div>
   </div>
 
-  <!-- Overlay Finanzas (Meta/Fondo) -->
   <div class="ov" id="ov-fin">
     <div class="sheet">
       <h2 id="fin-ed-title">Finanzas</h2>
@@ -573,7 +619,6 @@
     </div>
   </div>
 
-  <!-- Overlay Pago Parcial Profe -->
   <div class="ov" id="ov-pago-parcial">
     <div class="sheet">
       <h2>Registrar pago parcial</h2>
@@ -592,7 +637,6 @@
     </div>
   </div>
 
-  <!-- Overlay Editar Pago Profe y QR -->
   <div class="ov" id="ov-pago-profe">
     <div class="sheet">
       <h2>Datos de pago y QR</h2>
@@ -609,7 +653,6 @@
     </div>
   </div>
 
-  <!-- Overlay Zoom QR -->
   <div class="ov" id="ov-qr-zoom">
     <div class="sheet" style="text-align:center">
       <h2>Código QR de Pago</h2>
@@ -626,7 +669,7 @@
   const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
   const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
   const SHEETS_LINK_DEFAULT = "https://docs.google.com/spreadsheets/";
-  const CACHE_STATE_KEY = "gape_cached_state_v7";
+  const CACHE_STATE_KEY = "gape_cached_state_v8";
   const CUOTA_PROFE_MENSUAL = 20000;
   const VENTANA_ONLINE_MS = 2 * 60 * 1000;
 
@@ -638,9 +681,63 @@
   const prefiereMovimientoReducido = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let currentUser = null, sel = null, deferredInstallPrompt = null, qrTempBase64 = undefined;
-  let state = { info: [], eventos: [], lideres: [], jovenes: [], finanzas: [], presencia: {}, sheetUrl: "" };
+  let state = { info: [], eventos: [], lideres: [], jovenes: [], asistenciaDiaria: [], finanzas: [], presencia: {}, sheetUrl: "" };
   let cur = new Date(); cur.setDate(1);
   let swReg = null;
+
+  /* Estado de asistencia por día y apartado separado */
+  let apartadoAsistenciaActivo = "estudio_biblico"; // "estudio_biblico" | "servicio_gape"
+  let marcadosPorClave = new Set(); // claves normalizadas en minúsculas de jóvenes marcados en la fecha/apartado actual
+
+  const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+  const keyOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+
+  function obtenerFechaAsistenciaActual() {
+    const inp = $("att-fecha-dia");
+    if (inp && /^\d{4}-\d{2}-\d{2}$/.test(inp.value)) return inp.value;
+    const hoy = keyOf(new Date());
+    if (inp) inp.value = hoy;
+    return hoy;
+  }
+
+  function obtenerConteosJoven(r) {
+    // r[8] = estudio, r[9] = servicio, r[10] = total
+    const est = Math.max(0, Number(r[8]) || 0);
+    const ser = Math.max(0, Number(r[9]) || 0);
+    const tot = Math.max(est + ser, Number(r[10]) || 0);
+    return { est, ser, tot };
+  }
+
+  function buscarMarcadosEnHojaDiaria(fechaISO, apartado) {
+    const set = new Set();
+    const tabla = state.asistenciaDiaria;
+    if (!Array.isArray(tabla) || tabla.length < 2) return set;
+
+    const headers = tabla[0].map(h => String(h || "").trim());
+    const apartadoTag = apartado === "servicio_gape" ? "[GAPE]" : "[ESTUDIO]";
+    const colTarget = headers.findIndex(h => {
+      const low = h.toLowerCase();
+      return low.includes(fechaISO.toLowerCase()) && low.includes(apartadoTag.toLowerCase());
+    });
+    if (colTarget < 3) return set;
+
+    const apartadoLabel = apartado === "servicio_gape" ? "servicio gape" : "estudio bíblico";
+    for (let i = 1; i < tabla.length; i++) {
+      const row = tabla[i];
+      const apRow = String(row[0] || "").trim().toLowerCase();
+      const nomRow = String(row[1] || "").trim().toLowerCase();
+      if (apRow === apartadoLabel && nomRow) {
+        const val = Number(row[colTarget]) || 0;
+        if (val > 0) set.add(nomRow);
+      }
+    }
+    return set;
+  }
+
+  function sincronizarMarcadosDesdeFecha() {
+    const fecha = obtenerFechaAsistenciaActual();
+    marcadosPorClave = buscarMarcadosEnHojaDiaria(fecha, apartadoAsistenciaActivo);
+  }
 
   function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 3200); }
   async function api(body, qs) {
@@ -655,6 +752,7 @@
         eventos: state.eventos,
         lideres: state.lideres,
         jovenes: state.jovenes,
+        asistenciaDiaria: state.asistenciaDiaria,
         finanzas: state.finanzas,
         presencia: state.presencia,
         sheetUrl: state.sheetUrl
@@ -786,7 +884,6 @@
     lanzarConfetiNotificacion.raf = requestAnimationFrame(cuadro);
   }
 
-  /* Visibilidad del botón de descargar/instalar solo cuando está en navegador */
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   const isBrowserContext = window.matchMedia("(display-mode: browser)").matches || !isStandalone;
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1099,8 +1196,6 @@
   }
   function horaFmt(v) { const t = horaMin(v); if (t === null) return String(v || ""); const h = Math.floor(t / 60), m = t % 60; return `${(h % 12) || 12}:${p2(m)} ${h < 12 ? "a. m." : "p. m."}`; }
   function horaInput(v) { const t = horaMin(v); return t === null ? "" : `${p2(Math.floor(t / 60))}:${p2(t % 60)}`; }
-  const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
-  const keyOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
 
   function limpiarActividad(act) {
     return String(act || "").replace(/\[lideres\]/gi, "").trim();
@@ -1859,6 +1954,8 @@
       $("acc-name").textContent = u[1];
       $("acc-role").textContent = `${u[0]} · ${u[3]}`;
       $("sheets-link").href = state.sheetUrl || SHEETS_LINK_DEFAULT;
+      if (!$("att-fecha-dia").value) $("att-fecha-dia").value = keyOf(new Date());
+      sincronizarMarcadosDesdeFecha();
       reportarPresenciaLider(true);
     }
     renderStories();
@@ -1878,6 +1975,7 @@
         localStorage.setItem("gape_session_user", d.perfil[0]);
         state.lideres = d.lideres || [];
         state.jovenes = d.jovenes || [];
+        state.asistenciaDiaria = d.asistenciaDiaria || [];
         state.eventos = d.eventos || state.eventos;
         state.finanzas = d.finanzas || [];
         state.presencia = parsearMapaPresencia(d.presencia);
@@ -1890,7 +1988,7 @@
   };
   $("btn-logout").onclick = () => {
     localStorage.removeItem("gape_session_user");
-    currentUser = null; state.lideres = []; state.jovenes = []; state.finanzas = [];
+    currentUser = null; state.lideres = []; state.jovenes = []; state.asistenciaDiaria = []; state.finanzas = [];
     if (["v-lid", "v-lid-cal", "v-fin"].some(id => $(id).classList.contains("on"))) show("cal");
     aplicarSesion(); toast("Sesión cerrada");
   };
@@ -1901,27 +1999,160 @@
     try { const d = await api(b); toast(d.message || "Solicitud enviada ✓"); } catch { toast("Sin conexión"); }
   };
 
-  function controlAsistenciaHTML(tipo, fila, count) {
+  function controlAsistenciaHTML(tipo, fila, count, categoriaAsistencia) {
     const n = Math.max(0, Number(count) || 0);
+    const catAttr = categoriaAsistencia ? ` data-att-cat="${esc(categoriaAsistencia)}"` : "";
     return `<div class="att-box">
-      <button class="att-btn" data-att-tipo="${tipo}" data-att-fila="${fila}" data-att-delta="-1" aria-label="Restar asistencia">−</button>
-      <span class="att-num" data-att-edit="${tipo}" data-att-fila="${fila}">${n}</span>
-      <button class="att-btn plus" data-att-tipo="${tipo}" data-att-fila="${fila}" data-att-delta="1" aria-label="Sumar asistencia">+1</button>
+      <button class="att-btn" data-att-tipo="${tipo}" data-att-fila="${fila}"${catAttr} data-att-delta="-1" aria-label="Restar asistencia">−</button>
+      <span class="att-num" data-att-edit="${tipo}" data-att-fila="${fila}"${catAttr}>${n}</span>
+      <button class="att-btn plus" data-att-tipo="${tipo}" data-att-fila="${fila}"${catAttr} data-att-delta="1" aria-label="Sumar asistencia">+1</button>
     </div>`;
   }
 
-  async function cambiarAsistencia(tipo, fila, nuevoValor) {
+  async function cambiarAsistencia(tipo, fila, nuevoValor, categoriaAsistencia) {
     const val = Math.max(0, Number(nuevoValor) || 0);
-    if (tipo === "lider") { if (!state.lideres[fila - 1]) return; state.lideres[fila - 1][6] = val; }
-    else { if (!state.jovenes[fila - 1]) return; state.jovenes[fila - 1][8] = val; }
+    const fechaSel = obtenerFechaAsistenciaActual();
+    const cat = categoriaAsistencia || apartadoAsistenciaActivo;
+
+    if (tipo === "lider") {
+      if (!state.lideres[fila - 1]) return;
+      state.lideres[fila - 1][6] = val;
+    } else {
+      const r = state.jovenes[fila - 1];
+      if (!r) return;
+      const prev = obtenerConteosJoven(r);
+      const est = cat === "estudio_biblico" ? val : prev.est;
+      const ser = cat === "servicio_gape" ? val : prev.ser;
+      r[8] = est;
+      r[9] = ser;
+      r[10] = est + ser;
+    }
+
     guardarCacheLocal();
     renderLeaders();
-    toast("Guardando asistencia…");
+    toast(`Guardando asistencia (${fechaSel})…`);
     try {
-      const d = await api({ action: "actualizarAsistencia", tipo, fila, asistencias: val });
-      if (d.status === "ok") toast(`Asistencia actualizada (${d.asistencias}) ✓`);
+      const d = await api({
+        action: "actualizarAsistencia",
+        tipo,
+        fila,
+        asistencias: val,
+        categoriaAsistencia: cat,
+        fecha: fechaSel,
+        presenteEnFecha: val > 0 ? 1 : 0
+      });
+      if (d.status === "ok") toast(`Asistencia actualizada (${d.asistencias}) · ${fechaSel} ✓`);
       else toast(d.message || "Error al guardar asistencia");
     } catch { toast("Sin conexión al guardar asistencia"); }
+  }
+
+  /* Eventos de pestañas, fecha y checklist diario */
+  $("att-fecha-dia").addEventListener("change", () => {
+    sincronizarMarcadosDesdeFecha();
+    renderChecklistAsistencia();
+  });
+
+  $("btn-hoy-att").addEventListener("click", () => {
+    $("att-fecha-dia").value = keyOf(new Date());
+    sincronizarMarcadosDesdeFecha();
+    renderChecklistAsistencia();
+  });
+
+  document.querySelectorAll(".att-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      apartadoAsistenciaActivo = tab.dataset.attApartado;
+      document.querySelectorAll(".att-tab").forEach(t => t.classList.toggle("on", t === tab));
+      sincronizarMarcadosDesdeFecha();
+      renderChecklistAsistencia();
+    });
+  });
+
+  $("att-checklist").addEventListener("change", e => {
+    const chk = e.target.closest("input[type='checkbox'][data-joven-nombre]");
+    if (!chk) return;
+    const key = String(chk.dataset.jovenNombre || "").trim().toLowerCase();
+    if (!key) return;
+    if (chk.checked) marcadosPorClave.add(key);
+    else marcadosPorClave.delete(key);
+    actualizarResumenPestanas();
+  });
+
+  $("btn-marcar-todos").addEventListener("click", () => {
+    const jovConFila = state.jovenes.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[2]);
+    jovConFila.forEach(({ r }) => {
+      const k = String(r[2] || "").trim().toLowerCase();
+      if (k) marcadosPorClave.add(k);
+    });
+    renderChecklistAsistencia();
+  });
+
+  $("btn-limpiar-todos").addEventListener("click", () => {
+    marcadosPorClave.clear();
+    renderChecklistAsistencia();
+  });
+
+  $("btn-guardar-asistencia-dia").addEventListener("click", async () => {
+    if (!currentUser) return toast("Inicia sesión como líder");
+    const fecha = obtenerFechaAsistenciaActual();
+    const tipo = apartadoAsistenciaActivo;
+    const etiquetaApartado = tipo === "servicio_gape" ? "Servicio GAPE" : "Estudio Bíblico";
+    const presentes = Array.from(marcadosPorClave);
+
+    toast(`Guardando ${etiquetaApartado} (${fecha})…`);
+    try {
+      const d = await api({
+        action: "registrarAsistenciaDia",
+        categoria: "joven",
+        tipo,
+        fecha,
+        presentes,
+        editor: currentUser[0]
+      });
+      if (d.status === "ok") {
+        lanzarConfetiNotificacion(36);
+        toast(`Asistencia de ${etiquetaApartado} (${fecha}) guardada ✓`);
+        await cargarDatos(false);
+      } else {
+        toast(d.message || "Error al guardar asistencia del día");
+      }
+    } catch {
+      toast("Sin conexión");
+    }
+  });
+
+  function actualizarResumenPestanas() {
+    const total = marcadosPorClave.size;
+    const label = `${total} presente${total === 1 ? "" : "s"}`;
+    if (apartadoAsistenciaActivo === "servicio_gape") {
+      $("resumen-tab-servicio").textContent = label;
+    } else {
+      $("resumen-tab-estudio").textContent = label;
+    }
+  }
+
+  function renderChecklistAsistencia() {
+    const jovConFila = state.jovenes.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[2]);
+    if (!jovConFila.length) {
+      $("att-checklist").innerHTML = `<p class="muted" style="padding:10px">No hay jóvenes registrados.</p>`;
+      actualizarResumenPestanas();
+      return;
+    }
+
+    $("att-checklist").innerHTML = jovConFila.map(({ r: j, fila }) => {
+      const nombre = String(j[2] || "").trim();
+      const key = nombre.toLowerCase();
+      const checked = marcadosPorClave.has(key) ? "checked" : "";
+      const { est, ser } = obtenerConteosJoven(j);
+      return `<div class="check-row">
+        <label>
+          <input type="checkbox" data-joven-nombre="${esc(nombre)}" data-fila="${fila}" ${checked} />
+          <span>${esc(nombre)}</span>
+        </label>
+        <span class="muted" style="font-size:.72rem">EB: ${est} · GAPE: ${ser}</span>
+      </div>`;
+    }).join("");
+
+    actualizarResumenPestanas();
   }
 
   $("v-lid").addEventListener("click", e => {
@@ -1948,18 +2179,35 @@
     const btn = e.target.closest("[data-att-delta]");
     if (btn) {
       e.stopPropagation();
-      const tipo = btn.dataset.attTipo, fila = Number(btn.dataset.attFila), delta = Number(btn.dataset.attDelta);
-      const actual = tipo === "lider" ? (Number(state.lideres[fila - 1]?.[6]) || 0) : (Number(state.jovenes[fila - 1]?.[8]) || 0);
-      cambiarAsistencia(tipo, fila, actual + delta);
+      const tipo = btn.dataset.attTipo;
+      const fila = Number(btn.dataset.attFila);
+      const delta = Number(btn.dataset.attDelta);
+      const cat = btn.dataset.attCat || apartadoAsistenciaActivo;
+      let actual = 0;
+      if (tipo === "lider") {
+        actual = Number(state.lideres[fila - 1]?.[6]) || 0;
+      } else {
+        const counts = obtenerConteosJoven(state.jovenes[fila - 1] || []);
+        actual = cat === "servicio_gape" ? counts.ser : counts.est;
+      }
+      cambiarAsistencia(tipo, fila, actual + delta, cat);
       return;
     }
     const num = e.target.closest("[data-att-edit]");
     if (num) {
       e.stopPropagation();
-      const tipo = num.dataset.attEdit, fila = Number(num.dataset.attFila);
-      const actual = tipo === "lider" ? (Number(state.lideres[fila - 1]?.[6]) || 0) : (Number(state.jovenes[fila - 1]?.[8]) || 0);
-      const entrada = prompt("Escribe el número total de asistencias:", String(actual));
-      if (entrada !== null && !isNaN(Number(entrada))) cambiarAsistencia(tipo, fila, Number(entrada));
+      const tipo = num.dataset.attEdit;
+      const fila = Number(num.dataset.attFila);
+      const cat = num.dataset.attCat || apartadoAsistenciaActivo;
+      let actual = 0;
+      if (tipo === "lider") {
+        actual = Number(state.lideres[fila - 1]?.[6]) || 0;
+      } else {
+        const counts = obtenerConteosJoven(state.jovenes[fila - 1] || []);
+        actual = cat === "servicio_gape" ? counts.ser : counts.est;
+      }
+      const entrada = prompt("Escribe el número de asistencias para este apartado:", String(actual));
+      if (entrada !== null && !isNaN(Number(entrada))) cambiarAsistencia(tipo, fila, Number(entrada), cat);
     }
   });
 
@@ -1976,9 +2224,11 @@
       $("online-card").innerHTML = "";
       $("lid-roles").innerHTML = "";
       $("bday-card").innerHTML = "";
+      $("att-checklist").innerHTML = "";
       return;
     }
     $("sheets-link").href = state.sheetUrl || SHEETS_LINK_DEFAULT;
+    if (!$("att-fecha-dia").value) $("att-fecha-dia").value = keyOf(new Date());
 
     const todosLideres = state.lideres.slice(1).map((r, i) => ({ r, fila: i + 2 })).filter(x => x.r[0]);
     const activos = todosLideres.filter(x => String(x.r[5]).trim().toLowerCase() === "activo").map(x => x.r);
@@ -2036,10 +2286,13 @@
         const cFijo = colorDeLider(l[0]);
         const online = estaLiderEnLinea(l[0]);
         const listaJovHTML = aCargo.length
-          ? aCargo.map(j => `<div style="padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <span>• <b>${esc(j.r[2])}</b> <span class="muted">(${waLinkHTML(j.r[4])})</span></span>
-              <span class="muted">Asist: ${Number(j.r[8]) || 0}</span>
-            </div>`).join("")
+          ? aCargo.map(j => {
+              const c = obtenerConteosJoven(j.r);
+              return `<div style="padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <span>• <b>${esc(j.r[2])}</b> <span class="muted">(${waLinkHTML(j.r[4])})</span></span>
+                <span class="muted">EB: ${c.est} · GAPE: ${c.ser} · Total: ${c.tot}</span>
+              </div>`;
+            }).join("")
           : `<span class="muted">Aún no tiene jóvenes asignados.</span>`;
         return `<div class="leader-item">
           <div class="leader-head" data-toggle-leader="1">
@@ -2067,10 +2320,12 @@
               <strong>${esc(l[1] || l[0])}</strong> ${online ? `<span class="online-pill" style="margin-left:4px"><i></i>en línea</span>` : ""}
               <div class="muted">Líder: <b>${esc(l[0])}</b> · ${esc(l[3] || "Líder")} · ${esc(estado)}</div>
             </div>
-            ${controlAsistenciaHTML("lider", fila, l[6])}
+            ${controlAsistenciaHTML("lider", fila, l[6], "")}
           </div>`;
         }).join("")
       : `<p class="muted">No hay líderes registrados.</p>`;
+
+    renderChecklistAsistencia();
 
     const sinLiderList = jovConFila.filter(({ r: j }) => !usuariosActivosSet.has(String(j[6] || "").trim().toLowerCase()));
     $("count-sin-lider").textContent = sinLiderList.length;
@@ -2082,10 +2337,9 @@
       : `<option value="">No hay jóvenes pendientes por asignar</option>`;
     $("sel-lider").innerHTML = activos.map(l => `<option value="${esc(l[0])}">${esc(l[0])} — ${esc(l[1])} (${esc(l[3])})</option>`).join("");
 
-    /* Despliegue individual por cada joven */
     $("youth").innerHTML = jovConFila.map(({ r: j, fila }) => {
       const cMarca = j[6] ? colorDeLider(j[6]) : "#0B2A4A";
-      const asistNum = Number(j[8]) || 0;
+      const { est, ser, tot } = obtenerConteosJoven(j);
       const invitador = String(j[5] || "").trim();
       const cumpleIso = fechaISO(j[3]);
       return `<div class="joven-item">
@@ -2094,7 +2348,11 @@
             <div class="av" style="background:${esc(cMarca)}">${esc(ini(j[2]))}</div>
             <div style="min-width:0;flex:1">
               <strong>${esc(j[2])}</strong>
-              <div class="muted">Líder: <b>${esc(j[6] || "Sin asignar")}</b> · Asist: <b>${asistNum}</b></div>
+              <div class="muted">Líder: <b>${esc(j[6] || "Sin asignar")}</b> · Total: <b>${tot}</b></div>
+              <div class="badge-split">
+                <span>Estudio Bíblico: ${est}</span>
+                <span>Servicio GAPE: ${ser}</span>
+              </div>
             </div>
           </div>
           <span class="muted">▾</span>
@@ -2102,12 +2360,18 @@
         <div class="joven-detail">
           <div class="joven-detail-row">
             <span>Teléfono: ${waLinkHTML(j[4])}</span>
-            ${controlAsistenciaHTML("joven", fila, asistNum)}
+            <span class="muted">Cumpleaños: <b>${esc(cumpleIso || "No registrado")}</b></span>
           </div>
           <div class="joven-detail-row">
-            <span class="muted">Cumpleaños: <b>${esc(cumpleIso || "No registrado")}</b> · Invitado por: <b>${esc(invitador || "—")}</b></span>
+            <span><b>Estudio Bíblico</b></span>
+            ${controlAsistenciaHTML("joven", fila, est, "estudio_biblico")}
           </div>
           <div class="joven-detail-row">
+            <span><b>Servicio GAPE</b></span>
+            ${controlAsistenciaHTML("joven", fila, ser, "servicio_gape")}
+          </div>
+          <div class="joven-detail-row">
+            <span class="muted">Invitado por: <b>${esc(invitador || "—")}</b></span>
             <button type="button" class="btn sm navy" data-pick-joven="${fila}">Asignar / cambiar líder</button>
           </div>
         </div>
@@ -2153,6 +2417,7 @@
             currentUser = autoLogin.perfil;
             state.lideres = autoLogin.lideres || state.lideres;
             state.jovenes = autoLogin.jovenes || state.jovenes;
+            state.asistenciaDiaria = autoLogin.asistenciaDiaria || state.asistenciaDiaria;
             state.finanzas = autoLogin.finanzas || state.finanzas;
             state.presencia = { ...parsearMapaPresencia(autoLogin.presencia), [currentUser[0]]: Date.now() };
             if (autoLogin.sheetUrl) state.sheetUrl = autoLogin.sheetUrl;
@@ -2167,11 +2432,12 @@
           if (loginRes.status === "ok") {
             state.lideres = loginRes.lideres || state.lideres;
             state.jovenes = loginRes.jovenes || state.jovenes;
-            state.eventos = loginRes.eventos || state.eventos;
+            state.asistenciaDiaria = loginRes.asistenciaDiaria || state.asistenciaDiaria;
             state.finanzas = loginRes.finanzas || state.finanzas;
             state.presencia = { ...parsearMapaPresencia(loginRes.presencia), [currentUser[0]]: Date.now() };
             if (loginRes.sheetUrl) state.sheetUrl = loginRes.sheetUrl;
             if (loginRes.info) state.info = loginRes.info;
+            sincronizarMarcadosDesdeFecha();
             renderCal();
             renderLeaderMeetings();
             renderFinanzas();
@@ -2200,6 +2466,7 @@
   window.addEventListener("focus", () => { if (currentUser) reportarPresenciaLider(true); });
 
   restaurarCacheLocal();
+  if (!$("att-fecha-dia").value) $("att-fecha-dia").value = keyOf(new Date());
   renderInfo();
   renderStories();
   renderCal();
