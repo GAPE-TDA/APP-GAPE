@@ -25,6 +25,7 @@
       --line: #E2E8F0;
       --ok: #2E7D32;
       --err: #C62828;
+      --pink: #EC4899;
       --r: 14px;
       --sh: 0 1px 3px rgba(11, 42, 74, .05);
     }
@@ -165,6 +166,8 @@
     .day:hover { background: rgba(11, 42, 74, .08); }
     .day.out { opacity: .3; }
     .day.has { background: rgba(11, 42, 74, .06); color: var(--navy); box-shadow: inset 0 0 0 2px var(--o1); }
+    .day.bday { box-shadow: inset 0 0 0 2px var(--pink); }
+    .day.has.bday { box-shadow: inset 0 0 0 2px var(--o1), 0 0 0 2px rgba(236, 72, 153, .45); }
     .day.today { background: linear-gradient(135deg, var(--o1), var(--o2)); color: #fff; box-shadow: none; }
     .day.today .dots i { background: #fff !important; }
     .day.sel { background: var(--navy); color: #fff; box-shadow: none; }
@@ -201,6 +204,22 @@
     .db b { display: block; font-size: 3.1rem; font-weight: 900; letter-spacing: -.02em; }
     .db small { display: block; margin-top: 4px; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; color: var(--o2); }
     .db .d-w { position: absolute; top: 12px; right: 12px; z-index: 1; font-size: .78rem; font-weight: 700; text-transform: capitalize; padding: 5px 11px; border-radius: 999px; background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .22); }
+
+    /* Etiqueta limpia de cumpleaños sin banner grande ni flama superpuesta */
+    .bday-badge {
+      width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; line-height: 1.05; text-align: center;
+    }
+    .bday-badge b { font-size: 1.08rem; font-weight: 900; }
+    .bday-badge small { font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; margin-top: 2px; }
+
+    .bday-day-box {
+      background: #FDF2F8; border: 1px solid #FBCFE8; border-radius: 14px;
+      padding: 12px; margin-bottom: 14px;
+    }
+    .bday-day-box .k { color: #BE185D; }
+
     .post-body { padding: 12px 14px 14px; }
     .post-body h3 { font-size: 1rem; font-weight: 800; line-height: 1.25; }
     .meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: .78rem; color: var(--muted); align-items: center; }
@@ -319,6 +338,18 @@
     .pbar { height: 7px; border-radius: 999px; background: #E2E8F0; overflow: hidden; margin-top: 8px; }
     .pbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--o1), var(--o2)); }
     .hist-list { margin-top: 8px; font-size: .74rem; color: var(--muted); background: #F8FAFC; padding: 8px 10px; border-radius: 10px; }
+
+    .day-pay-card {
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+    }
+    .day-pay-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: .78rem; font-weight: 800; color: var(--o2);
+    }
 
     .map-frame { width: 100%; height: 190px; border: 0; border-radius: 12px; margin-top: 10px; }
     .ig-preview { margin-top: 8px; }
@@ -511,6 +542,7 @@
 
     <section class="view" id="v-lid">
       <div class="card dark" id="online-card"></div>
+      <div class="card" id="solicitudes-card" style="display:none"></div>
       <div class="card" id="bday-card"></div>
 
       <div class="card">
@@ -581,7 +613,7 @@
       <div class="card" id="sheets-access-card">
         <div class="k">Base de datos</div>
         <h2 style="margin-top:4px">Google Sheets</h2>
-        <p class="muted">Abre directamente la hoja de cálculo vinculada a GAPE (incluye la tabla <b>Asistencia_Diaria</b>).</p>
+        <p class="muted">Abre directamente la hoja de cálculo vinculada a GAPE (incluye la tabla <b>Asistencia_Diaria</b> y cada espacio de líder).</p>
         <a class="btn navy w" id="sheets-link" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener">
           <svg class="i"><use href="#i-sheet"/></svg>Abrir Google Sheets ↗
         </a>
@@ -720,11 +752,13 @@
 
   <div class="ov" id="ov-pago-parcial">
     <div class="sheet">
-      <h2>Registrar pago parcial</h2>
+      <h2>Registrar pago por día / parcial</h2>
       <p class="muted" id="pp-parcial-sub"></p>
       <input type="hidden" id="pp-parcial-user" />
       <input type="hidden" id="pp-parcial-mes-id" />
       <input type="hidden" id="pp-parcial-sab-iso" />
+      <label for="pp-parcial-fecha">Fecha del pago</label>
+      <input type="date" id="pp-parcial-fecha" />
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         <button type="button" class="btn sm s" data-preset-monto="5000">$5.000</button>
         <button type="button" class="btn sm s" data-preset-monto="10000">$10.000</button>
@@ -768,7 +802,7 @@
   const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
   const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
   const SHEETS_LINK_DEFAULT = "https://docs.google.com/spreadsheets/";
-  const CACHE_STATE_KEY = "gape_cached_state_v8";
+  const CACHE_STATE_KEY = "gape_cached_state_v9";
   const CUOTA_PROFE_MENSUAL = 20000;
   const VENTANA_ONLINE_MS = 2 * 60 * 1000;
 
@@ -781,13 +815,13 @@
   const prefiereMovimientoReducido = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let currentUser = null, sel = null, deferredInstallPrompt = null, qrTempBase64 = undefined;
-  let state = { info: [], eventos: [], lideres: [], jovenes: [], asistenciaDiaria: [], finanzas: [], presencia: {}, sheetUrl: "" };
+  let state = { info: [], eventos: [], lideres: [], solicitudes: [], jovenes: [], asistenciaDiaria: [], finanzas: [], presencia: {}, sheetUrl: "" };
   let cur = new Date(); cur.setDate(1);
   let swReg = null;
 
   /* Estado de asistencia por día y apartado separado */
   let apartadoAsistenciaActivo = "estudio_biblico"; // "estudio_biblico" | "servicio_gape"
-  let marcadosPorClave = new Set(); // claves normalizadas en minúsculas de jóvenes marcados en la fecha/apartado actual
+  let marcadosPorClave = new Set();
 
   const parseKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
   const keyOf = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
@@ -801,7 +835,6 @@
   }
 
   function obtenerConteosJoven(r) {
-    // r[8] = estudio, r[9] = servicio, r[10] = total
     const est = Math.max(0, Number(r[8]) || 0);
     const ser = Math.max(0, Number(r[9]) || 0);
     const tot = Math.max(est + ser, Number(r[10]) || 0);
@@ -851,6 +884,7 @@
         info: state.info,
         eventos: state.eventos,
         lideres: state.lideres,
+        solicitudes: state.solicitudes,
         jovenes: state.jovenes,
         asistenciaDiaria: state.asistenciaDiaria,
         finanzas: state.finanzas,
@@ -1027,7 +1061,8 @@
       return false;
     }
     const usuarioEsperado = String(currentUser[0]).trim();
-    const ingresado = prompt(`Confirmación de usuario para ${etiquetaAccion}:\nEscribe tu usuario exacto (${usuarioEsperado}) para continuar:`);
+    const ingresado = prompt(`Confirmación de usuario para ${etiquetaAccion}:
+Escribe tu usuario exacto (${usuarioEsperado}) para continuar:`);
     if (ingresado === null) return false;
     if (ingresado.trim().toLowerCase() !== usuarioEsperado.toLowerCase()) {
       toast("Confirmación incorrecta. Acción cancelada.");
@@ -1088,7 +1123,7 @@
     if (!("Notification" in window)) return toast("Este navegador no soporta notificaciones");
     const perm = Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
     if (perm === "granted") {
-      await dispararNotificacionEmergente("GAPE — Notificaciones activadas", "Sonará un tono GAPE y te avisaremos 1 día antes y 2 horas antes de cada evento.");
+      await dispararNotificacionEmergente("GAPE — Notificaciones activadas", "Sonará un tono GAPE y te avisaremos 1 día antes, 2 horas antes y en los cumpleaños de tus jóvenes.");
       toast("Notificaciones y sonido activados ✓");
     } else {
       toast("Permiso de notificaciones no concedido");
@@ -1208,6 +1243,40 @@
     }
   }
 
+  function verificarRecordatorioCumpleanosLider() {
+    if (!currentUser || !currentUser[0]) return;
+    const miUser = String(currentUser[0]).trim().toLowerCase();
+    const hoy = new Date();
+    const manana = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + 1);
+    const hoyMD = `${p2(hoy.getMonth() + 1)}-${p2(hoy.getDate())}`;
+    const mananaMD = `${p2(manana.getMonth() + 1)}-${p2(manana.getDate())}`;
+
+    const misCumples = state.jovenes.slice(1).filter(r => {
+      const liderAsig = String(r[6] || "").trim().toLowerCase();
+      if (liderAsig !== miUser) return false;
+      const iso = fechaISO(r[3]);
+      if (!iso) return false;
+      const md = iso.slice(5, 10);
+      return md === hoyMD || md === mananaMD;
+    });
+
+    misCumples.forEach(r => {
+      const nombre = String(r[2] || "").trim();
+      const iso = fechaISO(r[3]);
+      const md = iso.slice(5, 10);
+      const esHoy = md === hoyMD;
+      const keyNotif = `gape_bday_lider_${miUser}_${nombre}_${hoy.getFullYear()}_${md}`;
+      if (!localStorage.getItem(keyNotif)) {
+        const msg = esHoy
+          ? `🎂 ¡Hoy cumple años tu joven asignado ${nombre}!`
+          : `🎂 Mañana cumple años tu joven asignado ${nombre}.`;
+        toast(msg);
+        dispararNotificacionEmergente("GAPE · Cumpleaños de tu joven asignado", msg);
+        localStorage.setItem(keyNotif, "1");
+      }
+    });
+  }
+
   function verificarAvisosEventos(eventos) {
     const ahora = new Date();
     const hoyKey = keyOf(ahora);
@@ -1270,7 +1339,8 @@
       "DESCRIPTION:Evento programado en GAPE",
       "END:VEVENT",
       "END:VCALENDAR"
-    ].join("\r\n");
+    ].join("
+");
 
     const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -1285,8 +1355,13 @@
   }
 
   function fechaISO(v) {
-    const s = String(v || ""); if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
-    const d = new Date(s); return isNaN(d) ? "" : `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+    const s = String(v || "").trim();
+    if (!s) return "";
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    const mDMY = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (mDMY) return `${mDMY[3]}-${p2(mDMY[2])}-${p2(mDMY[1])}`;
+    const d = new Date(s);
+    return isNaN(d) ? "" : `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
   }
   function horaMin(v) {
     const s = String(v || ""); if (!s) return null; if (/[ap]\.?\s?m/i.test(s)) return null;
@@ -1321,6 +1396,24 @@
 
   const eventosGenerales = () => todosEventos().filter(e => !e.soloLideres);
   const eventosLideres = () => todosEventos().filter(e => e.soloLideres);
+
+  function cumpleanosDelMes(year, monthIndex) {
+    if (!currentUser) return [];
+    const mesTarget = monthIndex + 1;
+    return state.jovenes.slice(1).map(r => {
+      const iso = fechaISO(r[3]);
+      if (!iso) return null;
+      const [, mm, dd] = iso.split("-").map(Number);
+      if (mm !== mesTarget) return null;
+      const fechaEsteAnio = `${year}-${p2(mm)}-${p2(dd)}`;
+      return {
+        fecha: fechaEsteAnio,
+        nombre: String(r[2] || "").trim(),
+        tel: String(r[4] || "").trim(),
+        lider: String(r[6] || "").trim()
+      };
+    }).filter(Boolean);
+  }
 
   function show(v) {
     if ((v === "lid" || v === "lid-cal" || v === "fin") && !currentUser) {
@@ -1360,13 +1453,15 @@
     const y = cur.getFullYear(), m = cur.getMonth();
     $("mtitle").textContent = cur.toLocaleDateString("es-CO", { month: "long", year: "numeric" });
     const map = {}; eventosGenerales().forEach(e => (map[e.fecha] = map[e.fecha] || []).push(e));
+    const cumplesMap = {}; cumpleanosDelMes(y, m).forEach(c => (cumplesMap[c.fecha] = cumplesMap[c.fecha] || []).push(c));
     const start = (new Date(y, m, 1).getDay() + 6) % 7, todayK = keyOf(new Date());
     let h = "";
     for (let i = 0; i < 42; i++) {
-      const d = new Date(y, m, 1 - start + i), k = keyOf(d), evs = map[k] || [];
+      const d = new Date(y, m, 1 - start + i), k = keyOf(d), evs = map[k] || [], bdays = cumplesMap[k] || [];
       if (i >= 35 && d.getMonth() !== m) break;
-      const dots = evs.slice(0, 3).map(e => `<i style="background:${currentUser ? colorDeLider(e.editor) : "#FF7A00"}"></i>`).join("");
-      h += `<button class="day${d.getMonth() !== m ? " out" : ""}${k === todayK ? " today" : ""}${evs.length ? " has" : ""}${k === sel ? " sel" : ""}" data-k="${k}">${d.getDate()}<span class="dots">${dots}</span></button>`;
+      const dotsList = evs.slice(0, 2).map(e => `<i style="background:${currentUser ? colorDeLider(e.editor) : "#FF7A00"}"></i>`);
+      if (bdays.length) dotsList.push(`<i style="background:#EC4899" title="Cumpleaños"></i>`);
+      h += `<button class="day${d.getMonth() !== m ? " out" : ""}${k === todayK ? " today" : ""}${evs.length ? " has" : ""}${bdays.length ? " bday" : ""}${k === sel ? " sel" : ""}" data-k="${k}">${d.getDate()}<span class="dots">${dotsList.join("")}</span></button>`;
     }
     const g = $("grid"); g.innerHTML = h;
     g.classList.remove("sl", "sr"); void g.offsetWidth; if (dir) g.classList.add(dir > 0 ? "sl" : "sr");
@@ -1412,9 +1507,21 @@
 
   function openDay(k) {
     sel = k; document.querySelectorAll(".day").forEach(b => b.classList.toggle("sel", b.dataset.k === k));
-    $("day-title").textContent = parseKey(k).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+    const dObj = parseKey(k);
+    $("day-title").textContent = dObj.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
     const evs = eventosGenerales().filter(e => e.fecha === k).sort((a, b) => (horaMin(a.hora) || 0) - (horaMin(b.hora) || 0));
-    $("day-body").innerHTML = (evs.length ? evs.map((e, i) => evCard(e, i, true)).join("") : `<p class="muted" style="margin:14px 0">No hay eventos este día.</p>`)
+    const cumplesDia = currentUser ? cumpleanosDelMes(dObj.getFullYear(), dObj.getMonth()).filter(c => c.fecha === k) : [];
+
+    const bdayHTML = cumplesDia.length ? `<div class="bday-day-box">
+      <div class="k">🎂 Cumpleaños del día (${cumplesDia.length})</div>
+      ${cumplesDia.map(c => `<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div><strong>${esc(c.nombre)}</strong> <span class="muted">· Líder: <b>${esc(c.lider || "Sin asignar")}</b></span></div>
+        <div>${waLinkHTML(c.tel)}</div>
+      </div>`).join("")}
+    </div>` : "";
+
+    $("day-body").innerHTML = bdayHTML
+      + (evs.length ? evs.map((e, i) => evCard(e, i, true)).join("") : (!cumplesDia.length ? `<p class="muted" style="margin:14px 0">No hay eventos este día.</p>` : ""))
       + (currentUser ? `<button class="btn w" id="add-day">Agregar evento</button>` : "");
     $("ov-day").classList.add("on");
   }
@@ -1527,7 +1634,7 @@
     } catch { toast("Sin conexión"); }
   };
 
-  async function guardarPagosProfeEnSheet({ usuario, mesId, sabIso, nuevoMontoUsuario, movTexto }) {
+  async function guardarPagosProfeEnSheet({ usuario, mesId, sabIso, nuevoMontoUsuario, fechaPagoIso, movTexto }) {
     const rows = state.finanzas.slice(1).map((r, i) => ({ fila: i + 2, r }));
     const found = rows.find(x => String(x.r[0]).trim() === mesId);
     const pagosMap = parsearMapaPagosProfe(found && found.r[7]);
@@ -1550,7 +1657,7 @@
         nombre: `Dinero Profe - ${sabIso}`,
         metaMonto: totalMetaMes,
         actualMonto: totalRecaudado,
-        fechaRegistro: keyOf(new Date()),
+        fechaRegistro: fechaPagoIso || keyOf(new Date()),
         responsable: currentUser[0],
         notasPagos: JSON.stringify(pagosMap),
         nuevoMovimiento: movTexto || ""
@@ -1597,6 +1704,31 @@
       return acc + Math.max(0, Math.min(CUOTA_PROFE_MENSUAL, Number(pagosMap[u]) || 0));
     }, 0);
     const pctTotal = totalMetaMes > 0 ? Math.min(100, Math.round((totalRecaudado / totalMetaMes) * 100)) : 0;
+
+    // Agrupa pagos del Dinero Profe por día desde el historial
+    const movsProfe = (regProfe && regProfe.historial ? regProfe.historial.split("|").map(s => s.trim()).filter(Boolean) : []);
+    const pagosPorDia = {};
+    movsProfe.forEach(m => {
+      const matchFecha = m.match(/\((\d{4}-\d{2}-\d{2})\)/);
+      const diaKey = matchFecha ? matchFecha[1] : "Sin fecha";
+      (pagosPorDia[diaKey] = pagosPorDia[diaKey] || []).push(m);
+    });
+    const diasOrdenados = Object.keys(pagosPorDia).sort().reverse();
+
+    const desglosePorDiasHTML = diasOrdenados.length ? `
+      <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.16)">
+        <div class="k" style="margin-bottom:8px">Pagos registrados por día (${diasOrdenados.length})</div>
+        ${diasOrdenados.map(dia => `
+          <div class="day-pay-card">
+            <div class="day-pay-head">
+              <span>📅 ${esc(dia)}</span>
+              <span>${pagosPorDia[dia].length} movimiento${pagosPorDia[dia].length === 1 ? "" : "s"}</span>
+            </div>
+            ${pagosPorDia[dia].map(item => `<div style="font-size:.76rem;margin-top:4px;opacity:.92">• ${esc(item)}</div>`).join("")}
+          </div>
+        `).join("")}
+      </div>
+    ` : "";
 
     $("profe-card").innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
@@ -1663,8 +1795,8 @@
             <div class="pay-actions">
               <span class="chip" style="background:${chipColor}">${esc(chipTxt)}</span>
               ${esYo ? `
-                ${!completo ? `<button class="btn sm" data-pagar-total="${esc(u)}" data-mes-id="${esc(mesId)}" data-sab-iso="${esc(sabIso)}">Pague total</button>` : ""}
-                ${!completo ? `<button class="btn sm s" data-pagar-parcial="${esc(u)}" data-abonado="${abonado}" data-mes-id="${esc(mesId)}" data-sab-iso="${esc(sabIso)}">Pago parcial</button>` : ""}
+                ${!completo ? `<button class="btn sm" data-pagar-total="${esc(u)}" data-mes-id="${esc(mesId)}" data-sab-iso="${esc(sabIso)}">Pagué total</button>` : ""}
+                ${!completo ? `<button class="btn sm s" data-pagar-parcial="${esc(u)}" data-abonado="${abonado}" data-mes-id="${esc(mesId)}" data-sab-iso="${esc(sabIso)}">Abonar por día</button>` : ""}
                 ${abonado > 0 ? `<button class="btn sm s" data-reset-profe="${esc(u)}" data-mes-id="${esc(mesId)}" data-sab-iso="${esc(sabIso)}" title="Reiniciar monto">↺</button>` : ""}
               ` : ""}
             </div>
@@ -1679,13 +1811,15 @@
         </div>
         <div class="profe-pbar"><i style="width:${pctTotal}%"></i></div>
       </div>
+
+      ${desglosePorDiasHTML}
     `;
 
     const renderHistorialHTML = hStr => {
       if (!hStr) return "";
       const items = hStr.split("|").map(s => s.trim()).filter(Boolean).slice(0, 5);
       if (!items.length) return "";
-      return `<div class="hist-list"><b style="color:var(--navy)">Últimos movimientos:</b>${items.map(it => `<div>• ${esc(it)}</div>`).join("")}</div>`;
+      return `<div class="hist-list"><b style="color:var(--navy)">Movimientos por día:</b>${items.map(it => `<div>• ${esc(it)}</div>`).join("")}</div>`;
     };
 
     const metas = rows.filter(x => x.tipo === "Meta");
@@ -1762,12 +1896,14 @@
       const u = btnTotal.dataset.pagarTotal;
       const mesId = btnTotal.dataset.mesId;
       const sabIso = btnTotal.dataset.sabIso;
+      const hoyIso = keyOf(new Date());
       await guardarPagosProfeEnSheet({
         usuario: u,
         mesId,
         sabIso,
         nuevoMontoUsuario: CUOTA_PROFE_MENSUAL,
-        movTexto: `Pago total ${cop(CUOTA_PROFE_MENSUAL)} por ${u} (${keyOf(new Date())})`
+        fechaPagoIso: hoyIso,
+        movTexto: `Pago total ${cop(CUOTA_PROFE_MENSUAL)} por ${u} (${hoyIso})`
       });
       return;
     }
@@ -1780,6 +1916,7 @@
       $("pp-parcial-user").value = u;
       $("pp-parcial-mes-id").value = btnParcial.dataset.mesId;
       $("pp-parcial-sab-iso").value = btnParcial.dataset.sabIso;
+      $("pp-parcial-fecha").value = keyOf(new Date());
       $("pp-parcial-sub").textContent = `${u} · Abonado actual: ${cop(abonado)} de ${cop(CUOTA_PROFE_MENSUAL)} (Restan ${cop(restante)})`;
       $("pp-parcial-monto").value = restante > 0 ? Math.min(10000, restante) : "";
       $("btn-confirm-parcial").dataset.restante = String(restante);
@@ -1791,12 +1928,14 @@
     if (btnReset) {
       const u = btnReset.dataset.resetProfe;
       if (!confirm(`¿Reiniciar el abono de ${u} a $0 en este mes?`)) return;
+      const hoyIso = keyOf(new Date());
       await guardarPagosProfeEnSheet({
         usuario: u,
         mesId: btnReset.dataset.mesId,
         sabIso: btnReset.dataset.sabIso,
         nuevoMontoUsuario: 0,
-        movTexto: `Reinicio de abono de ${u} a $0 (${keyOf(new Date())})`
+        fechaPagoIso: hoyIso,
+        movTexto: `Reinicio de abono de ${u} a $0 (${hoyIso})`
       });
       return;
     }
@@ -1870,6 +2009,7 @@
     const u = $("pp-parcial-user").value;
     const mesId = $("pp-parcial-mes-id").value;
     const sabIso = $("pp-parcial-sab-iso").value;
+    const fechaAbono = $("pp-parcial-fecha").value || keyOf(new Date());
     const abono = Number($("pp-parcial-monto").value) || 0;
     if (abono <= 0) return toast("Ingresa un monto mayor a $0");
 
@@ -1886,7 +2026,8 @@
       mesId,
       sabIso,
       nuevoMontoUsuario: nuevoTotalLider,
-      movTexto: `Abono parcial +${cop(aplicadoReal)} por ${u} (${keyOf(new Date())}) -> ${cop(nuevoTotalLider)}/${cop(CUOTA_PROFE_MENSUAL)}`
+      fechaPagoIso: fechaAbono,
+      movTexto: `Abono +${cop(aplicadoReal)} por ${u} (${fechaAbono}) -> ${cop(nuevoTotalLider)}/${cop(CUOTA_PROFE_MENSUAL)}`
     });
   };
 
@@ -2079,6 +2220,7 @@
     renderFinanzas();
     renderLeaders();
     verificarNotificacionDineroProfe();
+    verificarRecordatorioCumpleanosLider();
   }
   $("btn-login").onclick = async () => {
     const user = $("login-user").value.trim(); if (!user) return toast("Escribe tu usuario corto");
@@ -2089,6 +2231,7 @@
         currentUser = d.perfil;
         localStorage.setItem("gape_session_user", d.perfil[0]);
         state.lideres = d.lideres || [];
+        state.solicitudes = d.solicitudes || [];
         state.jovenes = d.jovenes || [];
         state.asistenciaDiaria = d.asistenciaDiaria || [];
         state.eventos = d.eventos || state.eventos;
@@ -2103,7 +2246,7 @@
   };
   $("btn-logout").onclick = () => {
     localStorage.removeItem("gape_session_user");
-    currentUser = null; state.lideres = []; state.jovenes = []; state.asistenciaDiaria = []; state.finanzas = [];
+    currentUser = null; state.lideres = []; state.solicitudes = []; state.jovenes = []; state.asistenciaDiaria = []; state.finanzas = [];
     if (["v-lid", "v-lid-cal", "v-fin"].some(id => $(id).classList.contains("on"))) show("cal");
     aplicarSesion(); toast("Sesión cerrada");
   };
@@ -2270,7 +2413,27 @@
     actualizarResumenPestanas();
   }
 
-  $("v-lid").addEventListener("click", e => {
+  $("v-lid").addEventListener("click", async e => {
+    const btnSol = e.target.closest("[data-sol-decision]");
+    if (btnSol) {
+      const fila = Number(btnSol.dataset.solFila);
+      const decision = btnSol.dataset.solDecision;
+      toast(decision === "aprobar" ? "Aprobando líder y creando su hoja…" : "Rechazando solicitud…");
+      try {
+        const d = await api({ action: "gestionarSolicitud", fila, decision });
+        if (d.status === "ok") {
+          if (decision === "aprobar") lanzarConfetiNotificacion(45);
+          toast(d.message || "Solicitud actualizada ✓");
+          await cargarDatos(false);
+        } else {
+          toast(d.message || "Error al gestionar solicitud");
+        }
+      } catch {
+        toast("Sin conexión");
+      }
+      return;
+    }
+
     const headLider = e.target.closest("[data-toggle-leader]");
     if (headLider) {
       const box = headLider.parentElement.querySelector(".leader-youth");
@@ -2337,6 +2500,8 @@
   function renderLeaders() {
     if (!currentUser) {
       $("online-card").innerHTML = "";
+      $("solicitudes-card").innerHTML = "";
+      $("solicitudes-card").style.display = "none";
       $("lid-roles").innerHTML = "";
       $("bday-card").innerHTML = "";
       $("att-checklist").innerHTML = "";
@@ -2364,6 +2529,35 @@
       </div>
     `;
 
+    // Solicitudes de líderes en modo de espera
+    const pendientes = (state.solicitudes || []).slice(1)
+      .map((r, i) => ({ r, fila: i + 2 }))
+      .filter(x => String(x.r[5] || "").trim().toLowerCase() === "pendiente");
+
+    const solCard = $("solicitudes-card");
+    solCard.style.display = pendientes.length ? "" : "none";
+    solCard.innerHTML = pendientes.length ? `
+      <div class="k">Líderes en modo de espera (${pendientes.length})</div>
+      <h2 style="margin-top:4px">Solicitudes de acceso</h2>
+      <p class="muted">Al aceptar un líder se activa su usuario y se crea automáticamente su pestaña en Google Sheets.</p>
+      <div style="margin-top:8px">
+        ${pendientes.map(({ r, fila }) => `
+          <div class="lr" style="flex-wrap:wrap">
+            <div class="av" style="background:#64748B">${esc(ini(r[1]))}</div>
+            <div style="flex:1;min-width:160px">
+              <strong>${esc(r[2] || r[1])}</strong>
+              <div class="muted"><b>${esc(r[1])}</b> · ${esc(r[4] || "Líder Joven")} · ${esc(r[3] || "")}</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" class="btn sm" data-sol-decision="aprobar" data-sol-fila="${fila}">Aceptar</button>
+              <button type="button" class="btn sm s" style="color:var(--err)" data-sol-decision="rechazar" data-sol-fila="${fila}">Rechazar</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    ` : "";
+
+    // Cumpleaños del mes sin banner que tape la fecha
     const hoy = new Date();
     const mesActual = hoy.getMonth() + 1;
     const diaActual = hoy.getDate();
@@ -2381,13 +2575,13 @@
       <h2 style="margin-top:4px">Cumpleaños del Mes (${cumplesMes.length})</h2>
       ${cumplesMes.length ? `<div style="margin-top:8px">${cumplesMes.map(c => `
         <div class="lr" style="padding:8px 0">
-          <div class="db" style="min-width:42px;padding:4px 0;background:${c.dia === diaActual ? "var(--o1)" : "var(--navy)"}">
-            <b style="font-size:1rem">${c.dia}</b>
-            <small style="color:#fff">${esc(mesNombre.slice(0, 3))}</small>
+          <div class="bday-badge" style="background:${c.dia === diaActual ? "var(--o1)" : "var(--navy)"}">
+            <b>${c.dia}</b>
+            <small>${esc(mesNombre.slice(0, 3))}</small>
           </div>
           <div style="flex:1">
             <strong>${esc(c.nombre)}</strong> ${c.dia === diaActual ? `<span class="chip" style="background:#FF7A00">¡Hoy!</span>` : ""}
-            <div class="muted">${waLinkHTML(c.tel)} · ${esc(c.lider || "Sin líder")}</div>
+            <div class="muted">${waLinkHTML(c.tel)} · Líder: <b>${esc(c.lider || "Sin líder")}</b></div>
           </div>
         </div>`).join("")}</div>`
         : `<p class="muted" style="margin-top:6px">No hay jóvenes cumpliendo años este mes.</p>`
@@ -2499,16 +2693,18 @@
   $("btn-assign").onclick = async () => {
     const fila = $("sel-joven").value, liderAsignado = $("sel-lider").value;
     if (!fila) return toast("Selecciona un joven válido");
+    const nombreJoven = state.jovenes[fila - 1]?.[2] || "";
     const colorFijo = colorDeLider(liderAsignado);
-    toast("Asignando y sincronizando…");
+    toast("Asignando y sincronizando con el espacio del líder…");
     try {
-      const d = await api({ action: "asignarJoven", fila, liderAsignado, colorMarca: colorFijo });
+      const d = await api({ action: "asignarJoven", fila, nombreJoven, liderAsignado, colorMarca: colorFijo });
       if (d.status === "ok") {
         state.jovenes[fila - 1][6] = liderAsignado;
         state.jovenes[fila - 1][7] = d.colorMarca || colorFijo;
         guardarCacheLocal();
         renderLeaders();
-        toast("Asignado a líder y sincronizado ✓");
+        renderCal();
+        toast("Asignado y guardado en la hoja del líder ✓");
       } else toast(d.message || "Error al asignar");
     } catch { toast("Sin conexión"); }
   };
@@ -2531,6 +2727,7 @@
           if (autoLogin.status === "ok") {
             currentUser = autoLogin.perfil;
             state.lideres = autoLogin.lideres || state.lideres;
+            state.solicitudes = autoLogin.solicitudes || state.solicitudes;
             state.jovenes = autoLogin.jovenes || state.jovenes;
             state.asistenciaDiaria = autoLogin.asistenciaDiaria || state.asistenciaDiaria;
             state.finanzas = autoLogin.finanzas || state.finanzas;
@@ -2546,6 +2743,7 @@
           const loginRes = await api(null, `action=login&user=${encodeURIComponent(currentUser[0])}`);
           if (loginRes.status === "ok") {
             state.lideres = loginRes.lideres || state.lideres;
+            state.solicitudes = loginRes.solicitudes || state.solicitudes;
             state.jovenes = loginRes.jovenes || state.jovenes;
             state.asistenciaDiaria = loginRes.asistenciaDiaria || state.asistenciaDiaria;
             state.finanzas = loginRes.finanzas || state.finanzas;
@@ -2558,6 +2756,7 @@
             renderFinanzas();
             renderLeaders();
             verificarNotificacionDineroProfe();
+            verificarRecordatorioCumpleanosLider();
           }
         }
 
