@@ -1,4 +1,6 @@
-const CACHE_NAME = "gape-cache-v4";
+// GAPE · Service Worker
+// Sube el número de versión cada vez que cambies index.html, iconos o manifest.json.
+const CACHE_NAME = "gape-cache-v5";
 const ASSETS_OFFLINE = [
   "./",
   "./index.html",
@@ -12,7 +14,10 @@ const ASSETS_OFFLINE = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(ASSETS_OFFLINE)).catch(() => {})
+    caches.open(CACHE_NAME).then(cache =>
+      // Si un archivo falla no se cancela toda la instalación
+      Promise.allSettled(ASSETS_OFFLINE.map(url => cache.add(url)))
+    )
   );
   self.skipWaiting();
 });
@@ -25,21 +30,47 @@ self.addEventListener("activate", event => {
   );
 });
 
+function guardarEnCache(request, response) {
+  if (response && response.ok) {
+    const clone = response.clone();
+    caches.open(CACHE_NAME).then(cache => cache.put(request, clone)).catch(() => {});
+  }
+  return response;
+}
+
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
+  // Nunca interceptar otros orígenes (Apps Script, Google Fonts, etc.)
   if (url.origin !== self.location.origin) return;
 
+  const esNavegacion = event.request.mode === "navigate" ||
+    (event.request.headers.get("accept") || "").includes("text/html");
+
+  if (esNavegacion) {
+    // HTML: red primero (siempre la versión más nueva); si tarda más de 4 s o no hay red, usa la copia guardada
+    event.respondWith((async () => {
+      const desdeCache = () =>
+        caches.match(event.request, { ignoreSearch: true }).then(c => c || caches.match("./index.html"));
+      try {
+        const red = fetch(event.request).then(res => guardarEnCache(event.request, res));
+        const limite = new Promise((_, rechazar) => setTimeout(() => rechazar(new Error("timeout")), 4000));
+        return await Promise.race([red, limite]);
+      } catch (e) {
+        const guardada = await desdeCache();
+        return guardada || fetch(event.request);
+      }
+    })());
+    return;
+  }
+
+  // Iconos, manifest y demás: caché primero y se actualiza en segundo plano
   event.respondWith(
     caches.match(event.request).then(cached => {
-      const networkFetch = fetch(event.request).then(res => {
-        if (res && res.ok) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, clone)).catch(() => {});
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || networkFetch;
+      const red = fetch(event.request)
+        .then(res => guardarEnCache(event.request, res))
+        .catch(() => cached);
+      return cached || red;
     })
   );
 });
