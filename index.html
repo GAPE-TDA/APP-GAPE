@@ -7,6 +7,8 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="preconnect" href="https://script.google.com" crossorigin />
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -836,7 +838,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbxwiVxpPfgD0Ate5p94EM0saXtbp9Wnc3n6mpZPoCZtVGm_7BXFezSXS7GPpJ3paszS/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbxwiVxpPfgD0ATe5p94EM0saXtbp9Wnc3n6mpZPoCZtVGm_7BXFezSXS7GPpJ3paszS/exec";
   const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
   const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
   const SHEETS_LINK_DEFAULT = "https://docs.google.com/spreadsheets/";
@@ -913,17 +915,58 @@
   }
 
   function toast(t) { const e = $("toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 3200); }
+  // Llamada al backend de Apps Script.
+  //  - GET  (lecturas): tiempo límite de 25 s y un reintento si falla la red.
+  //  - POST (escrituras): sin reintento para no duplicar registros.
   async function api(body, qs) {
-    const r = body
-  ? await fetch(API_URL, {
-      method: "POST",
-      redirect: "follow",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(body)
-    })
-  : await fetch(`${API_URL}?${qs}`, { redirect: "follow" });
-    return r.json();
+    const url = body ? API_URL : (qs ? `${API_URL}?${qs}` : API_URL);
+    const intentos = body ? 1 : 2;
+    let ultimoError = null;
+
+    for (let n = 1; n <= intentos; n++) {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 25000) : null;
+      try {
+        const opts = body
+          ? {
+              method: "POST",
+              redirect: "follow",
+              // text/plain evita el preflight CORS (Apps Script no responde OPTIONS)
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(body)
+            }
+          : { method: "GET", redirect: "follow" };
+        if (ctrl) opts.signal = ctrl.signal;
+
+        const r = await fetch(url, opts);
+        const texto = await r.text();
+        if (!r.ok) throw new Error(`El servidor respondió HTTP ${r.status}.`);
+        try {
+          return JSON.parse(texto);
+        } catch {
+          // Apps Script devuelve HTML cuando el script falla o pide iniciar sesión
+          throw new Error("La respuesta no es JSON (error en Apps Script o despliegue sin acceso público).");
+        }
+      } catch (e) {
+        ultimoError = e && e.name === "AbortError"
+          ? new Error("El servidor tardó demasiado en responder.")
+          : (e instanceof TypeError
+              ? new Error("No se pudo contactar el servidor (red, URL del despliegue o permisos).")
+              : e);
+        if (n < intentos) await new Promise(res => setTimeout(res, 900));
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    throw ultimoError;
   }
+
+  // Desde la consola del navegador: gapeDiagnostico()
+  window.gapeDiagnostico = async () => {
+    console.log("Página:", location.href, "| API_URL:", API_URL);
+    try { console.log("Respuesta del backend:", await api(null, "action=ping")); }
+    catch (e) { console.error("Fallo:", e.message); }
+  };
 
   function guardarCacheLocal() {
     try {
@@ -1140,7 +1183,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").then(reg => { swReg = reg; }).catch(() => {});
+      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => { swReg = reg; reg.update().catch(() => {}); }).catch(() => {});
     });
   }
 
@@ -2135,6 +2178,14 @@
       const val = v.startsWith("http") ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
       h += `<div class="card" style="animation:in .4s ${i * 50}ms both"><div class="k">${esc(c.replace(/_/g, " "))}</div><div>${val}</div></div>`;
     });
+    if (!h) {
+      h = errorCarga
+        ? `<div class="card"><div class="k">No se pudo cargar la información</div>
+             <div class="muted">${esc(errorCarga)}</div>
+             <div style="margin-top:10px"><button class="btn sm" onclick="cargarDatos(true)">Reintentar</button></div>
+           </div>`
+        : `<div class="card"><div class="k">Cargando información…</div></div>`;
+    }
     $("info").innerHTML = h;
   }
 
@@ -2655,54 +2706,92 @@
     } catch { toast("Sin conexión"); }
   };
 
-  async function cargarDatos(manual) {
+  let cargaEnCurso = null, recargaPendiente = false, avisoSinConexion = false, ultimaCarga = 0, errorCarga = "";
+
+  function aplicarDatosLogin(res, eraSesionNueva) {
+    currentUser = res.perfil;
+    state.lideres = res.lideres || state.lideres;
+    state.jovenes = res.jovenes || state.jovenes;
+    state.asistenciaDiaria = res.asistenciaDiaria || state.asistenciaDiaria;
+    state.finanzas = res.finanzas || state.finanzas;
+    if (res.eventos) state.eventos = res.eventos;
+    if (res.info) state.info = res.info;
+    if (res.sheetUrl) state.sheetUrl = res.sheetUrl;
+    state.presencia = { ...parsearMapaPresencia(res.presencia), [currentUser[0]]: Date.now() };
+    if (eraSesionNueva) {
+      aplicarSesion();
+    } else {
+      renderInfo();
+      sincronizarMarcadosDesdeFecha();
+      renderCal();
+      renderLeaderMeetings();
+      renderFinanzas();
+      renderLeaders();
+      verificarNotificacionDineroProfe();
+    }
+  }
+
+  // Si se pide recargar mientras ya hay una carga en curso (por ejemplo justo después de guardar),
+  // se espera a que termine y se hace una recarga más para no mostrar datos viejos.
+  function cargarDatos(manual) {
+    if (cargaEnCurso) {
+      recargaPendiente = true;
+      if (manual) toast("Actualizando…");
+      return cargaEnCurso;
+    }
+    cargaEnCurso = (async () => {
+      try {
+        do {
+          recargaPendiente = false;
+          await cargarDatosInterno(manual);
+          manual = false;
+        } while (recargaPendiente);
+      } finally {
+        cargaEnCurso = null;
+      }
+    })();
+    return cargaEnCurso;
+  }
+
+  async function cargarDatosInterno(manual) {
     const btn = $("btn-refresh");
     if (manual) btn.classList.add("spin");
     try {
-      const d = await api(null, "action=getPublicData");
-      if (d.status === "ok") {
-        state.info = d.info || [];
-        state.eventos = d.eventos || [];
-        if (d.presencia) state.presencia = { ...state.presencia, ...parsearMapaPresencia(d.presencia) };
-        renderInfo();
-        renderCal();
+      const usuario = currentUser ? currentUser[0] : localStorage.getItem("gape_session_user");
+      let listo = false;
 
-        const savedUser = localStorage.getItem("gape_session_user");
-        if (!currentUser && savedUser) {
-          const autoLogin = await api(null, `action=login&user=${encodeURIComponent(savedUser)}`);
-          if (autoLogin.status === "ok") {
-            currentUser = autoLogin.perfil;
-            state.lideres = autoLogin.lideres || state.lideres;
-            state.jovenes = autoLogin.jovenes || state.jovenes;
-            state.asistenciaDiaria = autoLogin.asistenciaDiaria || state.asistenciaDiaria;
-            state.finanzas = autoLogin.finanzas || state.finanzas;
-            state.presencia = { ...parsearMapaPresencia(autoLogin.presencia), [currentUser[0]]: Date.now() };
-            if (autoLogin.sheetUrl) state.sheetUrl = autoLogin.sheetUrl;
-            if (autoLogin.eventos) state.eventos = autoLogin.eventos;
-            if (autoLogin.info) state.info = autoLogin.info;
-            aplicarSesion();
-          } else {
-            localStorage.removeItem("gape_session_user");
-          }
-        } else if (currentUser) {
-          const loginRes = await api(null, `action=login&user=${encodeURIComponent(currentUser[0])}`);
-          if (loginRes.status === "ok") {
-            state.lideres = loginRes.lideres || state.lideres;
-            state.jovenes = loginRes.jovenes || state.jovenes;
-            state.asistenciaDiaria = loginRes.asistenciaDiaria || state.asistenciaDiaria;
-            state.finanzas = loginRes.finanzas || state.finanzas;
-            state.presencia = { ...parsearMapaPresencia(loginRes.presencia), [currentUser[0]]: Date.now() };
-            if (loginRes.sheetUrl) state.sheetUrl = loginRes.sheetUrl;
-            if (loginRes.info) state.info = loginRes.info;
-            sincronizarMarcadosDesdeFecha();
-            renderCal();
-            renderLeaderMeetings();
-            renderFinanzas();
-            renderLeaders();
-            verificarNotificacionDineroProfe();
-          }
+      // Con sesión: una sola petición (el login ya trae eventos, info y presencia)
+      if (usuario) {
+        const res = await api(null, `action=login&user=${encodeURIComponent(usuario)}`);
+        if (res.status === "ok") {
+          aplicarDatosLogin(res, !currentUser);
+          listo = true;
+        } else if (!currentUser) {
+          localStorage.removeItem("gape_session_user");
         }
+      }
 
+      // Sin sesión: datos públicos
+      if (!listo && !currentUser) {
+        const d = await api(null, "action=getPublicData");
+        if (d.status === "ok") {
+          state.info = d.info || [];
+          state.eventos = d.eventos || [];
+          if (d.presencia) state.presencia = { ...state.presencia, ...parsearMapaPresencia(d.presencia) };
+          renderInfo();
+          renderCal();
+          listo = true;
+          if (d.meta) console.info("[GAPE] datos públicos:", d.meta);
+        } else {
+          errorCarga = d.message || "El servidor respondió con un error.";
+          console.warn("[cargarDatos] respuesta del backend:", d);
+        }
+      }
+
+      if (listo) {
+        ultimaCarga = Date.now();
+        avisoSinConexion = false;
+        errorCarga = "";
         guardarCacheLocal();
         verificarAvisosEventos(todosEventos());
         if (manual) {
@@ -2711,16 +2800,25 @@
         }
       }
     } catch (err) {
-      console.error(err);
-      toast(manual ? "Sin conexión · Mostrando caché" : "Sin conexión");
+      console.error("[cargarDatos]", err.message || err);
+      errorCarga = err.message || String(err);
+      renderInfo();
+      if (manual) toast("Sin conexión · Mostrando caché");
+      else if (!avisoSinConexion) { avisoSinConexion = true; toast("Sin conexión"); }
     } finally {
       btn.classList.remove("spin");
     }
   }
   $("btn-refresh").onclick = () => cargarDatos(true);
-  setInterval(() => cargarDatos(false), 60000);
-  setInterval(() => { if (currentUser) reportarPresenciaLider(true); }, 35000);
+  setInterval(() => { if (!document.hidden) cargarDatos(false); }, 60000);
+  setInterval(() => { if (!document.hidden && currentUser) reportarPresenciaLider(true); }, 35000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    if (Date.now() - ultimaCarga > 20000) cargarDatos(false);
+    if (currentUser) reportarPresenciaLider(true);
+  });
   window.addEventListener("focus", () => { if (currentUser) reportarPresenciaLider(true); });
+  window.addEventListener("online", () => cargarDatos(false));
 
   restaurarCacheLocal();
   if (!$("att-fecha-dia").value) $("att-fecha-dia").value = keyOf(new Date());
