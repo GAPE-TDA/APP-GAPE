@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Playfair+Display:wght@700;800&family=Pacifico&display=swap" rel="stylesheet" />
   <title>GAPE · Calendario y Gestión</title>
   <style>
     :root {
@@ -474,6 +474,36 @@
 
     button, input, select, .btn { font-family: inherit; }
 
+    /* ===== Plegables, Banner Media, Pin Dirección y Estado Activo/No activo ===== */
+    details.gape-plegable > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+    }
+    details.gape-plegable > summary::-webkit-details-marker { display: none; }
+    .dir-pin-box {
+      display: none;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #F1F5F9;
+      border: 1px solid var(--line);
+      font-size: .78rem;
+      color: var(--ink);
+    }
+    .dir-pin-box.on { display: block; }
+    .banner-anuncio-card {
+      border: 1px solid #FED7AA;
+      background: linear-gradient(135deg, #FFF7ED, #FFFFFF);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .joven-item.no-activo {
+      opacity: .84;
+      background: #F8FAFC;
+    }
+
     @media (max-width: 480px) {
       .wrap { padding: 10px 10px 96px; }
       .card { padding: 14px; border-radius: 12px; }
@@ -534,6 +564,32 @@
 
   <main class="wrap">
     <section class="view on" id="v-cal">
+      <div class="card" id="cal-banner-card">
+        <div class="row">
+          <div>
+            <div class="k">Tablero y anuncios</div>
+            <h2 style="margin-top:4px">Anuncios GAPE</h2>
+          </div>
+          <button type="button" class="btn sm" id="btn-toggle-anuncio" style="display:none">+ Anuncio / Media</button>
+        </div>
+        <div id="cal-anuncios-list" style="margin-top:10px"></div>
+        <div id="form-anuncio-panel" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
+          <div class="k">Publicar anuncio en banner y calendario (Límite: 250 MB)</div>
+          <label for="anuncio-titulo">Título llamativo (admite emojis)</label>
+          <input type="text" id="anuncio-titulo" placeholder="Ej. 🔥 ¡Noche de Avivamiento GAPE!" />
+          <label for="anuncio-mensaje">Mensaje</label>
+          <textarea id="anuncio-mensaje" rows="2" placeholder="Escribe el mensaje del anuncio..."></textarea>
+          <label for="anuncio-fuente">Tipo de letra</label>
+          <select id="anuncio-fuente">
+            <option value="Montserrat">Montserrat (Moderna)</option>
+            <option value="Playfair Display">Playfair Display (Elegante)</option>
+            <option value="Pacifico">Pacifico (Expresiva)</option>
+          </select>
+          <label for="anuncio-media">Imagen o video (límite configurado: 250 MB)</label>
+          <input type="file" id="anuncio-media" accept="image/*,video/*" />
+          <button type="button" class="btn w" id="btn-publicar-anuncio">Publicar anuncio</button>
+        </div>
+      </div>
       <div class="card">
         <div class="cal-head">
           <button class="btn sm s" id="prev" aria-label="Mes anterior">‹</button>
@@ -582,19 +638,30 @@
 
     <section class="view" id="v-lid">
       <div class="card dark" id="online-card"></div>
-      <div class="card" id="bday-card"></div>
+      <details class="card gape-plegable" id="bday-card" open></details>
 
       <div class="card">
-        <div class="k">Liderazgo</div>
-        <h2 style="margin-top:4px">Líderes</h2>
-        <div id="lid-roles"></div>
-        <div style="margin-top:14px">
-          <div class="row">
-            <div class="k">Líderes, solicitudes y jóvenes</div>
-            <button type="button" class="btn sm s" id="btn-toggle-todos-jovenes">Ver todos los jóvenes</button>
+        <div class="row">
+          <div>
+            <div class="k">Liderazgo unificado</div>
+            <h2 style="margin-top:4px">Líderes</h2>
           </div>
-          <div id="all-leaders-list" style="margin-top:8px"></div>
+          <button type="button" class="btn sm s" id="btn-toggle-todos-jovenes">Ver todos los jóvenes</button>
         </div>
+        <div id="lid-roles" style="display:none"></div>
+        <div id="all-leaders-list" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card" id="tavo-weekly-report-card" style="display:none">
+        <div class="row">
+          <div>
+            <div class="k">Exclusivo @tavo · Seguimiento de 3 y 4 inasistencias</div>
+            <h2 style="margin-top:4px">Reporte Semanal de Contactados</h2>
+          </div>
+          <button type="button" class="btn sm navy" id="btn-exportar-reporte-tavo">⬇ Descargar reporte (.csv)</button>
+        </div>
+        <p class="muted">Muestra el líder encargado, el joven con 3 o 4 inasistencias seguidas y si ya fue contactado (Sí / No).</p>
+        <div id="tavo-weekly-report-list" style="margin-top:10px"></div>
       </div>
 
       <!-- Asistencia por día separada en Estudio Bíblico y Servicio GAPE -->
@@ -645,12 +712,19 @@
         <button class="btn navy w" id="btn-assign">Agregar a líder</button>
       </div>
 
-      <div class="card">
-        <div class="k">Despliegue individual</div>
-        <h2 style="margin-top:4px">Jóvenes</h2>
-        <p class="muted">Toca a un joven para ver Estudio Bíblico, Servicio GAPE, líder asignado y ajustes.</p>
+      <details class="card gape-plegable" id="youth-plegable-card" open>
+        <summary>
+          <div class="row">
+            <div>
+              <div class="k">Despliegue individual (toca para plegar/desplegar)</div>
+              <h2 style="margin-top:4px">Jóvenes</h2>
+            </div>
+            <span class="muted" style="font-weight:800">▾</span>
+          </div>
+        </summary>
+        <p class="muted" style="margin-top:6px">Toca a un joven para ver Estudio Bíblico, Servicio GAPE, estado Activo/No activo, pin de dirección, excusas y líder asignado.</p>
         <div id="youth" style="margin-top:10px"></div>
-      </div>
+      </details>
 
       <div class="card" id="sheets-access-card">
         <div class="k">Base de datos</div>
@@ -842,9 +916,10 @@
   const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
   const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
   const SHEETS_LINK_DEFAULT = "https://docs.google.com/spreadsheets/";
-  const CACHE_STATE_KEY = "gape_cached_state_v8";
+  const CACHE_STATE_KEY = "gape_cached_state_v9";
   const CUOTA_PROFE_MENSUAL = 20000;
   const VENTANA_ONLINE_MS = 2 * 60 * 1000;
+  const LIMITE_MEDIA_MB = 250;
 
   const $ = id => document.getElementById(id);
   const WORDMARK_HTML = `G<svg class="a-glyph" aria-hidden="true"><use href="#gape-a"/></svg>PE`;
@@ -855,7 +930,7 @@
   const prefiereMovimientoReducido = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let currentUser = null, sel = null, deferredInstallPrompt = null, qrTempBase64 = undefined;
-  let state = { info: [], eventos: [], lideres: [], jovenes: [], asistenciaDiaria: [], finanzas: [], presencia: {}, sheetUrl: "" };
+  let state = { info: [], eventos: [], lideres: [], jovenes: [], asistenciaDiaria: [], finanzas: [], bannerMedia: [], alertasFaltas: [], presencia: {}, sheetUrl: "" };
   let cur = new Date(); cur.setDate(1);
   let swReg = null;
   let mesCumpleFiltro = String(new Date().getMonth() + 1);
@@ -977,6 +1052,8 @@
         jovenes: state.jovenes,
         asistenciaDiaria: state.asistenciaDiaria,
         finanzas: state.finanzas,
+        bannerMedia: state.bannerMedia,
+        alertasFaltas: state.alertasFaltas,
         presencia: state.presencia,
         sheetUrl: state.sheetUrl
       }));
@@ -1485,7 +1562,95 @@
     b.dataset.v === "form" ? window.open($("form-link").href, "_blank", "noopener") : show(b.dataset.v);
   });
 
+  function renderAnunciosBanner() {
+    const btnToggle = $("btn-toggle-anuncio");
+    const listEl = $("cal-anuncios-list");
+    if (btnToggle) btnToggle.style.display = currentUser ? "" : "none";
+    if (!listEl) return;
+    const rows = (state.bannerMedia || []).slice(1).filter(r => r && (r[1] || r[2] || r[4]));
+    if (!rows.length) {
+      listEl.innerHTML = `<p class="muted">No hay anuncios multimedia publicados todavía.</p>`;
+      return;
+    }
+    listEl.innerHTML = rows.slice().reverse().map(r => {
+      const fuente = esc(r[3] || "Montserrat");
+      const mediaUrl = String(r[4] || "").trim();
+      const tipoMedia = String(r[5] || "").toLowerCase();
+      let mediaHtml = "";
+      if (mediaUrl) {
+        const esVideo = tipoMedia.startsWith("video") || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl);
+        mediaHtml = esVideo
+          ? `<video src="${esc(mediaUrl)}" controls playsinline style="width:100%;max-height:300px;border-radius:10px;margin-top:8px"></video>`
+          : `<img src="${esc(mediaUrl)}" alt="" style="width:100%;max-height:300px;object-fit:cover;border-radius:10px;margin-top:8px" />`;
+      }
+      return `<div class="banner-anuncio-card" style="font-family:'${fuente}',sans-serif">
+        <div style="font-weight:800;font-size:1rem;color:var(--navy)">${esc(r[1] || "Anuncio GAPE")}</div>
+        <div style="margin-top:4px;font-size:.9rem;line-height:1.45">${esc(r[2] || "")}</div>
+        ${mediaHtml}
+        <div class="muted" style="font-size:.72rem;margin-top:6px">Publicado por <b>${esc(r[6] || "Líder")}</b></div>
+      </div>`;
+    }).join("");
+  }
+
+  if ($("btn-toggle-anuncio")) {
+    $("btn-toggle-anuncio").onclick = () => {
+      const panel = $("form-anuncio-panel");
+      if (panel) panel.style.display = panel.style.display === "none" ? "" : "none";
+    };
+  }
+
+  if ($("btn-publicar-anuncio")) {
+    $("btn-publicar-anuncio").onclick = async () => {
+      if (!currentUser) return toast("Inicia sesión como líder");
+      const titulo = $("anuncio-titulo").value.trim();
+      const mensaje = $("anuncio-mensaje").value.trim();
+      const fuente = $("anuncio-fuente").value;
+      const file = $("anuncio-media").files && $("anuncio-media").files[0];
+      if (!titulo && !mensaje && !file) return toast("Escribe un anuncio o adjunta una imagen/video");
+
+      let mediaUrl = "";
+      let tipoMedia = "texto";
+      if (file) {
+        const mb = file.size / (1024 * 1024);
+        if (mb > LIMITE_MEDIA_MB) return toast(`El archivo supera el límite configurado de ${LIMITE_MEDIA_MB} MB`);
+        tipoMedia = file.type.startsWith("video/") ? "video" : "imagen";
+        if (mb <= 2.5) {
+          mediaUrl = await new Promise((res, rej) => {
+            const fr = new FileReader();
+            fr.onload = () => res(fr.result);
+            fr.onerror = rej;
+            fr.readAsDataURL(file);
+          });
+        } else {
+          mediaUrl = prompt(`Archivo de ${mb.toFixed(1)} MB (límite ${LIMITE_MEDIA_MB} MB). Pega el enlace público donde subiste el video/imagen:`) || "";
+        }
+      }
+
+      toast("Publicando anuncio…");
+      try {
+        const d = await api({
+          action: "guardarAnuncioBanner",
+          titulo: titulo || "Anuncio GAPE",
+          mensaje,
+          fuente,
+          mediaUrl,
+          tipoMedia,
+          autor: currentUser[0]
+        });
+        if (d.status === "ok") {
+          $("anuncio-titulo").value = "";
+          $("anuncio-mensaje").value = "";
+          $("anuncio-media").value = "";
+          $("form-anuncio-panel").style.display = "none";
+          toast("Anuncio publicado en el banner y calendario ✓");
+          await cargarDatos(false);
+        } else toast(d.message || "Error al publicar anuncio");
+      } catch { toast("Sin conexión al publicar anuncio"); }
+    };
+  }
+
   function renderCal(dir) {
+    renderAnunciosBanner();
     const y = cur.getFullYear(), m = cur.getMonth();
     $("mtitle").textContent = cur.toLocaleDateString("es-CO", { month: "long", year: "numeric" });
     const map = {}; eventosGenerales().forEach(e => (map[e.fecha] = map[e.fecha] || []).push(e));
@@ -2178,15 +2343,32 @@
       const val = v.startsWith("http") ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v);
       h += `<div class="card" style="animation:in .4s ${i * 50}ms both"><div class="k">${esc(c.replace(/_/g, " "))}</div><div>${val}</div></div>`;
     });
-    if (!h) {
-      h = errorCarga
-        ? `<div class="card"><div class="k">No se pudo cargar la información</div>
-             <div class="muted">${esc(errorCarga)}</div>
-             <div style="margin-top:10px"><button class="btn sm" onclick="cargarDatos(true)">Reintentar</button></div>
-           </div>`
-        : `<div class="card"><div class="k">Cargando información…</div></div>`;
-    }
-    $("info").innerHTML = h;
+    let telGape = "+57 300 000 0000";
+    let dirGape = "Ministerio Internacional Tabernáculo de Adoración · San Pedro, Cartagena";
+    rows.forEach(([campo, valor]) => {
+      const c = String(campo || "").trim().toLowerCase();
+      const v = String(valor || "").trim();
+      if (!v) return;
+      if (c === "telefono" || c === "telefono_gape" || c === "numero_gape") telGape = v;
+      if (c === "ubicacion") dirGape = v;
+    });
+
+    const bannerFijoHTML = `
+      <div class="card dark" id="info-banner-permanente">
+        <div class="k">Información oficial · Banner fijo</div>
+        <h2 style="margin-top:4px">GAPE · Ministerio de Jóvenes</h2>
+        <div class="muted" style="margin-top:6px"><b>Teléfono GAPE:</b> ${waLinkHTML(telGape)}</div>
+        <div class="muted" style="margin-top:4px"><b>Ubicación:</b> ${esc(dirGape)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <a class="btn sm" href="${esc(igUrl)}" target="_blank" rel="noopener">Instagram (${esc(igHandle)}) ↗</a>
+          <a class="btn sm s" href="${esc(mapUrl)}" target="_blank" rel="noopener">${ic("pin")}Cómo llegar ↗</a>
+        </div>
+        <iframe class="map-frame" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q=Ministerio+Internacional+Tabernaculo+de+Adoracion+San+Pedro+Cartagena&t=&z=16&ie=UTF8&iwloc=&output=embed"
+          title="Mapa de ubicación GAPE"></iframe>
+      </div>`;
+
+    $("info").innerHTML = bannerFijoHTML + h;
   }
 
   const ini = n => String(n || "?").replace("@", "").slice(0, 2).toUpperCase();
@@ -2228,6 +2410,8 @@
         state.lideres = d.lideres || [];
         state.jovenes = d.jovenes || [];
         state.asistenciaDiaria = d.asistenciaDiaria || [];
+        state.bannerMedia = d.bannerMedia || [];
+        state.alertasFaltas = d.alertasFaltas || [];
         state.eventos = d.eventos || state.eventos;
         state.finanzas = d.finanzas || [];
         state.presencia = parsearMapaPresencia(d.presencia);
@@ -2528,6 +2712,8 @@
     const mesFiltroNum = mesCumpleFiltro === "todos" ? null : Number(mesCumpleFiltro);
 
     const cumplesMes = jovConFila.map(({ r }) => {
+      const estadoJov = String(r[14] || (r[6] ? "Activo" : "No activo")).trim().toLowerCase();
+      if (estadoJov === "no activo") return null; // Nunca alertar cumpleaños de jóvenes No activos
       const iso = fechaISO(r[3]);
       if (!iso) return null;
       const [, mm, dd] = iso.split("-").map(Number);
@@ -2544,16 +2730,18 @@
     }).filter(Boolean).sort((a, b) => (a.mes - b.mes) || (a.dia - b.dia));
 
     $("bday-card").innerHTML = `
-      <div class="row">
-        <div>
-          <div class="k">Celebraciones</div>
-          <h2 style="margin-top:4px">Cumpleaños (${cumplesMes.length})</h2>
+      <summary>
+        <div class="row">
+          <div>
+            <div class="k">Celebraciones (toca para plegar/desplegar)</div>
+            <h2 style="margin-top:4px">Cumpleaños Activos (${cumplesMes.length})</h2>
+          </div>
+          <select id="sel-mes-cumple" onclick="event.stopPropagation()" style="width:auto;margin-top:0;padding:6px 10px;font-size:.8rem" aria-label="Filtrar mes de cumpleaños">
+            <option value="todos"${mesCumpleFiltro === "todos" ? " selected" : ""}>Todos los meses</option>
+            ${MESES_NOMBRES.map((m, idx) => `<option value="${idx + 1}"${mesCumpleFiltro === String(idx + 1) ? " selected" : ""}>${m.charAt(0).toUpperCase() + m.slice(1)}</option>`).join("")}
+          </select>
         </div>
-        <select id="sel-mes-cumple" style="width:auto;margin-top:0;padding:6px 10px;font-size:.8rem" aria-label="Filtrar mes de cumpleaños">
-          <option value="todos"${mesCumpleFiltro === "todos" ? " selected" : ""}>Todos los meses</option>
-          ${MESES_NOMBRES.map((m, idx) => `<option value="${idx + 1}"${mesCumpleFiltro === String(idx + 1) ? " selected" : ""}>${m.charAt(0).toUpperCase() + m.slice(1)}</option>`).join("")}
-        </select>
-      </div>
+      </summary>
       ${cumplesMes.length ? `<div class="bday-grid">${cumplesMes.map(c => {
         const esHoy = c.mes === mesActualNum && c.dia === diaActual;
         return `<div class="bday-item" style="border-left:4px solid ${esc(c.color)}">
@@ -2563,7 +2751,7 @@
           <div class="bday-meta">${waLinkHTML(c.tel)} · ${esc(c.lider || "Sin líder")}</div>
         </div>`;
       }).join("")}</div>`
-      : `<p class="muted" style="margin-top:8px">No hay jóvenes cumpliendo años en este filtro.</p>`}
+      : `<p class="muted" style="margin-top:8px">No hay jóvenes activos cumpliendo años en este filtro.</p>`}
     `;
 
     $("lid-roles").innerHTML = ["Pastor", "Líder de Apoyo", "Líder Joven"].map(rol => {
@@ -2616,6 +2804,7 @@
               }).join("")
             : `<span class="muted">Sin jóvenes asignados aún.</span>`;
 
+          const rolActual = String(l[3] || "Líder Joven").trim();
           return `<div class="leader-card-row ${esPendiente ? "es-pendiente" : ""}">
             <div class="lr" style="padding:0;border-bottom:0;cursor:pointer" data-toggle-leader="1">
               <div class="av ${online ? "online" : ""}" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div>
@@ -2623,10 +2812,18 @@
                 <strong>${esc(l[1] || l[0])}</strong>
                 ${esPendiente ? `<span class="badge-pendiente-gris" style="margin-left:6px">Pendiente</span>` : ""}
                 ${online ? `<span class="online-pill" style="margin-left:4px"><i></i>en línea</span>` : ""}
-                <div class="muted"><b>${esc(l[0])}</b> · ${esc(l[3] || "Líder")} · Zona: <b>${esc(zona)}</b></div>
+                <div class="muted"><b>${esc(l[0])}</b> · Rol: <b>${esc(rolActual)}</b> · Zona: <b>${esc(zona)}</b></div>
                 <div class="muted" style="font-size:.74rem">Ver jóvenes (${aCargo.length}) ▾</div>
               </div>
               ${controlAsistenciaHTML("lider", fila, l[6], "")}
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap">
+              <select data-sel-rol-lider="${fila}" style="width:auto;margin-top:0;padding:5px 8px;font-size:.76rem">
+                <option value="Pastor"${rolActual === "Pastor" ? " selected" : ""}>Pastor</option>
+                <option value="Líder de Apoyo"${rolActual === "Líder de Apoyo" ? " selected" : ""}>Líder de Apoyo</option>
+                <option value="Líder Joven"${rolActual === "Líder Joven" ? " selected" : ""}>Líder Joven</option>
+              </select>
+              <button type="button" class="btn sm s" data-save-rol-lider="${fila}">Guardar rol</button>
             </div>
             <div class="leader-youth${todosJovenesLiderAbiertos ? " open" : ""}" style="margin-top:8px;border-radius:10px">${listaJovHTML}</div>
           </div>`;
@@ -2646,17 +2843,22 @@
     $("sel-lider").innerHTML = activos.map(l => `<option value="${esc(l[0])}">${esc(l[0])} — ${esc(l[1])} (${esc(l[3])})</option>`).join("");
 
     $("youth").innerHTML = jovConFila.map(({ r: j, fila }) => {
-      const cMarca = j[6] ? colorDeLider(j[6]) : "#0B2A4A";
+      const liderJov = String(j[6] || "").trim();
+      const estadoJov = String(j[14] || (liderJov ? "Activo" : "No activo")).trim();
+      const esActivo = estadoJov.toLowerCase() === "activo";
+      const cMarca = esActivo ? (liderJov ? colorDeLider(liderJov) : "#0B2A4A") : "#9AA3AF";
       const { est, ser, tot } = obtenerConteosJoven(j);
       const invitador = String(j[5] || "").trim();
       const cumpleIso = fechaISO(j[3]);
-      return `<div class="joven-item">
+      const direccion = String(j[12] || "").trim();
+      const excusaHasta = String(j[15] || "").trim();
+      return `<div class="joven-item${esActivo ? "" : " no-activo"}">
         <div class="joven-head" data-toggle-joven="1">
           <div class="joven-head-left">
             <div class="av" style="background:${esc(cMarca)}">${esc(ini(j[2]))}</div>
             <div style="min-width:0;flex:1">
-              <strong>${esc(j[2])}</strong>
-              <div class="muted">Líder: <b>${esc(j[6] || "Sin asignar")}</b> · Total: <b>${tot}</b></div>
+              <strong>${esc(j[2])}</strong> <span class="muted" style="font-size:.74rem">(${esc(estadoJov)})</span>
+              <div class="muted">Líder: <b>${esc(liderJov || "Sin asignar")}</b> · Total: <b>${tot}</b>${excusaHasta ? ` · Excusa: <b>${esc(excusaHasta)}</b>` : ""}</div>
               <div class="badge-split">
                 <span>Estudio Bíblico: ${est}</span>
                 <span>Servicio GAPE: ${ser}</span>
@@ -2669,6 +2871,16 @@
           <div class="joven-detail-row">
             <span>Teléfono: ${waLinkHTML(j[4])}</span>
             <span class="muted">Cumpleaños: <b>${esc(cumpleIso || "No registrado")}</b></span>
+          </div>
+          <div class="joven-detail-row" style="gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sm ${esActivo ? "navy" : ""}" style="${esActivo ? "" : "background:#9AA3AF;color:#fff"}" data-toggle-activo-joven="${fila}" data-estado-actual="${esActivo ? "1" : "0"}">
+              ${esActivo ? "Estado: Activo" : "Estado: No activo"}
+            </button>
+            <button type="button" class="btn sm s" data-toggle-pin-dir="${fila}">${ic("pin")}Dirección</button>
+            <button type="button" class="btn sm s" data-registrar-excusa="${fila}">Registrar excusa</button>
+          </div>
+          <div class="dir-pin-box" id="dir-pin-${fila}">
+            <b>Dirección registrada:</b> ${esc(direccion || "Sin dirección registrada en la encuesta")}
           </div>
           <div class="joven-detail-row">
             <span><b>Estudio Bíblico</b></span>
@@ -2685,9 +2897,130 @@
         </div>
       </div>`;
     }).join("") || `<p class="muted">Aún no hay jóvenes registrados.</p>`;
+
+    // Reporte semanal exclusivo para @tavo
+    const esTavo = currentUser && String(currentUser[0] || "").trim().toLowerCase() === "@tavo";
+    const cardTavo = $("tavo-weekly-report-card");
+    if (cardTavo) {
+      if (!esTavo) {
+        cardTavo.style.display = "none";
+      } else {
+        cardTavo.style.display = "";
+        const alertas = (state.alertasFaltas || []).slice(1).filter(r => r && r[4]);
+        $("tavo-weekly-report-list").innerHTML = alertas.length
+          ? alertas.map(r => `<div class="lr">
+              <div style="flex:1">
+                <strong>${esc(r[4])}</strong>
+                <div class="muted">Líder: <b>${esc(r[3] || r[2] || "Sin líder")}</b> · Faltas seguidas: <b>${esc(r[6])}</b> · Semana: ${esc(r[1])}</div>
+              </div>
+              <span class="chip" style="background:${String(r[7]).trim().toLowerCase() === "sí" ? "#2E7D32" : "#C62828"}">
+                Contactado: ${esc(r[7] || "No")}
+              </span>
+            </div>`).join("")
+          : `<p class="muted">Aún no hay alertas de 3 o 4 inasistencias seguidas registradas.</p>`;
+      }
+    }
   }
 
   $("chk-sin-lider").onchange = () => renderLeaders();
+
+  $("v-lid").addEventListener("click", async e => {
+    if (!currentUser) return;
+
+    const btnRol = e.target.closest("[data-save-rol-lider]");
+    if (btnRol) {
+      const fila = Number(btnRol.dataset.saveRolLider);
+      const sel = document.querySelector(`[data-sel-rol-lider="${fila}"]`);
+      if (!sel) return;
+      toast("Guardando rol del líder…");
+      try {
+        const d = await api({ action: "actualizarRolLider", fila, rol: sel.value });
+        if (d.status === "ok") {
+          if (state.lideres[fila - 1]) state.lideres[fila - 1][3] = sel.value;
+          guardarCacheLocal();
+          renderLeaders();
+          toast("Rol actualizado ✓");
+        } else toast(d.message || "Error al guardar rol");
+      } catch { toast("Sin conexión"); }
+      return;
+    }
+
+    const btnAct = e.target.closest("[data-toggle-activo-joven]");
+    if (btnAct) {
+      const fila = Number(btnAct.dataset.toggleActivoJoven);
+      const eraActivo = btnAct.dataset.estadoActual === "1";
+      const nuevoActivo = !eraActivo;
+      const colorActivo = (state.jovenes[fila - 1] && state.jovenes[fila - 1][6])
+        ? colorDeLider(state.jovenes[fila - 1][6])
+        : "#0B2A4A";
+      toast("Actualizando estado del joven…");
+      try {
+        const d = await api({ action: "actualizarEstadoJoven", fila, activo: nuevoActivo, colorActivo });
+        if (d.status === "ok" && state.jovenes[fila - 1]) {
+          state.jovenes[fila - 1][14] = d.estado;
+          state.jovenes[fila - 1][7] = d.color;
+          guardarCacheLocal();
+          renderLeaders();
+          toast(`Estado: ${d.estado} ✓`);
+        } else toast(d.message || "Error al actualizar estado");
+      } catch { toast("Sin conexión"); }
+      return;
+    }
+
+    const btnPin = e.target.closest("[data-toggle-pin-dir]");
+    if (btnPin) {
+      const fila = btnPin.dataset.togglePinDir;
+      const box = $("dir-pin-" + fila);
+      if (box) box.classList.toggle("on");
+      return;
+    }
+
+    const btnExc = e.target.closest("[data-registrar-excusa]");
+    if (btnExc) {
+      const fila = Number(btnExc.dataset.registrarExcusa);
+      const actual = (state.jovenes[fila - 1] && state.jovenes[fila - 1][15]) || "";
+      const hasta = prompt("Fecha límite de excusa (AAAA-MM-DD, ej. 2026-12-28) o deja vacío para quitar:", actual);
+      if (hasta === null) return;
+      const motivo = hasta.trim() ? (prompt("Motivo de la excusa (vacaciones, viaje, calamidad):", "Vacaciones / Motivo familiar") || "Excusa válida") : "";
+      toast("Guardando excusa…");
+      try {
+        const d = await api({ action: "registrarExcusaJoven", fila, excusaHasta: hasta.trim(), motivo });
+        if (d.status === "ok" && state.jovenes[fila - 1]) {
+          state.jovenes[fila - 1][15] = hasta.trim();
+          guardarCacheLocal();
+          renderLeaders();
+          toast("Excusa actualizada ✓");
+        } else toast(d.message || "Error al guardar excusa");
+      } catch { toast("Sin conexión"); }
+    }
+  });
+
+  if ($("btn-exportar-reporte-tavo")) {
+    $("btn-exportar-reporte-tavo").onclick = () => {
+      const esTavo = currentUser && String(currentUser[0] || "").trim().toLowerCase() === "@tavo";
+      if (!esTavo) return;
+      const filas = (state.alertasFaltas || []).slice(1).filter(r => r && r[4]);
+      const csv = [
+        ["Lider", "Joven", "Faltas_Seguidas", "Contactado", "Semana", "Fecha_Alerta"].join(","),
+        ...filas.map(r => [
+          `"${String(r[3] || r[2] || "").replace(/"/g, '""')}"`,
+          `"${String(r[4] || "").replace(/"/g, '""')}"`,
+          `"${String(r[6] || "").replace(/"/g, '""')}"`,
+          `"${String(r[7] || "No").replace(/"/g, '""')}"`,
+          `"${String(r[1] || "").replace(/"/g, '""')}"`,
+          `"${String(r[8] || "").replace(/"/g, '""')}"`
+        ].join(","))
+      ].join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `reporte-semanal-gape-${keyOf(new Date())}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast("Reporte semanal descargado ✓");
+    };
+  }
 
   $("btn-assign").onclick = async () => {
     const fila = $("sel-joven").value, liderAsignado = $("sel-lider").value;
@@ -2713,6 +3046,8 @@
     state.lideres = res.lideres || state.lideres;
     state.jovenes = res.jovenes || state.jovenes;
     state.asistenciaDiaria = res.asistenciaDiaria || state.asistenciaDiaria;
+    state.bannerMedia = res.bannerMedia || state.bannerMedia;
+    state.alertasFaltas = res.alertasFaltas || [];
     state.finanzas = res.finanzas || state.finanzas;
     if (res.eventos) state.eventos = res.eventos;
     if (res.info) state.info = res.info;
