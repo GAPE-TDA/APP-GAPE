@@ -1666,6 +1666,145 @@
     g.classList.remove("sl", "sr"); void g.offsetWidth; if (dir) g.classList.add(dir > 0 ? "sl" : "sr");
     renderUpcoming();
   }
+    function esUrlVideo_(url, tipoMedia) {
+    const u = String(url || "").trim().toLowerCase();
+    const t = String(tipoMedia || "").trim().toLowerCase();
+    if (!u) return false;
+    return (
+      t.startsWith("video") ||
+      u.startsWith("data:video/") ||
+      u.startsWith("blob:") ||
+      /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(u)
+    );
+  }
+
+  function renderAnunciosBanner() {
+    const btnToggle = $("btn-toggle-anuncio");
+    const listEl = $("cal-anuncios-list");
+    if (btnToggle) btnToggle.style.display = currentUser ? "" : "none";
+    if (!listEl) return;
+
+    const rows = (state.bannerMedia || []).slice(1).filter(r => r && (r[1] || r[2] || r[4]));
+    if (!rows.length) {
+      listEl.innerHTML = `<p class="muted">No hay anuncios multimedia publicados todavía.</p>`;
+      return;
+    }
+
+    listEl.innerHTML = rows.slice().reverse().map(r => {
+      const fuente = esc(r[3] || "Montserrat");
+      const mediaUrl = String(r[4] || "").trim();
+      const tipoMedia = String(r[5] || "").toLowerCase();
+      let mediaHtml = "";
+
+      if (mediaUrl) {
+        if (esUrlVideo_(mediaUrl, tipoMedia)) {
+          mediaHtml = `
+            <video
+              src="${esc(mediaUrl)}"
+              controls
+              playsinline
+              preload="metadata"
+              style="width:100%;min-height:240px;max-height:440px;object-fit:cover;border-radius:12px;margin-top:10px;background:#0B2A4A;display:block"
+            ></video>`;
+        } else {
+          mediaHtml = `
+            <img
+              src="${esc(mediaUrl)}"
+              alt="${esc(r[1] || "Anuncio GAPE")}"
+              style="width:100%;min-height:220px;max-height:420px;object-fit:cover;border-radius:12px;margin-top:10px;display:block"
+            />`;
+        }
+      }
+
+      return `
+        <div class="banner-anuncio-card" style="font-family:'${fuente}',sans-serif">
+          ${r[1] ? `<div style="font-weight:800;font-size:1.05rem;color:var(--navy)">${esc(r[1])}</div>` : ""}
+          ${r[2] ? `<div style="margin-top:5px;font-size:.92rem;line-height:1.45">${esc(r[2])}</div>` : ""}
+          ${mediaHtml}
+        </div>`;
+    }).join("");
+  }
+
+  if ($("btn-toggle-anuncio")) {
+    $("btn-toggle-anuncio").onclick = () => {
+      const panel = $("form-anuncio-panel");
+      if (panel) panel.style.display = panel.style.display === "none" ? "" : "none";
+    };
+  }
+
+  if ($("btn-publicar-anuncio")) {
+    $("btn-publicar-anuncio").onclick = async () => {
+      if (!currentUser) return toast("Inicia sesión como líder");
+      const titulo = $("anuncio-titulo").value.trim();
+      const mensaje = $("anuncio-mensaje").value.trim();
+      const fuente = $("anuncio-fuente").value;
+      const file = $("anuncio-media").files && $("anuncio-media").files[0];
+      if (!titulo && !mensaje && !file) return toast("Escribe un anuncio o selecciona una imagen/video");
+
+      let mediaUrl = "";
+      let tipoMedia = "texto";
+
+      if (file) {
+        const mb = file.size / (1024 * 1024);
+        if (mb > LIMITE_MEDIA_MB) {
+          return toast(`El archivo supera el límite configurado de ${LIMITE_MEDIA_MB} MB`);
+        }
+        tipoMedia = file.type.startsWith("video/") ? "video" : "imagen";
+
+        // Para videos o archivos de galería, si no se puede incrustar en celda o pesa más de 1.5 MB,
+        // se solicita el enlace directo para que cargue en grande de forma permanente.
+        if (tipoMedia === "video" && mb > 1.5) {
+          const enlace = prompt(
+            `El video de tu galería pesa ${mb.toFixed(1)} MB. Para que aparezca en grande y cargue siempre sin fallar, pega aquí el enlace directo del video (o déjalo vacío para cancelar):`
+          );
+          if (!enlace || !enlace.trim()) {
+            return toast("Publicación cancelada: falta el enlace del video");
+          }
+          mediaUrl = enlace.trim();
+        } else if (mb <= 2.5) {
+          mediaUrl = await new Promise((res, rej) => {
+            const fr = new FileReader();
+            fr.onload = () => res(fr.result);
+            fr.onerror = rej;
+            fr.readAsDataURL(file);
+          });
+        } else {
+          const enlace = prompt(
+            `Archivo de ${mb.toFixed(1)} MB (límite ${LIMITE_MEDIA_MB} MB). Pega el enlace público del archivo:`
+          );
+          if (!enlace || !enlace.trim()) {
+            return toast("Publicación cancelada");
+          }
+          mediaUrl = enlace.trim();
+        }
+      }
+
+      toast("Publicando anuncio…");
+      try {
+        const d = await api({
+          action: "guardarAnuncioBanner",
+          titulo: titulo || "Anuncio GAPE",
+          mensaje,
+          fuente,
+          mediaUrl,
+          tipoMedia,
+          autor: ""
+        });
+        if (d.status === "ok") {
+          $("anuncio-titulo").value = "";
+          $("anuncio-mensaje").value = "";
+          $("anuncio-media").value = "";
+          $("form-anuncio-panel").style.display = "none";
+          toast("Anuncio publicado en el calendario ✓");
+          await cargarDatos(false);
+        } else {
+          toast(d.message || "Error al publicar anuncio");
+        }
+      } catch {
+        toast("Sin conexión al publicar anuncio");
+      }
+    };
+  }
   function moveMonth(n) { cur.setMonth(cur.getMonth() + n); renderCal(n); }
   $("prev").onclick = () => moveMonth(-1); $("next").onclick = () => moveMonth(1);
   let tx = 0;
