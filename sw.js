@@ -1,6 +1,6 @@
 // GAPE · Service Worker
 // Sube el número de versión cada vez que cambies index.html, iconos o manifest.json.
-const CACHE_NAME = "gape-cache-v5";
+const CACHE_NAME = "gape-cache-v6";
 const ASSETS_OFFLINE = [
   "./",
   "./index.html",
@@ -11,6 +11,9 @@ const ASSETS_OFFLINE = [
   "./icon-maskable-512.png",
   "./apple-touch-icon.png"
 ];
+
+// Extensiones que sí se guardan en caché (todo lo demás va siempre a la red)
+const EXT_CACHEABLES = /\.(?:html|css|js|json|svg|png|jpg|jpeg|webp|gif|ico|woff2?|ttf)$/i;
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -40,8 +43,13 @@ function guardarEnCache(request, response) {
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
+
   const url = new URL(event.request.url);
-  // Nunca interceptar otros orígenes (Apps Script, Google Fonts, etc.)
+
+  // 1) El API NUNCA pasa por el service worker: va directo al Worker (D1)
+  if (url.pathname.startsWith("/api")) return;
+
+  // 2) Nunca interceptar otros orígenes (Google Fonts, etc.)
   if (url.origin !== self.location.origin) return;
 
   const esNavegacion = event.request.mode === "navigate" ||
@@ -64,7 +72,9 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Iconos, manifest y demás: caché primero y se actualiza en segundo plano
+  // 3) Solo los archivos estáticos conocidos: caché primero y se actualiza en segundo plano
+  if (!EXT_CACHEABLES.test(url.pathname)) return;
+
   event.respondWith(
     caches.match(event.request).then(cached => {
       const red = fetch(event.request)
