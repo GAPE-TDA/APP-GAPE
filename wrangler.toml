@@ -9,5 +9,4 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "gape-db"
-database_id = "PEGA_AQUI_TU_DATABASE_ID_DE_CLOUDFLARE"
-```[cite: 33]
+database_id = "c799d6ae-77e1-4db6-a43f-f7435bc6ceb4"
