@@ -1,6 +1,4 @@
-### 2. `worker.js`
 
-```javascript
 /**
  * ============================================================================
  * CLOUDFLARE WORKER BACKEND - APP GAPE (SIN SHEETS / SIN APPS SCRIPT)
