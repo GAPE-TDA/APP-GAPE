@@ -3,7 +3,11 @@
  * CLOUDFLARE WORKER BACKEND - APP GAPE (SIN SHEETS / SIN APPS SCRIPT)
  * ============================================================================
  * 1. Binding D1: Variable name = DB -> gape-db
- * 2. Correo (opcional): RESEND_API_KEY + FROM_EMAIL = notigape@gapetda.com
+ * 2. Assets: binding ASSETS (frontend estático)
+ * 3. Correo (opcional): RESEND_API_KEY + FROM_EMAIL = notigape@gapetda.com
+ *
+ * IMPORTANTE: este código espera las columnas jovenes.id y
+ * asistencia_diaria.joven_nombre. Aplica la migración 0002 antes de desplegar.
  * ============================================================================
  */
 
@@ -52,7 +56,7 @@ function colorPorDefecto(usuario) {
 async function enviarCorreoSiConfigurado(env, { to, subject, html }) {
   if (!env.RESEND_API_KEY) return false;
   try {
-    const res = await fetch("[https://api.resend.com/emails](https://api.resend.com/emails)", {
+    const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${env.RESEND_API_KEY}`,
@@ -65,8 +69,12 @@ async function enviarCorreoSiConfigurado(env, { to, subject, html }) {
         html,
       }),
     });
+    if (!res.ok) {
+      console.error("Resend respondió", res.status, await res.text().catch(() => ""));
+    }
     return res.ok;
-  } catch {
+  } catch (err) {
+    console.error("Error enviando correo:", err && err.message ? err.message : String(err));
     return false;
   }
 }
@@ -142,7 +150,7 @@ async function filaJovenPorIndice(env, filaNum) {
 async function filaLiderPorIndice(env, filaNum) {
   const idx = Number(filaNum) - 2;
   if (!Number.isInteger(idx) || idx < 0) return null;
-  const res = await env.DB.prepare("SELECT usuario FROM lideres LIMIT 1 OFFSET ?").bind(idx).first();
+  const res = await env.DB.prepare("SELECT usuario FROM lideres ORDER BY usuario ASC LIMIT 1 OFFSET ?").bind(idx).first();
   return res ? res.usuario : null;
 }
 
