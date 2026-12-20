@@ -1,6 +1,6 @@
 // GAPE · Service Worker
 // Sube el número de versión cada vez que cambies index.html, iconos o manifest.json.
-const CACHE_NAME = "gape-cache-v7";
+const CACHE_NAME = "gape-cache-v8";
 const ASSETS_OFFLINE = [
   "/",
   "/index.html",
