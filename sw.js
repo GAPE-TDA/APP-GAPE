@@ -1,15 +1,15 @@
 // GAPE · Service Worker
 // Sube el número de versión cada vez que cambies index.html, iconos o manifest.json.
-const CACHE_NAME = "gape-cache-v6";
+const CACHE_NAME = "gape-cache-v7";
 const ASSETS_OFFLINE = [
-  "./",
-  "./index.html",
-  "./manifest.json",
-  "./icon.svg",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-512.png",
-  "./apple-touch-icon.png"
+  "/",
+  "/index.html",
+  "/manifest.json",
+  "/icon.svg",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png",
+  "/apple-touch-icon.png"
 ];
 
 // Extensiones que sí se guardan en caché (todo lo demás va siempre a la red)
@@ -59,7 +59,7 @@ self.addEventListener("fetch", event => {
     // HTML: red primero (siempre la versión más nueva); si tarda más de 4 s o no hay red, usa la copia guardada
     event.respondWith((async () => {
       const desdeCache = () =>
-        caches.match(event.request, { ignoreSearch: true }).then(c => c || caches.match("./index.html"));
+        caches.match(event.request, { ignoreSearch: true }).then(c => c || caches.match("/index.html"));
       try {
         const red = fetch(event.request).then(res => guardarEnCache(event.request, res));
         const limite = new Promise((_, rechazar) => setTimeout(() => rechazar(new Error("timeout")), 4000));
@@ -87,7 +87,7 @@ self.addEventListener("fetch", event => {
 
 self.addEventListener("notificationclick", event => {
   event.notification.close();
-  const urlDestino = event.notification.data?.url || "./";
+  const urlDestino = event.notification.data?.url || "/";
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(clients => {
       for (const client of clients) {
