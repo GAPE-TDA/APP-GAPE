@@ -1,14 +1,9 @@
-
 /**
  * ============================================================================
  * CLOUDFLARE WORKER BACKEND - APP GAPE (SIN SHEETS / SIN APPS SCRIPT)
  * ============================================================================
- * 1. Binding de base de datos D1:
- *    - Variable name: DB
- *    - D1 database: gape-db
- * 2. Variables de entorno (opcionales, para correo vía Resend API):
- *    - RESEND_API_KEY
- *    - FROM_EMAIL = notigape@gapetda.com
+ * 1. Binding D1: Variable name = DB -> gape-db
+ * 2. Correo (opcional): RESEND_API_KEY + FROM_EMAIL = notigape@gapetda.com
  * ============================================================================
  */
 
@@ -57,7 +52,7 @@ function colorPorDefecto(usuario) {
 async function enviarCorreoSiConfigurado(env, { to, subject, html }) {
   if (!env.RESEND_API_KEY) return false;
   try {
-    const res = await fetch("https://api.resend.com/emails", {
+    const res = await fetch("[https://api.resend.com/emails](https://api.resend.com/emails)", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${env.RESEND_API_KEY}`,
@@ -131,10 +126,24 @@ async function leerTablasComoArreglos(env) {
   const presencia = {};
   const ahora = Date.now();
   for (const p of (presRes.results || [])) {
-    if (ahora - Number(p.last_seen) <= 6 * 60 * 1000) presencia[p.usuario] = Number(p.last_seen);
+    if (ahora - Number(p.last_seen) <= 3 * 60 * 1000) presencia[p.usuario] = Number(p.last_seen);
   }
 
   return { info, eventos, lideres, jovenes, asistenciaDiaria, finanzas, bannerMedia, alertasFaltas, presencia };
+}
+
+async function filaJovenPorIndice(env, filaNum) {
+  const idx = Number(filaNum) - 2;
+  if (!Number.isInteger(idx) || idx < 0) return null;
+  const res = await env.DB.prepare("SELECT id FROM jovenes ORDER BY nombre_completo ASC LIMIT 1 OFFSET ?").bind(idx).first();
+  return res ? res.id : null;
+}
+
+async function filaLiderPorIndice(env, filaNum) {
+  const idx = Number(filaNum) - 2;
+  if (!Number.isInteger(idx) || idx < 0) return null;
+  const res = await env.DB.prepare("SELECT usuario FROM lideres LIMIT 1 OFFSET ?").bind(idx).first();
+  return res ? res.usuario : null;
 }
 
 export default {
@@ -257,6 +266,55 @@ export default {
           }
           return json({ status: "ok" });
         }
+        if (action === "actualizarAsistencia") {
+          const tipo = String(body.tipo || "joven").trim();
+          const val = Math.max(0, Number(body.asistencias) || 0);
+          if (tipo === "lider") {
+            const usuario = await filaLiderPorIndice(env, body.fila);
+            if (!usuario) return json({ status: "error", message: "Líder no encontrado" }, 404);
+            await env.DB.prepare("UPDATE lideres SET asistencias = ? WHERE usuario = ?").bind(val, usuario).run();
+          } else {
+            const id = await filaJovenPorIndice(env, body.fila);
+            if (!id) return json({ status: "error", message: "Joven no encontrado" }, 404);
+            const cat = body.categoriaAsistencia === "servicio_gape" ? "servicio_gape" : "estudio_biblico";
+            if (cat === "servicio_gape") {
+              await env.DB.prepare("UPDATE jovenes SET asistencias_servicio = ?, total_asistencias = asistencias_estudio + ? WHERE id = ?").bind(val, val, id).run();
+            } else {
+              await env.DB.prepare("UPDATE jovenes SET asistencias_estudio = ?, total_asistencias = ? + asistencias_servicio WHERE id = ?").bind(val, val, id).run();
+            }
+          }
+          return json({ status: "ok", asistencias: val });
+        }
+        if (action === "actualizarRolLider") {
+          const usuario = await filaLiderPorIndice(env, body.fila);
+          if (!usuario) return json({ status: "error", message: "Líder no encontrado" }, 404);
+          await env.DB.prepare("UPDATE lideres SET rol = ? WHERE usuario = ?").bind(String(body.rol || "Líder Joven").trim(), usuario).run();
+          return json({ status: "ok" });
+        }
+        if (action === "actualizarEstadoJoven") {
+          const id = await filaJovenPorIndice(env, body.fila);
+          if (!id) return json({ status: "error", message: "Joven no encontrado" }, 404);
+          const estado = body.activo ? "Activo" : "No activo";
+          const color = body.activo ? String(body.colorActivo || "#0B2A4A") : "#9AA3AF";
+          await env.DB.prepare("UPDATE jovenes SET estado = ?, color_marca = ? WHERE id = ?").bind(estado, color, id).run();
+          return json({ status: "ok", estado, color });
+        }
+        if (action === "registrarExcusaJoven") {
+          const id = await filaJovenPorIndice(env, body.fila);
+          if (!id) return json({ status: "error", message: "Joven no encontrado" }, 404);
+          await env.DB.prepare("UPDATE jovenes SET excusa_hasta = ?, motivo_excusa = ? WHERE id = ?")
+            .bind(String(body.excusaHasta || "").trim(), String(body.motivo || "").trim(), id).run();
+          return json({ status: "ok" });
+        }
+        if (action === "asignarJoven") {
+          const id = await filaJovenPorIndice(env, body.fila);
+          if (!id) return json({ status: "error", message: "Joven no encontrado" }, 404);
+          const lider = String(body.liderAsignado || "").trim();
+          const colorMarca = String(body.colorMarca || colorPorDefecto(lider)).trim();
+          await env.DB.prepare("UPDATE jovenes SET lider_asignado = ?, color_marca = ?, estado = 'Activo' WHERE id = ?")
+            .bind(lider, colorMarca, id).run();
+          return json({ status: "ok", colorMarca });
+        }
         if (action === "registrarAsistenciaDia") {
           const fecha = String(body.fecha || isoHoy()).trim();
           const apartado = String(body.tipo || "estudio_biblico").trim();
@@ -300,7 +358,7 @@ export default {
           return json({
             status: "ok",
             enviadoViaApi: ok,
-            message: ok ? "Correo enviado desde notigape@gapetda.com" : "Mensaje registrado (agrega RESEND_API_KEY en Cloudflare para envío real)"
+            message: ok ? "Correo enviado desde notigape@gapetda.com" : "Mensaje registrado (configura RESEND_API_KEY o Zoho SMTP para envío real)"
           });
         }
         return json({ status: "error", message: "Acción POST no soportada: " + action }, 400);
@@ -312,6 +370,3 @@ export default {
     }
   }
 };
-```[cite: 34]
-
-*(Nota: en esta sesión no hay herramienta de exportación de archivos adjuntos, así que te los dejo completos aquí mismo para copiar y pegar).*
