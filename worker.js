@@ -209,7 +209,8 @@ export default {
         }
         if (action === "getPublicData") {
           const data = await leerTablasComoArreglos(env);
-          return json({ status: "ok", info: data.info, eventos: data.eventos, bannerMedia: data.bannerMedia, presencia: data.presencia });
+          const bannerPublico = data.bannerMedia.map((r, i) => i === 0 ? r : r.map((c, k) => (k === 6 || k === 9) ? "" : c));
+          return json({ status: "ok", info: data.info, eventos: data.eventos, bannerMedia: bannerPublico, presencia: data.presencia });
         }
         if (action === "login") {
           let user = (url.searchParams.get("user") || "").trim().toLowerCase();
