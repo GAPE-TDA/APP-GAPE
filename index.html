@@ -444,6 +444,15 @@
       .gape-logo .word { font-size: 1.25rem; }
       .nav button { font-size: .58rem; padding: 6px 1px; }
     }
+    .hist-row{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 8px;scrollbar-width:none}
+    .hist-row::-webkit-scrollbar{display:none}
+    .hist{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;width:76px;flex:0 0 auto;cursor:pointer;font:inherit}
+    .hist-ring{width:70px;height:70px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#FF7A00,#FFA733)}
+    .hist-in{width:100%;height:100%;border-radius:50%;border:2px solid #fff;background:#0B2A4A center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.4rem;overflow:hidden}
+    .hist small{font-size:.7rem;font-weight:700;color:var(--navy);max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #story-ov{position:fixed;inset:0;z-index:9999;background:#0B1B30;display:none;flex-direction:column;color:#fff}
+    #story-ov.on{display:flex}
+    #story-ov .sv-nav{position:absolute;top:20%;bottom:20%;width:14%;background:transparent;border:0;color:#fff;font-size:2.2rem;opacity:.7;cursor:pointer}
   </style>
 </head>
 <body>
@@ -507,9 +516,9 @@
         <div id="form-anuncio-panel" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
           <div class="k">Publicar anuncio en banner y calendario (Límite: 250 MB)</div>
           <label for="anuncio-titulo">Título llamativo (admite emojis)</label>
-          <input type="text" id="anuncio-titulo" placeholder="Ej. 🔥 ¡Noche de Avivamiento GAPE!" />
+          <input type="text" id="anuncio-titulo"  />
           <label for="anuncio-mensaje">Mensaje</label>
-          <textarea id="anuncio-mensaje" rows="2" placeholder="Escribe el mensaje del anuncio..."></textarea>
+          <textarea id="anuncio-mensaje" rows="2" ></textarea>
           <label for="anuncio-fuente">Tipo de letra</label>
           <select id="anuncio-fuente">
             <option value="Montserrat">Montserrat (Moderna)</option>
@@ -668,7 +677,7 @@
         <h2 style="margin-top:4px">Tablas y registros en la app</h2>
         <p class="muted">Crea tablas personalizadas locales o revisa los registros conectados a <b>gape-db</b>.</p>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-          <input id="nueva-tabla-nombre" placeholder="Ej. retiros_2027" style="flex:1;min-width:180px;margin-top:0" />
+          <input id="nueva-tabla-nombre"  style="flex:1;min-width:180px;margin-top:0" />
           <button type="button" class="btn navy sm" id="btn-crear-tabla-custom">+ Crear tabla</button>
         </div>
         <div id="lista-tablas-custom" style="margin-top:10px"></div>
@@ -679,9 +688,10 @@
       <div class="card dark">
         <div class="k">Zoho Mail · Remitente oficial</div>
         <h2 style="margin-top:4px">Difusión y mensajes</h2>
-        <p class="muted">Envíos desde <b>notigape@gapetda.com</b> hacia buzones y líderes.</p>
+        <p class="muted">Elige destinatarios y abre Zoho Mail para enviar desde tu cuenta. La app no envía correos.</p>
       </div>
       <div class="card">
+        <div id="dif-grupos" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
         <label for="dif-buscar">Destinatarios (busca o selecciona)</label>
         <div class="search-select">
           <input type="text" id="dif-buscar" placeholder="Buscar buzón o líder..." autocomplete="off" />
@@ -689,10 +699,11 @@
         </div>
         <div id="dif-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div>
         <label for="dif-asunto">Asunto</label>
-        <input type="text" id="dif-asunto" placeholder="Ej. Reunión de líderes este viernes" />
+        <input type="text" id="dif-asunto"  />
         <label for="dif-mensaje">Mensaje</label>
-        <textarea id="dif-mensaje" rows="4" placeholder="Escribe el comunicado..."></textarea>
-        <button type="button" class="btn w" id="btn-enviar-difusion">Enviar desde notigape@gapetda.com</button>
+        <textarea id="dif-mensaje" rows="4" ></textarea>
+        <button type="button" class="btn w" id="btn-enviar-difusion">Abrir Zoho Mail</button>
+        <button type="button" class="btn w s" id="btn-mailto-difusion" style="margin-top:8px">Abrir app de correo del dispositivo</button>
       </div>
     </section>
 
@@ -825,7 +836,7 @@
       <input type="hidden" id="fin-id" />
       <input type="hidden" id="fin-tipo" />
       <label for="fin-nombre">Nombre</label>
-      <input type="text" id="fin-nombre" placeholder="Ej. Campamento juvenil" />
+      <input type="text" id="fin-nombre"  />
       <div id="fin-meta-wrap">
         <label for="fin-meta">Meta (COP)</label>
         <input type="number" id="fin-meta" min="0" step="1000" />
@@ -903,8 +914,7 @@
     { label: "Administración", email: "admingape@gapetda.com" },
     { label: "Finanzas", email: "finanzas@gapetda.com" },
     { label: "Logística", email: "logistica@gapetda.com" },
-    { label: "Notificaciones", email: "notigape@gapetda.com" },
-    { label: "Holi", email: "holi@gapetda.com" }
+    { label: "Notificaciones", email: "notigape@gapetda.com" }
   ];
 
   const $ = id => document.getElementById(id);
@@ -918,7 +928,7 @@
   let currentUser = null, sel = null, deferredInstallPrompt = null, qrTempBase64 = undefined;
   let state = { info: [], eventos: [], lideres: [], jovenes: [], asistenciaDiaria: [], finanzas: [], bannerMedia: [], alertasFaltas: [], presencia: {} };
   let tablasCustom = JSON.parse(localStorage.getItem(CUSTOM_TABLES_KEY) || "[]");
-  let difSeleccionados = ["lideres.gape@gapetda.com"];
+  let difSeleccionados = [];
   let cur = new Date(); cur.setDate(1);
   let swReg = null;
   let mesCumpleFiltro = String(new Date().getMonth() + 1);
@@ -941,8 +951,8 @@
       esAdmin, esTavo,
       verZonas: true,
       verFinanzas: esFinanzas,
-      verDifusion: esTavo,
-      exportar: esTavo,
+      verDifusion: esTavo || fn === "notigape",
+      exportar: esTavo, exportarFin: esTavo || fn === "finanzas", exportarJov: esTavo || fn === "notigape",
       zona: String(currentUser[7] || "").trim()
     };
   }
@@ -1332,7 +1342,7 @@
     document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     document.querySelectorAll("#stories .story").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     $("fab").classList.toggle("on", (v === "cal" || v === "lid-cal") && !!currentUser);
-    if (v === "dif") { renderDifChips(); renderListaDif(); }
+    if (v === "dif") { renderGruposDif(); renderDifChips(); renderListaDif(); }
     if (currentUser) reportarPresenciaLider(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1368,44 +1378,76 @@
     return Boolean(u) && (t.startsWith("video") || u.startsWith("data:video/") || u.startsWith("blob:") || /\.(mp4|webm|ogg|mov|m4v)(\?|#|$)/i.test(u));
   }
 
+  let anuncioEditandoId = "", anuncioEditMedia = { url: "", tipo: "texto" };
+  let histRows = [], histIdx = 0;
+  const driveId_ = u => (String(u).match(/drive\.google\.com\/file\/d\/([^/?#]+)/) || [])[1];
+
   function renderAnunciosBanner() {
     const btnToggle = $("btn-toggle-anuncio"), listEl = $("cal-anuncios-list"), stripEl = $("fb-stories-strip");
     if (btnToggle) btnToggle.style.display = currentUser ? "" : "none";
-    const rows = (state.bannerMedia || []).slice(1).filter(r => r && (r[1] || r[2] || r[4]));
-
-    if (stripEl) {
-      if (!rows.length) {
-        stripEl.innerHTML = `<div class="fb-story-card"><div class="fb-story-top"><div class="fb-story-av">GP</div></div><div class="fb-story-bottom"><div class="fb-story-date">GAPE</div><div class="fb-story-title">Sin historias aún</div></div></div>`;
-      } else {
-        stripEl.innerHTML = rows.slice().reverse().map(r => {
-          const mediaUrl = String(r[4] || "").trim(), tipoMedia = String(r[5] || "").toLowerCase(), autor = String(r[6] || "GP");
-          const mediaTag = mediaUrl ? (esUrlVideo_(mediaUrl, tipoMedia) ? `<video src="${esc(mediaUrl)}" muted playsinline preload="metadata"></video>` : `<img src="${esc(mediaUrl)}" alt="" loading="lazy" />`) : "";
-          return `<div class="fb-story-card" onclick="document.getElementById('cal-anuncios-list').scrollIntoView({behavior:'smooth'})">${mediaTag}<div class="fb-story-top"><div class="fb-story-av">${currentUser ? esc(autor.replace("@","").slice(0,2).toUpperCase()) : "GA"}</div></div><div class="fb-story-bottom"><div class="fb-story-date">${esc(r[7] || "GAPE")}</div><div class="fb-story-title">${esc(r[1] || "Anuncio")}</div></div></div>`;
-        }).join("");
-      }
-    }
-
-    if (!listEl) return;
-    if (!rows.length) { listEl.innerHTML = `<p class="muted">No hay anuncios multimedia publicados todavía.</p>`; return; }
-    listEl.innerHTML = rows.slice().reverse().map(r => {
-      const fuente = esc(r[3] || "Montserrat"), mediaUrl = String(r[4] || "").trim(), tipoMedia = String(r[5] || "").toLowerCase();
-      let mediaHtml = "";
-      if (mediaUrl) {
-        mediaHtml = esUrlVideo_(mediaUrl, tipoMedia)
-          ? `<video src="${esc(mediaUrl)}" controls playsinline preload="metadata" style="width:100%;min-height:220px;max-height:420px;object-fit:cover;border-radius:12px;margin-top:10px;background:#EEF1F5;display:block"></video>`
-          : `<img src="${esc(mediaUrl)}" alt="${esc(r[1] || "Anuncio GAPE")}" style="width:100%;min-height:200px;max-height:400px;object-fit:cover;border-radius:12px;margin-top:10px;display:block" />`;
-      }
-      return `<div class="banner-anuncio-card" style="font-family:'${fuente}',sans-serif">
-        ${r[1] ? `<div style="font-weight:800;font-size:1.05rem;color:var(--navy)">${esc(r[1])}</div>` : ""}
-        ${r[2] ? `<div style="margin-top:5px;font-size:.92rem;line-height:1.45">${esc(r[2])}</div>` : ""}
-        ${mediaHtml}
-        ${r[6] && currentUser ? `<div class="muted" style="font-size:.72rem;margin-top:6px">Publicado por <b>${esc(r[6])}</b></div>` : ""}
-      </div>`;
+    histRows = (state.bannerMedia || []).slice(1).filter(r => r && (r[1] || r[2] || r[4])).reverse();
+    if (listEl) listEl.style.display = "none";
+    const card = $("cal-banner-card"); if (card) card.style.display = (histRows.length || currentUser) ? "" : "none";
+    if (!stripEl) return;
+    stripEl.className = "hist-row";
+    stripEl.innerHTML = histRows.map((r, i) => {
+      const url = String(r[4] || "").trim(), tipo = String(r[5] || "").toLowerCase();
+      const esImg = url && !esUrlVideo_(url, tipo) && !driveId_(url);
+      const ini = esImg ? "" : esc(Array.from(String(r[1] || "•"))[0]);
+      return `<button type="button" class="hist" data-i="${i}"><span class="hist-ring"><span class="hist-in"${esImg ? ` style="background-image:url('${esc(url)}')"` : ""}>${ini}</span></span><small>${esc(r[1] || "")}</small></button>`;
     }).join("");
   }
+  document.body.insertAdjacentHTML("beforeend", '<div id="story-ov"></div>');
+  $("fb-stories-strip").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (b) abrirHistoria(Number(b.dataset.i)); });
+
+  function abrirHistoria(i) {
+    if (!histRows.length) return cerrarHistoria();
+    histIdx = Math.max(0, Math.min(i, histRows.length - 1));
+    const r = histRows[histIdx], url = String(r[4] || "").trim(), tipo = String(r[5] || "").toLowerCase(), did = driveId_(url);
+    const media = !url ? "" : did
+      ? `<iframe src="https://drive.google.com/file/d/${did}/preview" allow="autoplay" style="width:100%;height:100%;border:0"></iframe>`
+      : esUrlVideo_(url, tipo)
+        ? `<video src="${esc(url)}" controls autoplay playsinline preload="metadata" style="max-width:100%;max-height:100%;background:transparent"></video>`
+        : `<img src="${esc(url)}" alt="" style="max-width:100%;max-height:100%;object-fit:contain" />`;
+    $("story-ov").innerHTML = `
+      <div style="display:flex;gap:4px;padding:max(10px,env(safe-area-inset-top)) 12px 6px">${histRows.map((_, k) => `<i style="flex:1;height:3px;border-radius:2px;background:${k <= histIdx ? "#FF7A00" : "rgba(255,255,255,.3)"}"></i>`).join("")}</div>
+      <div style="display:flex;align-items:center;gap:8px;padding:6px 14px"><div style="flex:1;min-width:0"><div style="font-weight:800;font-size:1.05rem">${esc(r[1] || "")}</div><div style="font-size:.7rem;opacity:.75">${esc(r[7] || "")}${currentUser && r[6] ? " · " + esc(r[6]) : ""}</div></div><button type="button" data-h="x" style="background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer" aria-label="Cerrar">✕</button></div>
+      <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative">${media}<button type="button" class="sv-nav" data-h="prev" style="left:0" aria-label="Anterior">‹</button><button type="button" class="sv-nav" data-h="next" style="right:0" aria-label="Siguiente">›</button></div>
+      ${r[2] ? `<div style="padding:10px 16px;font-family:'${esc(r[3] || "Montserrat")}',sans-serif;font-size:1rem;line-height:1.45;max-height:30%;overflow:auto">${esc(r[2])}</div>` : ""}
+      ${currentUser ? `<div style="display:flex;gap:8px;padding:8px 16px max(14px,env(safe-area-inset-bottom))"><button type="button" class="btn sm" data-h="edit">Editar</button><button type="button" class="btn sm s" data-h="del">Eliminar</button></div>` : ""}`;
+    $("story-ov").classList.add("on");
+  }
+  function cerrarHistoria() { const o = $("story-ov"); o.classList.remove("on"); o.innerHTML = ""; }
+  $("story-ov").addEventListener("click", async e => {
+    const b = e.target.closest("[data-h]"); if (!b) return;
+    const a = b.dataset.h;
+    if (a === "x") return cerrarHistoria();
+    if (a === "next") return histIdx + 1 < histRows.length ? abrirHistoria(histIdx + 1) : cerrarHistoria();
+    if (a === "prev") return abrirHistoria(histIdx - 1);
+    const r = histRows[histIdx]; if (!r || !currentUser) return;
+    if (a === "edit") {
+      anuncioEditandoId = r[0]; anuncioEditMedia = { url: String(r[4] || ""), tipo: String(r[5] || "texto") };
+      $("anuncio-titulo").value = r[1] || ""; $("anuncio-mensaje").value = r[2] || ""; $("anuncio-fuente").value = r[3] || "Montserrat"; $("anuncio-media").value = "";
+      $("btn-publicar-anuncio").textContent = "Guardar cambios";
+      cerrarHistoria(); $("form-anuncio-panel").style.display = "";
+      $("form-anuncio-panel").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (a === "del") {
+      if (!confirm("¿Eliminar este anuncio? No se puede deshacer.")) return;
+      try { const d = await api({ action: "eliminarAnuncioBanner", id: r[0] }); if (d.status === "ok") { cerrarHistoria(); toast("Anuncio eliminado"); await cargarDatos(false); } else toast(d.message || "No se pudo eliminar"); } catch { toast("Sin conexión"); }
+    }
+  });
+  document.addEventListener("keydown", e => {
+    if (!$("story-ov").classList.contains("on")) return;
+    if (e.key === "Escape") cerrarHistoria();
+    if (e.key === "ArrowRight") $("story-ov").querySelector('[data-h="next"]')?.click();
+    if (e.key === "ArrowLeft") $("story-ov").querySelector('[data-h="prev"]')?.click();
+  });
 
   $("btn-toggle-anuncio").onclick = () => {
     const panel = $("form-anuncio-panel");
+    anuncioEditandoId = ""; anuncioEditMedia = { url: "", tipo: "texto" };
+    $("anuncio-titulo").value = ""; $("anuncio-mensaje").value = ""; $("btn-publicar-anuncio").textContent = "Publicar anuncio";
     panel.style.display = panel.style.display === "none" ? "" : "none";
   };
 
@@ -1414,7 +1456,7 @@
     const titulo = $("anuncio-titulo").value.trim(), mensaje = $("anuncio-mensaje").value.trim(), fuente = $("anuncio-fuente").value;
     const file = $("anuncio-media").files && $("anuncio-media").files[0];
     if (!titulo && !mensaje && !file) return toast("Escribe un anuncio o selecciona una imagen/video");
-    let mediaUrl = "", tipoMedia = "texto";
+    let mediaUrl = anuncioEditMedia.url, tipoMedia = anuncioEditMedia.tipo;
     if (file) {
       const mb = file.size / (1024 * 1024);
       if (mb > LIMITE_MEDIA_MB) return toast(`El archivo supera el límite configurado de ${LIMITE_MEDIA_MB} MB`);
@@ -1433,11 +1475,12 @@
     }
     toast("Publicando anuncio…");
     try {
-      const d = await api({ action: "guardarAnuncioBanner", titulo: titulo || "Anuncio GAPE", mensaje, fuente, mediaUrl, tipoMedia, autor: currentUser[0] });
+      const d = await api({ action: "guardarAnuncioBanner", id: anuncioEditandoId, titulo, mensaje, fuente, mediaUrl, tipoMedia, autor: currentUser[0] });
       if (d.status === "ok") {
         $("anuncio-titulo").value = ""; $("anuncio-mensaje").value = ""; $("anuncio-media").value = "";
         $("form-anuncio-panel").style.display = "none";
-        toast("Anuncio publicado ✓"); await cargarDatos(false);
+        anuncioEditandoId = ""; anuncioEditMedia = { url: "", tipo: "texto" }; $("btn-publicar-anuncio").textContent = "Publicar anuncio";
+        toast("Anuncio guardado ✓"); await cargarDatos(false);
       } else toast(d.message || "Error al publicar anuncio");
     } catch { toast("Sin conexión al publicar anuncio"); }
   };
@@ -1711,8 +1754,28 @@
     $("dif-lista").innerHTML = opts.map(o => `<div class="search-select-item" data-dif-email="${esc(o.email)}">${esc(o.label)} · <span class="muted">${esc(o.email)}</span></div>`).join("") || `<div class="search-select-item muted">Sin resultados</div>`;
   }
   function renderDifChips() {
-    $("dif-chips").innerHTML = difSeleccionados.map(e => `<span class="chip" style="background:var(--navy);cursor:pointer" data-dif-remove="${esc(e)}">${esc(e)} ✕</span>`).join("");
+    const n = difSeleccionados.length;
+    $("dif-chips").innerHTML = (n ? `<span class="muted" style="width:100%">${n} destinatario${n === 1 ? "" : "s"}</span>` : "")
+      + difSeleccionados.slice(0, 12).map(e => `<span class="chip" style="background:var(--navy);cursor:pointer" data-dif-remove="${esc(e)}">${esc(e)} ✕</span>`).join("")
+      + (n > 12 ? `<span class="muted">+${n - 12} más</span>` : "");
   }
+  const correoOk_ = c => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
+  function correosJovenes(grupo) {
+    return state.jovenes.slice(1).filter(r => { const act = String(r[14] || "").trim().toLowerCase() === "activo"; return grupo === "todos" || (grupo === "activos" ? act : !act); })
+      .map(r => String(r[11] || "").trim().toLowerCase()).filter(correoOk_);
+  }
+  function renderGruposDif() {
+    $("dif-grupos").innerHTML = [["activos", "Jóvenes activos"], ["inactivos", "Jóvenes inactivos"], ["todos", "Todos los jóvenes"]]
+      .map(([g, t]) => `<button type="button" class="btn sm s" data-dif-grupo="${g}">${t} (${correosJovenes(g).length})</button>`).join("")
+      + `<button type="button" class="btn sm s" data-dif-grupo="limpiar">Limpiar</button>`;
+  }
+  $("dif-grupos").addEventListener("click", e => {
+    const b = e.target.closest("[data-dif-grupo]"); if (!b) return;
+    const g = b.dataset.difGrupo;
+    if (g === "limpiar") difSeleccionados = [];
+    else difSeleccionados = [...new Set([...difSeleccionados, ...correosJovenes(g)])];
+    renderDifChips();
+  });
   $("dif-buscar").addEventListener("focus", () => { renderListaDif(); $("dif-lista").classList.add("open"); });
   $("dif-buscar").addEventListener("input", renderListaDif);
   $("dif-lista").addEventListener("click", e => {
@@ -1730,18 +1793,36 @@
   $("btn-enviar-difusion").onclick = async () => {
     if (!currentUser) return toast("Inicia sesión como líder");
     if (!difSeleccionados.length) return toast("Selecciona al menos un destinatario");
-    const asunto = $("dif-asunto").value.trim(), mensaje = $("dif-mensaje").value.trim();
-    if (!asunto || !mensaje) return toast("Completa asunto y mensaje");
-    toast("Enviando desde notigape@gapetda.com…");
-    try {
-      const d = await api({ action: "enviarDifusion", remitente: "notigape@gapetda.com", destinatarios: difSeleccionados, asunto, mensaje, autor: currentUser[0] });
-      if (d.status === "ok") { $("dif-asunto").value = ""; $("dif-mensaje").value = ""; toast(d.message || "Difusión enviada ✓"); }
-      else toast(d.message || "Error al enviar difusión");
-    } catch { toast("Sin conexión"); }
+    try { await navigator.clipboard.writeText(difSeleccionados.join(", ")); toast("Destinatarios copiados: pégalos en «Para» o «CCO» de Zoho"); } catch { toast("Abre Zoho y escribe los destinatarios"); }
+    window.open("https://mail.zoho.com/zm/#compose", "_blank", "noopener");
+  };
+  $("btn-mailto-difusion").onclick = () => {
+    if (!difSeleccionados.length) return toast("Selecciona al menos un destinatario");
+    location.href = `mailto:?bcc=${encodeURIComponent(difSeleccionados.join(","))}&subject=${encodeURIComponent($("dif-asunto").value.trim())}&body=${encodeURIComponent($("dif-mensaje").value.trim())}`;
   };
 
   // Tablas personalizadas + CSV
+  function tablaHTML(filas) {
+    if (!filas || filas.length < 2) return `<p class="muted">Sin registros.</p>`;
+    const [cab, ...rows] = filas;
+    return `<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px"><table style="border-collapse:collapse;font-size:.76rem;min-width:100%;white-space:nowrap"><thead><tr>${cab.map(c => `<th style="text-align:left;padding:6px 8px;background:#F1F4F8">${esc(String(c).replace(/_/g, " "))}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td style="padding:6px 8px;border-top:1px solid var(--line)">${esc(c == null ? "" : c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  }
+  function renderTablasVisibles() {
+    const p = getPermisos();
+    [["tbl-fin", "v-fin", "Registro de finanzas", state.finanzas, p.verFinanzas, p.exportarFin, "gape-finanzas"],
+     ["tbl-jov", "v-lid", "Lista de jóvenes", state.jovenes, !!currentUser, p.exportarJov, "gape-jovenes"],
+     ["tbl-asis", "v-lid", "Registro de asistencia", state.asistenciaDiaria, !!currentUser, p.exportar, "gape-asistencia"]
+    ].forEach(([id, vista, titulo, filas, ver, puedeBajar, archivo]) => {
+      let c = $(id);
+      if (!c) { $(vista).insertAdjacentHTML("beforeend", `<div class="card" id="${id}"></div>`); c = $(id); }
+      c.style.display = ver ? "" : "none";
+      if (!ver) { c.innerHTML = ""; return; }
+      c.innerHTML = `<div class="row"><div><div class="k">Tabla</div><h2 style="margin-top:4px">${titulo}</h2></div>${puedeBajar ? `<button type="button" class="btn sm s" data-dl="1">⬇ Descargar (.csv)</button>` : ""}</div><div style="margin-top:10px">${tablaHTML(filas)}</div>`;
+      c.querySelector("[data-dl]")?.addEventListener("click", () => exportarCSV(archivo, filas));
+    });
+  }
   function renderTablasCustom() {
+    renderTablasVisibles();
     const el = $("lista-tablas-custom"); if (!el) return;
     el.innerHTML = tablasCustom.length ? tablasCustom.map(t => `<div class="lr"><div><strong>${esc(t.nombre)}</strong><div class="muted">Creada: ${esc(t.fecha)}</div></div><button type="button" class="arr del" data-del-tbl="${esc(t.id)}">✕</button></div>`).join("") : `<p class="muted">No has creado tablas adicionales aún.</p>`;
   }
@@ -1777,7 +1858,7 @@
 
   function renderInfo() {
     const rows = state.info.slice(1).filter(r => r && String(r[0] || "").trim());
-    let mapUrl = MAP_LINK_DEFAULT, igUrl = IG_LINK_DEFAULT, igHandle = "@GAPE.TDA", telGape = "+57 300 000 0000", dirGape = "Ministerio Internacional Tabernáculo de Adoración · San Pedro, Cartagena";
+    let mapUrl = MAP_LINK_DEFAULT, igUrl = IG_LINK_DEFAULT, igHandle = "@GAPE.TDA", telGape = "+57 333 230 4763", dirGape = "Ministerio Internacional Tabernáculo de Adoración · San Pedro, Cartagena";
     rows.forEach(([campo, valor]) => {
       const c = String(campo || "").trim(), v = String(valor || "").trim();
       if (c === "Nombre_Ministerio" && v) $("min-title").innerHTML = v.toUpperCase() === "GAPE" ? WORDMARK_HTML : esc(v);
@@ -1810,8 +1891,8 @@
     $("nav-fin").style.display = p.verFinanzas ? "" : "none";
     $("nav-lid").style.display = p.verZonas ? "" : "none";
     $("nav-dif").style.display = p.verDifusion ? "" : "none";
-    $("btn-export-fin-csv").style.display = p.exportar ? "" : "none";
-    $("btn-export-jov-csv").style.display = p.exportar ? "" : "none";
+    $("btn-export-fin-csv").style.display = p.exportarFin ? "" : "none";
+    $("btn-export-jov-csv").style.display = p.exportarJov ? "" : "none";
     $("acc-in").style.display = u ? "none" : ""; $("acc-req").style.display = u ? "none" : ""; $("acc-out").style.display = u ? "" : "none";
     if (u) {
       $("acc-av").textContent = ini(u[0]); $("acc-av").style.background = colorDeLider(u[0]);
