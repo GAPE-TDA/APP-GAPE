@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#FFFFFF" />
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -492,8 +492,6 @@
     </div>
   </header>
 
-  <div class="stories" id="stories"></div>
-
   <main class="wrap">
     <section class="view on" id="v-cal">
       <div class="card" id="cal-banner-card">
@@ -573,6 +571,7 @@
     </section>
 
     <section class="view" id="v-lid">
+      <div class="stories" id="stories" style="padding:12px;border:1px solid var(--line);border-radius:14px;margin-bottom:12px"></div>
       <div class="card dark" id="online-card"></div>
       <details class="card gape-plegable" id="bday-card" open></details>
 
@@ -594,7 +593,7 @@
       <div class="card" id="tavo-weekly-report-card" style="display:none">
         <div class="row">
           <div>
-            <div class="k">Exclusivo @tavo · Seguimiento de 3 y 4 inasistencias</div>
+            <div class="k">Exclusivo administrador · Seguimiento de 3 y 4 inasistencias</div>
             <h2 style="margin-top:4px">Reporte Semanal de Contactados</h2>
           </div>
           <button type="button" class="btn sm navy" id="btn-exportar-reporte-tavo">⬇ Descargar reporte (.csv)</button>
@@ -712,16 +711,29 @@
         <p class="pf-bio">Una generación que arde por su propósito.</p>
         <div class="pf-tags"><span>Adoración</span><span>Palabra</span><span>Comunidad</span><span>Misión</span></div>
         <div class="pf-actions">
-          <a class="btn" id="pf-form" href="https://forms.gle/TkywUzr1PcdM3U3ZA" target="_blank" rel="noopener">Inscribirme ↗</a>
+          <button type="button" class="btn" id="pf-form">Inscribirme</button>
           <button type="button" class="btn s" id="pf-cal">Ver calendario</button>
         </div>
       </div>
       <div id="info"></div>
-      <div class="card">
+      <div class="card" id="ins-card">
         <div class="k">Registro</div>
         <h2 style="margin-top:4px">Formulario de inscripción</h2>
-        <p class="muted">Completa tus datos para quedar registrado en la base de GAPE.</p>
-        <a class="btn w" id="form-link" href="https://forms.gle/TkywUzr1PcdM3U3ZA" target="_blank" rel="noopener">Abrir formulario ↗</a>
+        <p class="muted">Completa tus datos para quedar registrado en GAPE.</p>
+        <label for="ins-nombre">Nombre completo</label>
+        <input type="text" id="ins-nombre" autocomplete="name" maxlength="120" />
+        <label for="ins-nac">Fecha de nacimiento</label>
+        <input type="date" id="ins-nac" />
+        <label for="ins-tel">Teléfono / WhatsApp</label>
+        <input type="tel" id="ins-tel" autocomplete="tel" maxlength="30" />
+        <label for="ins-correo">Correo electrónico</label>
+        <input type="email" id="ins-correo" autocomplete="email" maxlength="120" />
+        <label for="ins-dir">Dirección</label>
+        <input type="text" id="ins-dir" autocomplete="street-address" maxlength="200" />
+        <label for="ins-inv">¿Quién te invitó? (opcional)</label>
+        <input type="text" id="ins-inv" maxlength="120" />
+        <input type="text" id="ins-web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" />
+        <button class="btn w" id="btn-inscribir">Enviar inscripción</button>
       </div>
     </section>
 
@@ -741,7 +753,7 @@
         <div class="k">Acceso de líderes</div>
         <h2 style="margin-top:4px">Iniciar sesión</h2>
         <label for="login-user">Usuario corto</label>
-        <input type="text" id="login-user" value="" placeholder="Ej. @tavo o usuario" autocomplete="off" />
+        <input type="text" id="login-user" value="" placeholder="Tu usuario" autocomplete="off" />
         <button class="btn w" id="btn-login">Entrar</button>
       </div>
 
@@ -749,17 +761,15 @@
         <div class="k">Nuevo liderazgo</div>
         <h2 style="margin-top:4px">Solicitar acceso</h2>
         <label for="req-user">Usuario deseado</label>
-        <input type="text" id="req-user" placeholder="Ej. @nombre" />
+        <input type="text" id="req-user" placeholder="@usuario" />
         <label for="req-name">Nombre completo</label>
         <input type="text" id="req-name" placeholder="Tu nombre y apellido" />
         <label for="req-email">Correo electrónico</label>
-        <input type="email" id="req-email" placeholder="correo@gapetda.com" />
+        <input type="email" id="req-email" placeholder="Tu correo personal" />
         <label for="req-role">Rol</label>
         <select id="req-role">
           <option value="Líder Joven">Líder Joven</option>
           <option value="Líder de Apoyo">Líder de Apoyo</option>
-          <option value="Finanzas">Finanzas</option>
-          <option value="Logística">Logística</option>
           <option value="Pastor">Pastor</option>
         </select>
         <button class="btn w" id="btn-request">Enviar solicitud</button>
@@ -879,7 +889,7 @@
   // =========================================================================
   // 100% CLOUDFLARE WORKER + D1 (/api) · SIN APPS SCRIPT NI SHEETS
   // =========================================================================
- const API_URL = "https://app-gape.tavitoaumo1507.workers.dev/api";
+ const API_URL = "/api";
   const MAP_LINK_DEFAULT = "https://maps.app.goo.gl/vdU1UZB4EVB2MXDdA";
   const IG_LINK_DEFAULT = "https://www.instagram.com/gape.tda?cnvx=MWgyZzF3dTVoajFnaQ==";
   const CACHE_STATE_KEY = "gape_d1_cached_state_v1";
@@ -890,7 +900,7 @@
 
   const BUZONES_DIFUSION = [
     { label: "Líderes (Compartido)", email: "lideres.gape@gapetda.com" },
-    { label: "Admin (@tavo)", email: "admingape@gapetda.com" },
+    { label: "Administración", email: "admingape@gapetda.com" },
     { label: "Finanzas", email: "finanzas@gapetda.com" },
     { label: "Logística", email: "logistica@gapetda.com" },
     { label: "Notificaciones", email: "notigape@gapetda.com" },
@@ -923,15 +933,16 @@
     if (!currentUser) return { esAdmin: false, verZonas: false, verFinanzas: false, verDifusion: false, exportar: false, zona: "" };
     const user = String(currentUser[0] || "").trim().toLowerCase();
     const rol = String(currentUser[3] || "").trim().toLowerCase();
-    const esAdmin = user === "@tavo" || rol.includes("admin") || rol.includes("pastor");
-    const esFinanzas = esAdmin || rol.includes("finanza");
-    const esLogistica = esAdmin || rol.includes("log");
+    const esTavo = user === "@tavo";
+    const esAdmin = esTavo || rol.includes("pastor");
+    const fn = String(currentUser[8] || "lideres").toLowerCase();
+    const esFinanzas = esAdmin || fn === "finanzas";
     return {
-      esAdmin,
+      esAdmin, esTavo,
       verZonas: true,
       verFinanzas: esFinanzas,
-      verDifusion: esAdmin || esFinanzas || esLogistica,
-      exportar: esAdmin || esFinanzas,
+      verDifusion: esTavo,
+      exportar: esTavo,
       zona: String(currentUser[7] || "").trim()
     };
   }
@@ -985,6 +996,8 @@
   }
 
   async function api(body, qs) {
+    if (body && currentUser && !body.actor) body.actor = currentUser[0];
+    if (!body && qs && currentUser) qs += "&actor=" + encodeURIComponent(currentUser[0]);
     const url = body ? API_URL : (qs ? `${API_URL}?${qs}` : API_URL);
     const opts = body
       ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }
@@ -1134,7 +1147,7 @@
 
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(reg => { swReg = reg; reg.update().catch(() => {}); }).catch(() => {});
+      navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then(reg => { swReg = reg; reg.update().catch(() => {}); }).catch(() => {});
     });
   }
 
@@ -1330,23 +1343,24 @@
   $("pf-cal").onclick = () => show("cal");
 
   function renderStories() {
+    const el = $("stories"); if (!el) return;
     const p = getPermisos();
-    const items = [
-      ["cal", "Calendario", "i-cal"],
-      ...(currentUser ? [["lid-cal", "Reuniones", "i-lock"]] : []),
+    const items = !currentUser ? [] : [
+      ["lid-cal", "Reuniones", "i-lock"],
       ...(p.verFinanzas ? [["fin", "Finanzas", "i-fin"]] : []),
-      ...(p.verZonas ? [["lid", "Líderes", "i-users"]] : []),
       ...(p.verDifusion ? [["dif", "Difusión", "i-send"]] : []),
-      ["info", "Info", "i-info"],
-      ["form", "Registro", "i-form"],
-      ...(currentUser ? [] : [["acc", "Acceso", "i-user"]])
+      ["#bday-card", "Cumpleaños", "i-cal"],
+      ["#tab-estudio", "Asistencia", "i-users"],
+      ["#sel-joven", "Asignación", "i-user"]
     ];
-    const vistaActual = document.querySelector("#nav button.on")?.dataset.v || "cal";
-    $("stories").innerHTML = items.map(([v, t, i]) => `<button class="story${v === vistaActual ? " on" : ""}" data-v="${v}"><div class="ring"><span><svg class="i"><use href="#${i}"/></svg></span></div>${t}</button>`).join("");
+    el.style.display = items.length ? "" : "none";
+    el.innerHTML = items.map(([v, t, i]) => `<button class="story" data-v="${v}"><div class="ring"><span><svg class="i"><use href="#${i}"/></svg></span></div>${t}</button>`).join("");
   }
   $("stories").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return;
-    b.dataset.v === "form" ? window.open($("form-link").href, "_blank", "noopener") : show(b.dataset.v);
+    const v = b.dataset.v;
+    if (v[0] === "#") { document.querySelector(v)?.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    show(v);
   });
 
   function esUrlVideo_(url, tipoMedia) {
@@ -1366,7 +1380,7 @@
         stripEl.innerHTML = rows.slice().reverse().map(r => {
           const mediaUrl = String(r[4] || "").trim(), tipoMedia = String(r[5] || "").toLowerCase(), autor = String(r[6] || "GP");
           const mediaTag = mediaUrl ? (esUrlVideo_(mediaUrl, tipoMedia) ? `<video src="${esc(mediaUrl)}" muted playsinline preload="metadata"></video>` : `<img src="${esc(mediaUrl)}" alt="" loading="lazy" />`) : "";
-          return `<div class="fb-story-card" onclick="document.getElementById('cal-anuncios-list').scrollIntoView({behavior:'smooth'})">${mediaTag}<div class="fb-story-top"><div class="fb-story-av">${esc(autor.replace("@","").slice(0,2).toUpperCase())}</div></div><div class="fb-story-bottom"><div class="fb-story-date">${esc(r[7] || "GAPE")}</div><div class="fb-story-title">${esc(r[1] || "Anuncio")}</div></div></div>`;
+          return `<div class="fb-story-card" onclick="document.getElementById('cal-anuncios-list').scrollIntoView({behavior:'smooth'})">${mediaTag}<div class="fb-story-top"><div class="fb-story-av">${currentUser ? esc(autor.replace("@","").slice(0,2).toUpperCase()) : "GA"}</div></div><div class="fb-story-bottom"><div class="fb-story-date">${esc(r[7] || "GAPE")}</div><div class="fb-story-title">${esc(r[1] || "Anuncio")}</div></div></div>`;
         }).join("");
       }
     }
@@ -1378,14 +1392,14 @@
       let mediaHtml = "";
       if (mediaUrl) {
         mediaHtml = esUrlVideo_(mediaUrl, tipoMedia)
-          ? `<video src="${esc(mediaUrl)}" controls playsinline preload="metadata" style="width:100%;min-height:220px;max-height:420px;object-fit:cover;border-radius:12px;margin-top:10px;background:#0B2A4A;display:block"></video>`
+          ? `<video src="${esc(mediaUrl)}" controls playsinline preload="metadata" style="width:100%;min-height:220px;max-height:420px;object-fit:cover;border-radius:12px;margin-top:10px;background:#EEF1F5;display:block"></video>`
           : `<img src="${esc(mediaUrl)}" alt="${esc(r[1] || "Anuncio GAPE")}" style="width:100%;min-height:200px;max-height:400px;object-fit:cover;border-radius:12px;margin-top:10px;display:block" />`;
       }
       return `<div class="banner-anuncio-card" style="font-family:'${fuente}',sans-serif">
         ${r[1] ? `<div style="font-weight:800;font-size:1.05rem;color:var(--navy)">${esc(r[1])}</div>` : ""}
         ${r[2] ? `<div style="margin-top:5px;font-size:.92rem;line-height:1.45">${esc(r[2])}</div>` : ""}
         ${mediaHtml}
-        ${r[6] ? `<div class="muted" style="font-size:.72rem;margin-top:6px">Publicado por <b>${esc(r[6])}</b></div>` : ""}
+        ${r[6] && currentUser ? `<div class="muted" style="font-size:.72rem;margin-top:6px">Publicado por <b>${esc(r[6])}</b></div>` : ""}
       </div>`;
     }).join("");
   }
@@ -1767,7 +1781,7 @@
     rows.forEach(([campo, valor]) => {
       const c = String(campo || "").trim(), v = String(valor || "").trim();
       if (c === "Nombre_Ministerio" && v) $("min-title").innerHTML = v.toUpperCase() === "GAPE" ? WORDMARK_HTML : esc(v);
-      if (c === "Link_Google_Forms" && v.startsWith("http")) { $("form-link").href = v; $("pf-form").href = v; }
+      
       if (c === "Link_Ubicacion" && v.startsWith("http")) mapUrl = v;
       if (c === "Link_Instagram" && v.startsWith("http")) igUrl = v;
       if (c === "Instagram" && v) igHandle = v;
@@ -1884,7 +1898,13 @@
   });
 
   $("v-lid").addEventListener("change", e => { if (e.target?.id === "sel-mes-cumple") { mesCumpleFiltro = e.target.value; renderLeaders(); } });
-  $("v-lid").addEventListener("click", e => {
+  $("v-lid").addEventListener("click", async e => {
+    const bfn = e.target.closest("[data-save-fn]");
+    if (bfn) {
+      const sel = document.querySelector(`[data-sel-fn="${bfn.dataset.saveFn}"]`);
+      try { const d = await api({ action: "asignarFuncionCorreo", usuario: bfn.dataset.saveFn, funcion: sel.value }); toast(d.status === "ok" ? "Función guardada ✓" : (d.message || "Error")); if (d.status === "ok") $("btn-refresh").click(); } catch { toast("Sin conexión"); }
+      return;
+    }
     const headLider = e.target.closest("[data-toggle-leader]");
     if (headLider && !e.target.closest(".att-box")) { headLider.parentElement.querySelector(".leader-youth")?.classList.toggle("open"); return; }
     const headJoven = e.target.closest("[data-toggle-joven]");
@@ -1936,7 +1956,7 @@
       const online = !esPendiente && estaLiderEnLinea(l[0]), zona = String(l[7] || "General").trim();
       const aCargo = jovConFila.filter(j => String(j.r[6]).toLowerCase().trim() === String(l[0]).toLowerCase().trim());
       const rolActual = String(l[3] || "Líder Joven").trim();
-      return `<div class="leader-card-row ${esPendiente ? "es-pendiente" : ""}"><div class="lr" style="padding:0;border-bottom:0;cursor:pointer" data-toggle-leader="1"><div class="av ${online ? "online" : ""}" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div><div style="flex:1"><strong>${esc(l[1] || l[0])}</strong>${esPendiente ? `<span class="badge-pendiente-gris" style="margin-left:6px">Pendiente</span>` : ""}${online ? `<span class="online-pill" style="margin-left:4px"><i></i>en línea</span>` : ""}<div class="muted"><b>${esc(l[0])}</b> · Rol: <b>${esc(rolActual)}</b> · Zona: <b>${esc(zona)}</b></div><div class="muted" style="font-size:.74rem">Ver jóvenes (${aCargo.length}) ▾</div></div>${controlAsistenciaHTML("lider", fila, l[6], "")}</div><div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap"><select data-sel-rol-lider="${fila}" style="width:auto;margin-top:0;padding:5px 8px;font-size:.76rem"><option value="Pastor"${rolActual === "Pastor" ? " selected" : ""}>Pastor</option><option value="Líder de Apoyo"${rolActual === "Líder de Apoyo" ? " selected" : ""}>Líder de Apoyo</option><option value="Líder Joven"${rolActual === "Líder Joven" ? " selected" : ""}>Líder Joven</option><option value="Finanzas"${rolActual === "Finanzas" ? " selected" : ""}>Finanzas</option><option value="Logística"${rolActual === "Logística" ? " selected" : ""}>Logística</option></select><button type="button" class="btn sm s" data-save-rol-lider="${fila}">Guardar rol</button></div><div class="leader-youth${todosJovenesLiderAbiertos ? " open" : ""}" style="margin-top:8px;border-radius:10px">${aCargo.length ? aCargo.map(j => `<div style="padding:4px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between"><span>• <b>${esc(j.r[2])}</b></span><span class="muted">EB: ${obtenerConteosJoven(j.r).est} · GAPE: ${obtenerConteosJoven(j.r).ser}</span></div>`).join("") : `<span class="muted">Sin jóvenes asignados.</span>`}</div></div>`;
+      return `<div class="leader-card-row ${esPendiente ? "es-pendiente" : ""}"><div class="lr" style="padding:0;border-bottom:0;cursor:pointer" data-toggle-leader="1"><div class="av ${online ? "online" : ""}" style="background:${esc(cFijo)}">${esc(ini(l[0]))}</div><div style="flex:1"><strong>${esc(l[1] || l[0])}</strong>${esPendiente ? `<span class="badge-pendiente-gris" style="margin-left:6px">Pendiente</span>` : ""}${online ? `<span class="online-pill" style="margin-left:4px"><i></i>en línea</span>` : ""}<div class="muted"><b>${esc(l[0])}</b> · Rol: <b>${esc(rolActual)}</b>${(l[8] || "lideres") !== "lideres" ? ` · Función: <b>${esc(l[8])}</b>` : ""} · Zona: <b>${esc(zona)}</b></div><div class="muted" style="font-size:.74rem">Ver jóvenes (${aCargo.length}) ▾</div></div>${controlAsistenciaHTML("lider", fila, l[6], "")}</div><div style="display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap"><select data-sel-rol-lider="${fila}" style="width:auto;margin-top:0;padding:5px 8px;font-size:.76rem"><option value="Pastor"${rolActual === "Pastor" ? " selected" : ""}>Pastor</option><option value="Líder de Apoyo"${rolActual === "Líder de Apoyo" ? " selected" : ""}>Líder de Apoyo</option><option value="Líder Joven"${rolActual === "Líder Joven" ? " selected" : ""}>Líder Joven</option></select><button type="button" class="btn sm s" data-save-rol-lider="${fila}">Guardar rol</button>${getPermisos().esTavo ? `<select data-sel-fn="${esc(l[0])}" style="width:auto;margin-top:0;padding:5px 8px;font-size:.76rem">${["lideres","logistica","finanzas","notigape"].map(f => `<option value="${f}"${(l[8] || "lideres") === f ? " selected" : ""}>${f}</option>`).join("")}</select><button type="button" class="btn sm s" data-save-fn="${esc(l[0])}">Guardar función</button>` : ""}</div><div class="leader-youth${todosJovenesLiderAbiertos ? " open" : ""}" style="margin-top:8px;border-radius:10px">${aCargo.length ? aCargo.map(j => `<div style="padding:4px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between"><span>• <b>${esc(j.r[2])}</b></span><span class="muted">EB: ${obtenerConteosJoven(j.r).est} · GAPE: ${obtenerConteosJoven(j.r).ser}</span></div>`).join("") : `<span class="muted">Sin jóvenes asignados.</span>`}</div></div>`;
     }).join("") : `<p class="muted">No hay líderes registrados.</p>`;
 
     renderChecklistAsistencia();
@@ -2041,6 +2061,18 @@
 
   restaurarCacheLocal();
   if (!$("att-fecha-dia").value) $("att-fecha-dia").value = keyOf(new Date());
+  function irAInscripcion() { show("info"); setTimeout(() => $("ins-card").scrollIntoView({ behavior: "smooth", block: "start" }), 150); }
+  $("pf-form").onclick = irAInscripcion;
+  $("btn-inscribir").onclick = async () => {
+    const b = { action: "inscribirJoven", nombre: $("ins-nombre").value.trim(), fechaNacimiento: $("ins-nac").value, telefono: $("ins-tel").value.trim(), correo: $("ins-correo").value.trim(), direccion: $("ins-dir").value.trim(), invitadoPor: $("ins-inv").value.trim(), web: $("ins-web").value };
+    if (b.nombre.length < 5 || !b.telefono || !b.direccion) return toast("Completa nombre, teléfono y dirección");
+    try {
+      const d = await api(b);
+      toast(d.status === "ok" ? "¡Inscripción enviada! Gracias 🔥" : (d.message || "No se pudo enviar"));
+      if (d.status === "ok") ["ins-nombre","ins-nac","ins-tel","ins-correo","ins-dir","ins-inv"].forEach(i => $(i).value = "");
+    } catch { toast("Sin conexión"); }
+  };
+  if (location.hash === "#inscripcion") irAInscripcion();
   renderInfo(); renderStories(); renderCal(); renderTablasCustom();
   cargarDatos(false);
   </script>
