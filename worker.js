@@ -1,0 +1,319 @@
+### 2. `worker.js`
+
+```javascript
+/**
+ * ============================================================================
+ * CLOUDFLARE WORKER BACKEND - APP GAPE (SIN SHEETS / SIN APPS SCRIPT)
+ * ============================================================================
+ * 1. Binding de base de datos D1:
+ *    - Variable name: DB
+ *    - D1 database: gape-db
+ * 2. Variables de entorno (opcionales, para correo vía Resend API):
+ *    - RESEND_API_KEY
+ *    - FROM_EMAIL = notigape@gapetda.com
+ * ============================================================================
+ */
+
+const BUZONES_GAPE = {
+  admin: "admingape@gapetda.com",
+  lideres: "lideres.gape@gapetda.com",
+  notificaciones: "notigape@gapetda.com",
+  finanzas: "finanzas@gapetda.com",
+  logistica: "logistica@gapetda.com"
+};
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+};
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json;charset=utf-8", ...CORS_HEADERS },
+  });
+}
+
+function isoHoy() {
+  return new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function resolverCorreoLider(rol, correoIndividual) {
+  const r = String(rol || "").trim().toLowerCase();
+  if (r === "finanzas") return correoIndividual || BUZONES_GAPE.finanzas;
+  if (r === "logística" || r === "logistica") return correoIndividual || BUZONES_GAPE.logistica;
+  if (r === "admin" || r === "administrador" || r === "pastor") return correoIndividual || BUZONES_GAPE.admin;
+  return BUZONES_GAPE.lideres;
+}
+
+function colorPorDefecto(usuario) {
+  const u = String(usuario || "").trim().toLowerCase();
+  if (u === "@tavo") return "#2E7D32";
+  if (u === "@mafep") return "#6A1B9A";
+  if (u === "@valevalss") return "#F9A825";
+  if (u === "@julitovergara") return "#AD1457";
+  return "#0B2A4A";
+}
+
+async function enviarCorreoSiConfigurado(env, { to, subject, html }) {
+  if (!env.RESEND_API_KEY) return false;
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        from: `GAPE <${env.FROM_EMAIL || BUZONES_GAPE.notificaciones}>`,
+        to: Array.isArray(to) ? to : [to],
+        subject,
+        html,
+      }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function leerTablasComoArreglos(env) {
+  const [infoRes, evRes, lidRes, jovRes, asisRes, finRes, banRes, altRes, presRes] = await Promise.all([
+    env.DB.prepare("SELECT campo, valor FROM info").all(),
+    env.DB.prepare("SELECT id, fecha, hora, actividad, lugar, ultimo_editor, color_editor, solo_lideres FROM eventos ORDER BY fecha ASC, hora ASC").all(),
+    env.DB.prepare("SELECT usuario, nombre, correo, rol, color, estado, asistencias, zona FROM lideres").all(),
+    env.DB.prepare("SELECT id, fecha_registro, nombre_completo, fecha_nacimiento, telefono, invitado_por, lider_asignado, color_marca, asistencias_estudio, asistencias_servicio, total_asistencias, correo, direccion, faltas_seguidas, estado, excusa_hasta, motivo_excusa FROM jovenes ORDER BY nombre_completo ASC").all(),
+    env.DB.prepare("SELECT fecha, apartado, joven_nombre, presente FROM asistencia_diaria ORDER BY fecha ASC").all(),
+    env.DB.prepare("SELECT id, tipo, nombre, meta_monto, actual_monto, fecha_registro, responsable, notas_pagos, historial FROM finanzas").all(),
+    env.DB.prepare("SELECT id, titulo, mensaje, fuente, media_url, tipo_media, autor, fecha_publicacion FROM banner_media ORDER BY fecha_publicacion ASC").all(),
+    env.DB.prepare("SELECT id_alerta, semana, lider_usuario, lider_nombre, joven_nombre, telefono, faltas_seguidas, contactado, fecha_alerta, nivel FROM alertas_faltas ORDER BY fecha_alerta DESC").all(),
+    env.DB.prepare("SELECT usuario, last_seen FROM presencia").all(),
+  ]);
+
+  const info = [["Campo", "Valor"], ...(infoRes.results || []).map(r => [r.campo, r.valor])];
+  const eventos = [["ID", "Fecha", "Hora", "Actividad", "Lugar", "Ultimo_Editor", "Color_Editor"], ...(evRes.results || []).map(r => [r.id, r.fecha, r.hora, r.actividad, r.lugar, r.ultimo_editor, r.color_editor])];
+  const lideres = [["Usuario", "Nombre", "Correo", "Rol", "Color", "Estado", "Asistencias", "Zona"], ...(lidRes.results || []).map(r => [r.usuario, r.nombre, r.correo, r.rol, r.color, r.estado, r.asistencias, r.zona])];
+  const jovenes = [[
+    "ID_Joven", "Fecha_Registro", "Nombre_Completo", "Fecha_Nacimiento", "Telefono",
+    "Invitado_Por", "Lider_Asignado", "Color_Marca", "Asistencias_Estudio",
+    "Asistencias_Servicio", "Total_Asistencias", "Correo", "Direccion",
+    "Faltas_Seguidas", "Estado", "Excusa_Hasta", "Motivo_Excusa"
+  ], ...(jovRes.results || []).map(r => [
+    r.id, r.fecha_registro, r.nombre_completo, r.fecha_nacimiento, r.telefono,
+    r.invitado_por, r.lider_asignado, r.color_marca, r.asistencias_estudio,
+    r.asistencias_servicio, r.total_asistencias, r.correo, r.direccion,
+    r.faltas_seguidas, r.estado, r.excusa_hasta, r.motivo_excusa
+  ])];
+
+  const fechasSet = new Set();
+  const mapAsis = {};
+  for (const a of (asisRes.results || [])) {
+    const tag = a.apartado === "servicio_gape" ? "[GAPE]" : "[ESTUDIO]";
+    const apLabel = a.apartado === "servicio_gape" ? "Servicio GAPE" : "Estudio Bíblico";
+    const colKey = `${a.fecha} ${tag}`;
+    fechasSet.add(colKey);
+    const rowKey = `${apLabel}||${a.joven_nombre}`;
+    if (!mapAsis[rowKey]) mapAsis[rowKey] = { apLabel, nombre: a.joven_nombre, cols: {} };
+    mapAsis[rowKey].cols[colKey] = a.presente;
+  }
+  const colsFechas = Array.from(fechasSet).sort();
+  const asistenciaDiaria = [["Apartado", "Nombre", "Total_Marcado", ...colsFechas]];
+  for (const k of Object.keys(mapAsis)) {
+    const item = mapAsis[k];
+    const vals = colsFechas.map(c => item.cols[c] ? 1 : 0);
+    const total = vals.reduce((acc, v) => acc + v, 0);
+    asistenciaDiaria.push([item.apLabel, item.nombre, total, ...vals]);
+  }
+
+  const finanzas = [["ID", "Tipo", "Nombre", "Meta_Monto", "Actual_Monto", "Fecha_Registro", "Responsable", "Notas_Pagos", "Historial"], ...(finRes.results || []).map(r => [r.id, r.tipo, r.nombre, r.meta_monto, r.actual_monto, r.fecha_registro, r.responsable, r.notas_pagos, r.historial])];
+  const bannerMedia = [["ID", "Titulo", "Mensaje", "Fuente", "Media_URL", "Tipo_Media", "Autor", "Fecha_Publicacion"], ...(banRes.results || []).map(r => [r.id, r.titulo, r.mensaje, r.fuente, r.media_url, r.tipo_media, r.autor, r.fecha_publicacion])];
+  const alertasFaltas = [["ID_Alerta", "Semana", "Lider_Usuario", "Lider_Nombre", "Joven_Nombre", "Telefono", "Faltas_Seguidas", "Contactado", "Fecha_Alerta", "Nivel"], ...(altRes.results || []).map(r => [r.id_alerta, r.semana, r.lider_usuario, r.lider_nombre, r.joven_nombre, r.telefono, r.faltas_seguidas, r.contactado, r.fecha_alerta, r.nivel])];
+
+  const presencia = {};
+  const ahora = Date.now();
+  for (const p of (presRes.results || [])) {
+    if (ahora - Number(p.last_seen) <= 6 * 60 * 1000) presencia[p.usuario] = Number(p.last_seen);
+  }
+
+  return { info, eventos, lideres, jovenes, asistenciaDiaria, finanzas, bannerMedia, alertasFaltas, presencia };
+}
+
+export default {
+  async fetch(request, env) {
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api")) {
+      return env.ASSETS ? env.ASSETS.fetch(request) : new Response("APP GAPE Worker activo", { status: 200 });
+    }
+
+    if (!env.DB) {
+      return json({ status: "error", message: "Falta configurar el binding D1 'DB' (gape-db) en Cloudflare." }, 500);
+    }
+
+    try {
+      if (request.method === "GET") {
+        const action = (url.searchParams.get("action") || "getPublicData").trim();
+        if (action === "ping") {
+          return json({ status: "ok", backend: "cloudflare-d1", timestamp: new Date().toISOString() });
+        }
+        if (action === "getPublicData") {
+          const data = await leerTablasComoArreglos(env);
+          return json({ status: "ok", info: data.info, eventos: data.eventos, bannerMedia: data.bannerMedia, presencia: data.presencia });
+        }
+        if (action === "login") {
+          let user = (url.searchParams.get("user") || "").trim().toLowerCase();
+          if (!user) return json({ status: "error", message: "Usuario vacío" });
+          if (!user.startsWith("@")) user = "@" + user;
+          const lid = await env.DB.prepare("SELECT usuario, nombre, correo, rol, color, estado, asistencias, zona FROM lideres WHERE LOWER(usuario) = ?").bind(user).first();
+          if (!lid) return json({ status: "error", message: "Usuario no registrado en Líderes." });
+          if (String(lid.estado || "").toLowerCase() !== "activo") {
+            return json({ status: "error", message: "Tu usuario está pendiente de aprobación." });
+          }
+          await env.DB.prepare("INSERT INTO presencia (usuario, last_seen) VALUES (?, ?) ON CONFLICT(usuario) DO UPDATE SET last_seen = excluded.last_seen")
+            .bind(lid.usuario, Date.now()).run();
+          const data = await leerTablasComoArreglos(env);
+          return json({ status: "ok", perfil: [lid.usuario, lid.nombre, lid.correo, lid.rol, lid.color, lid.estado, lid.asistencias, lid.zona], ...data });
+        }
+        return json({ status: "error", message: "Acción GET no soportada: " + action }, 400);
+      }
+
+      if (request.method === "POST") {
+        const body = await request.json().catch(() => ({}));
+        const action = String(body.action || "").trim();
+
+        if (action === "heartbeatLider") {
+          if (body.usuario) {
+            await env.DB.prepare("INSERT INTO presencia (usuario, last_seen) VALUES (?, ?) ON CONFLICT(usuario) DO UPDATE SET last_seen = excluded.last_seen")
+              .bind(String(body.usuario).trim(), Number(body.timestamp) || Date.now()).run();
+          }
+          const data = await leerTablasComoArreglos(env);
+          return json({ status: "ok", presencia: data.presencia });
+        }
+        if (action === "solicitarAcceso") {
+          let user = String(body.usuario || "").trim();
+          if (!user.startsWith("@")) user = "@" + user;
+          const existe = await env.DB.prepare("SELECT usuario FROM lideres WHERE LOWER(usuario) = ?").bind(user.toLowerCase()).first();
+          if (existe) return json({ status: "error", message: "Ese usuario ya existe o está pendiente." });
+          const correo = String(body.correo || "").trim() || resolverCorreoLider(body.rol, "");
+          await env.DB.prepare("INSERT INTO lideres (usuario, nombre, correo, rol, color, estado, asistencias, zona) VALUES (?, ?, ?, ?, ?, 'Pendiente', 0, '')")
+            .bind(user, String(body.nombre || "").trim(), correo, String(body.rol || "Líder Joven").trim(), colorPorDefecto(user)).run();
+          return json({ status: "ok", message: "Solicitud enviada. @tavo activará tu cuenta." });
+        }
+        if (action === "guardarEvento") {
+          const id = String(body.id || "EV-" + Date.now()).trim();
+          const soloLideres = /\[lideres\]/i.test(String(body.actividad || "")) || id.startsWith("LID-") ? 1 : 0;
+          await env.DB.prepare(`
+            INSERT INTO eventos (id, fecha, hora, actividad, lugar, ultimo_editor, color_editor, solo_lideres)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              fecha=excluded.fecha, hora=excluded.hora, actividad=excluded.actividad,
+              lugar=excluded.lugar, ultimo_editor=excluded.ultimo_editor, color_editor=excluded.color_editor,
+              solo_lideres=excluded.solo_lideres
+          `).bind(id, body.fecha || "", body.hora || "", body.actividad || "", body.lugar || "", body.ultimoEditor || "", body.colorEditor || "#FF7A00", soloLideres).run();
+          return json({ status: "ok", id });
+        }
+        if (action === "eliminarEvento") {
+          if (body.id) await env.DB.prepare("DELETE FROM eventos WHERE id = ?").bind(String(body.id).trim()).run();
+          return json({ status: "ok" });
+        }
+        if (action === "guardarAnuncioBanner") {
+          const id = "BAN-" + Date.now();
+          await env.DB.prepare("INSERT INTO banner_media (id, titulo, mensaje, fuente, media_url, tipo_media, autor, fecha_publicacion) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+            .bind(id, body.titulo || "Anuncio GAPE", body.mensaje || "", body.fuente || "Montserrat", body.mediaUrl || "", body.tipoMedia || "texto", body.autor || "", isoHoy()).run();
+          return json({ status: "ok", id });
+        }
+        if (action === "guardarFinanza") {
+          const id = String(body.id || "FIN-" + Date.now()).trim();
+          const prev = await env.DB.prepare("SELECT historial FROM finanzas WHERE id = ?").bind(id).first();
+          const histPrev = prev ? String(prev.historial || "") : "";
+          const nuevoMov = String(body.nuevoMovimiento || "").trim();
+          const histFinal = nuevoMov ? (histPrev ? `${nuevoMov} | ${histPrev}` : nuevoMov) : histPrev;
+          await env.DB.prepare(`
+            INSERT INTO finanzas (id, tipo, nombre, meta_monto, actual_monto, fecha_registro, responsable, notas_pagos, historial)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(id) DO UPDATE SET
+              tipo=excluded.tipo, nombre=excluded.nombre, meta_monto=excluded.meta_monto,
+              actual_monto=excluded.actual_monto, fecha_registro=excluded.fecha_registro,
+              responsable=excluded.responsable, notas_pagos=excluded.notas_pagos, historial=excluded.historial
+          `).bind(id, body.tipo || "Fondo", body.nombre || "", Number(body.metaMonto) || 0, Number(body.actualMonto) || 0, body.fechaRegistro || isoHoy(), body.responsable || "", body.notasPagos || "", histFinal).run();
+          return json({ status: "ok", id });
+        }
+        if (action === "eliminarFinanza") {
+          if (body.id) await env.DB.prepare("DELETE FROM finanzas WHERE id = ?").bind(String(body.id).trim()).run();
+          return json({ status: "ok" });
+        }
+        if (action === "guardarPagoProfe") {
+          const pares = [
+            ["Pago_Profe_Nombre", String(body.nombre || "").trim()],
+            ["Pago_Profe_Llave", String(body.llave || "").trim()],
+            ["Pago_Profe_Nequi", String(body.nequi || "").trim()],
+          ];
+          if (body.qr !== undefined) pares.push(["Pago_Profe_QR", String(body.qr || "").trim()]);
+          for (const [campo, valor] of pares) {
+            await env.DB.prepare("INSERT INTO info (campo, valor) VALUES (?, ?) ON CONFLICT(campo) DO UPDATE SET valor=excluded.valor")
+              .bind(campo, valor).run();
+          }
+          return json({ status: "ok" });
+        }
+        if (action === "registrarAsistenciaDia") {
+          const fecha = String(body.fecha || isoHoy()).trim();
+          const apartado = String(body.tipo || "estudio_biblico").trim();
+          const presentesSet = new Set((body.presentes || []).map(n => String(n || "").trim().toLowerCase()).filter(Boolean));
+          const jovs = (await env.DB.prepare("SELECT id, nombre_completo FROM jovenes").all()).results || [];
+          for (const j of jovs) {
+            const nom = String(j.nombre_completo || "").trim();
+            if (!nom) continue;
+            const presente = presentesSet.has(nom.toLowerCase()) ? 1 : 0;
+            await env.DB.prepare(`
+              INSERT INTO asistencia_diaria (fecha, apartado, joven_nombre, presente)
+              VALUES (?, ?, ?, ?)
+              ON CONFLICT(fecha, apartado, joven_nombre) DO UPDATE SET presente=excluded.presente
+            `).bind(fecha, apartado, nom, presente).run();
+            const totals = await env.DB.prepare(`
+              SELECT
+                SUM(CASE WHEN apartado='estudio_biblico' AND presente=1 THEN 1 ELSE 0 END) as est,
+                SUM(CASE WHEN apartado='servicio_gape' AND presente=1 THEN 1 ELSE 0 END) as ser
+              FROM asistencia_diaria WHERE LOWER(joven_nombre)=?
+            `).bind(nom.toLowerCase()).first();
+            const est = Number(totals?.est) || 0;
+            const ser = Number(totals?.ser) || 0;
+            await env.DB.prepare("UPDATE jovenes SET asistencias_estudio=?, asistencias_servicio=?, total_asistencias=? WHERE id=?")
+              .bind(est, ser, est + ser, j.id).run();
+          }
+          return json({ status: "ok", fecha, apartado });
+        }
+        if (action === "enviarDifusion") {
+          const destinatarios = Array.isArray(body.destinatarios) && body.destinatarios.length
+            ? body.destinatarios : [BUZONES_GAPE.lideres];
+          const ok = await enviarCorreoSiConfigurado(env, {
+            to: destinatarios,
+            subject: String(body.asunto || "Aviso GAPE").trim(),
+            html: `<div style="font-family:sans-serif;max-width:560px;margin:auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px">
+              <h2 style="color:#0B2A4A;margin-top:0">${String(body.asunto || "Comunicado GAPE")}</h2>
+              <p style="line-height:1.5;color:#132238">${String(body.mensaje || "").replace(/\n/g, "<br>")}</p>
+              <hr style="border:0;border-top:1px solid #e2e8f0;margin:16px 0">
+              <small style="color:#64748B">Enviado desde notigape@gapetda.com · APP GAPE</small>
+            </div>`
+          });
+          return json({
+            status: "ok",
+            enviadoViaApi: ok,
+            message: ok ? "Correo enviado desde notigape@gapetda.com" : "Mensaje registrado (agrega RESEND_API_KEY en Cloudflare para envío real)"
+          });
+        }
+        return json({ status: "error", message: "Acción POST no soportada: " + action }, 400);
+      }
+
+      return json({ status: "error", message: "Método no permitido" }, 405);
+    } catch (err) {
+      return json({ status: "error", message: err.message || String(err) }, 500);
+    }
+  }
+};
+```[cite: 34]
+
+*(Nota: en esta sesión no hay herramienta de exportación de archivos adjuntos, así que te los dejo completos aquí mismo para copiar y pegar).*
