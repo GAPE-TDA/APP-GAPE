@@ -36,12 +36,43 @@ function isoHoy() {
   return new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);
 }
 
-function resolverCorreoLider(rol, correoIndividual) {
+const ROLES = ["Pastor", "Líder de Apoyo", "Líder Joven"];
+const FUNCIONES = ["lideres", "logistica", "finanzas", "notigape"];
+const CUENTA_POR_FUNCION = { lideres: "lideres", logistica: "logistica", finanzas: "finanzas", notigape: "notificaciones" };
+
+function normalizarRol(rol) {
   const r = String(rol || "").trim().toLowerCase();
-  if (r === "finanzas") return correoIndividual || BUZONES_GAPE.finanzas;
-  if (r === "logística" || r === "logistica") return correoIndividual || BUZONES_GAPE.logistica;
-  if (r === "admin" || r === "administrador" || r === "pastor") return correoIndividual || BUZONES_GAPE.admin;
-  return BUZONES_GAPE.lideres;
+  if (r === "pastor") return "Pastor";
+  if (r === "líder de apoyo" || r === "lider de apoyo") return "Líder de Apoyo";
+  return "Líder Joven";
+}
+function normalizarFuncion(f) {
+  const x = String(f || "").trim().toLowerCase();
+  return FUNCIONES.includes(x) ? x : "lideres";
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function correoValido(c) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c || "").trim()); }
+
+async function buscarLider(env, u) {
+  u = String(u || "").trim().toLowerCase();
+  if (!u) return null;
+  if (!u.startsWith("@")) u = "@" + u;
+  return env.DB.prepare("SELECT usuario, nombre, correo, rol, estado, funcion_correo FROM lideres WHERE LOWER(usuario) = ?").bind(u).first();
+}
+async function actorActivo(env, u) {
+  const l = await buscarLider(env, u);
+  return l && String(l.estado || "").toLowerCase() === "activo" ? l : null;
+}
+async function actorTavo(env, u) {
+  const l = await actorActivo(env, u);
+  return l && String(l.usuario).toLowerCase() === "@tavo" ? l : null;
+}
+const SOLO_TAVO = () => json({ status: "error", message: "Acción reservada a @tavo." }, 403);
+
+function resolverCorreoLider(rol, correoIndividual) {
+  return correoIndividual || BUZONES_GAPE.lideres;
 }
 
 function colorPorDefecto(usuario) {
@@ -53,7 +84,7 @@ function colorPorDefecto(usuario) {
   return "#0B2A4A";
 }
 
-async function enviarCorreoSiConfigurado(env, { to, subject, html }) {
+async function enviarCorreoSiConfigurado(env, { to, subject, html, desde, bcc }) {
   if (!env.RESEND_API_KEY) return false;
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -63,7 +94,8 @@ async function enviarCorreoSiConfigurado(env, { to, subject, html }) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        from: `GAPE <${env.FROM_EMAIL || BUZONES_GAPE.notificaciones}>`,
+        from: `GAPE <${desde || env.FROM_EMAIL || BUZONES_GAPE.notificaciones}>`,
+        ...(bcc && bcc.length ? { bcc } : {}),
         to: Array.isArray(to) ? to : [to],
         subject,
         html,
@@ -83,18 +115,18 @@ async function leerTablasComoArreglos(env) {
   const [infoRes, evRes, lidRes, jovRes, asisRes, finRes, banRes, altRes, presRes] = await Promise.all([
     env.DB.prepare("SELECT campo, valor FROM info").all(),
     env.DB.prepare("SELECT id, fecha, hora, actividad, lugar, ultimo_editor, color_editor, solo_lideres FROM eventos ORDER BY fecha ASC, hora ASC").all(),
-    env.DB.prepare("SELECT usuario, nombre, correo, rol, color, estado, asistencias, zona FROM lideres").all(),
+    env.DB.prepare("SELECT usuario, nombre, correo, rol, color, estado, asistencias, zona, funcion_correo FROM lideres").all(),
     env.DB.prepare("SELECT id, fecha_registro, nombre_completo, fecha_nacimiento, telefono, invitado_por, lider_asignado, color_marca, asistencias_estudio, asistencias_servicio, total_asistencias, correo, direccion, faltas_seguidas, estado, excusa_hasta, motivo_excusa FROM jovenes ORDER BY nombre_completo ASC").all(),
     env.DB.prepare("SELECT fecha, apartado, joven_nombre, presente FROM asistencia_diaria ORDER BY fecha ASC").all(),
     env.DB.prepare("SELECT id, tipo, nombre, meta_monto, actual_monto, fecha_registro, responsable, notas_pagos, historial FROM finanzas").all(),
-    env.DB.prepare("SELECT id, titulo, mensaje, fuente, media_url, tipo_media, autor, fecha_publicacion FROM banner_media ORDER BY fecha_publicacion ASC").all(),
+    env.DB.prepare("SELECT id, titulo, mensaje, fuente, media_url, tipo_media, autor, fecha_publicacion, actualizado_en, editado_por FROM banner_media ORDER BY fecha_publicacion ASC").all(),
     env.DB.prepare("SELECT id_alerta, semana, lider_usuario, lider_nombre, joven_nombre, telefono, faltas_seguidas, contactado, fecha_alerta, nivel FROM alertas_faltas ORDER BY fecha_alerta DESC").all(),
     env.DB.prepare("SELECT usuario, last_seen FROM presencia").all(),
   ]);
 
   const info = [["Campo", "Valor"], ...(infoRes.results || []).map(r => [r.campo, r.valor])];
   const eventos = [["ID", "Fecha", "Hora", "Actividad", "Lugar", "Ultimo_Editor", "Color_Editor"], ...(evRes.results || []).map(r => [r.id, r.fecha, r.hora, r.actividad, r.lugar, r.ultimo_editor, r.color_editor])];
-  const lideres = [["Usuario", "Nombre", "Correo", "Rol", "Color", "Estado", "Asistencias", "Zona"], ...(lidRes.results || []).map(r => [r.usuario, r.nombre, r.correo, r.rol, r.color, r.estado, r.asistencias, r.zona])];
+  const lideres = [["Usuario", "Nombre", "Correo", "Rol", "Color", "Estado", "Asistencias", "Zona", "Funcion_Correo"], ...(lidRes.results || []).map(r => [r.usuario, r.nombre, r.correo, r.rol, r.color, r.estado, r.asistencias, r.zona, r.funcion_correo || "lideres"])];
   const jovenes = [[
     "ID_Joven", "Fecha_Registro", "Nombre_Completo", "Fecha_Nacimiento", "Telefono",
     "Invitado_Por", "Lider_Asignado", "Color_Marca", "Asistencias_Estudio",
@@ -128,7 +160,7 @@ async function leerTablasComoArreglos(env) {
   }
 
   const finanzas = [["ID", "Tipo", "Nombre", "Meta_Monto", "Actual_Monto", "Fecha_Registro", "Responsable", "Notas_Pagos", "Historial"], ...(finRes.results || []).map(r => [r.id, r.tipo, r.nombre, r.meta_monto, r.actual_monto, r.fecha_registro, r.responsable, r.notas_pagos, r.historial])];
-  const bannerMedia = [["ID", "Titulo", "Mensaje", "Fuente", "Media_URL", "Tipo_Media", "Autor", "Fecha_Publicacion"], ...(banRes.results || []).map(r => [r.id, r.titulo, r.mensaje, r.fuente, r.media_url, r.tipo_media, r.autor, r.fecha_publicacion])];
+  const bannerMedia = [["ID", "Titulo", "Mensaje", "Fuente", "Media_URL", "Tipo_Media", "Autor", "Fecha_Publicacion", "Actualizado_En", "Editado_Por"], ...(banRes.results || []).map(r => [r.id, r.titulo, r.mensaje, r.fuente, r.media_url, r.tipo_media, r.autor, r.fecha_publicacion, r.actualizado_en || "", r.editado_por || ""])];
   const alertasFaltas = [["ID_Alerta", "Semana", "Lider_Usuario", "Lider_Nombre", "Joven_Nombre", "Telefono", "Faltas_Seguidas", "Contactado", "Fecha_Alerta", "Nivel"], ...(altRes.results || []).map(r => [r.id_alerta, r.semana, r.lider_usuario, r.lider_nombre, r.joven_nombre, r.telefono, r.faltas_seguidas, r.contactado, r.fecha_alerta, r.nivel])];
 
   const presencia = {};
@@ -183,7 +215,7 @@ export default {
           let user = (url.searchParams.get("user") || "").trim().toLowerCase();
           if (!user) return json({ status: "error", message: "Usuario vacío" });
           if (!user.startsWith("@")) user = "@" + user;
-          const lid = await env.DB.prepare("SELECT usuario, nombre, correo, rol, color, estado, asistencias, zona FROM lideres WHERE LOWER(usuario) = ?").bind(user).first();
+          const lid = await env.DB.prepare("SELECT usuario, nombre, correo, rol, color, estado, asistencias, zona, funcion_correo FROM lideres WHERE LOWER(usuario) = ?").bind(user).first();
           if (!lid) return json({ status: "error", message: "Usuario no registrado en Líderes." });
           if (String(lid.estado || "").toLowerCase() !== "activo") {
             return json({ status: "error", message: "Tu usuario está pendiente de aprobación." });
@@ -191,7 +223,34 @@ export default {
           await env.DB.prepare("INSERT INTO presencia (usuario, last_seen) VALUES (?, ?) ON CONFLICT(usuario) DO UPDATE SET last_seen = excluded.last_seen")
             .bind(lid.usuario, Date.now()).run();
           const data = await leerTablasComoArreglos(env);
-          return json({ status: "ok", perfil: [lid.usuario, lid.nombre, lid.correo, lid.rol, lid.color, lid.estado, lid.asistencias, lid.zona], ...data });
+          return json({ status: "ok", perfil: [lid.usuario, lid.nombre, lid.correo, lid.rol, lid.color, lid.estado, lid.asistencias, lid.zona, lid.funcion_correo || "lideres"], ...data });
+        }
+        if (action === "pendientes") {
+          if (!(await actorTavo(env, url.searchParams.get("actor")))) return SOLO_TAVO();
+          const r = await env.DB.prepare("SELECT usuario, nombre, correo, rol FROM lideres WHERE estado = 'Pendiente' ORDER BY usuario ASC").all();
+          return json({ status: "ok", pendientes: r.results || [], roles: ROLES, funciones: FUNCIONES });
+        }
+        if (action === "destinatarios") {
+          const a = await actorActivo(env, url.searchParams.get("actor"));
+          const esT = a && String(a.usuario).toLowerCase() === "@tavo";
+          const fuente = url.searchParams.get("fuente") === "jovenes" ? "jovenes" : "lideres";
+          if (fuente === "lideres" && !esT) return SOLO_TAVO();
+          if (fuente === "jovenes" && !(esT || (a && a.funcion_correo === "notigape"))) return SOLO_TAVO();
+          const q = fuente === "lideres"
+            ? "SELECT nombre, correo FROM lideres WHERE estado = 'Activo' AND correo <> '' ORDER BY nombre ASC"
+            : "SELECT nombre_completo AS nombre, correo FROM jovenes WHERE correo IS NOT NULL AND correo <> '' ORDER BY nombre_completo ASC";
+          const r = await env.DB.prepare(q).all();
+          return json({ status: "ok", fuente, destinatarios: (r.results || []).filter(x => correoValido(x.correo)) });
+        }
+        if (action === "testCorreo") {
+          const t = await actorTavo(env, url.searchParams.get("actor"));
+          if (!t) return SOLO_TAVO();
+          if (!env.RESEND_API_KEY) return json({ status: "error", message: "Falta el secreto RESEND_API_KEY en el Worker." });
+          const cuenta = BUZONES_GAPE[url.searchParams.get("cuenta")] ? url.searchParams.get("cuenta") : "admin";
+          const para = correoValido(url.searchParams.get("to")) ? url.searchParams.get("to").trim() : t.correo;
+          if (!correoValido(para)) return json({ status: "error", message: "Indica ?to=correo@dominio.com" });
+          const ok = await enviarCorreoSiConfigurado(env, { desde: BUZONES_GAPE[cuenta], to: para, subject: "Prueba GAPE desde " + BUZONES_GAPE[cuenta], html: "<p>Prueba de envío correcta.</p>" });
+          return json({ status: ok ? "ok" : "error", cuenta: BUZONES_GAPE[cuenta], to: para, message: ok ? "Enviado" : "Falló el envío; revisa los logs del Worker (wrangler tail)." });
         }
         return json({ status: "error", message: "Acción GET no soportada: " + action }, 400);
       }
@@ -215,8 +274,24 @@ export default {
           if (existe) return json({ status: "error", message: "Ese usuario ya existe o está pendiente." });
           const correo = String(body.correo || "").trim() || resolverCorreoLider(body.rol, "");
           await env.DB.prepare("INSERT INTO lideres (usuario, nombre, correo, rol, color, estado, asistencias, zona) VALUES (?, ?, ?, ?, ?, 'Pendiente', 0, '')")
-            .bind(user, String(body.nombre || "").trim(), correo, String(body.rol || "Líder Joven").trim(), colorPorDefecto(user)).run();
+            .bind(user, String(body.nombre || "").trim(), correo, normalizarRol(body.rol), colorPorDefecto(user)).run();
           return json({ status: "ok", message: "Solicitud enviada. @tavo activará tu cuenta." });
+        }
+        if (action === "inscribirJoven") {
+          if (body.web) return json({ status: "ok" });
+          const nombre = String(body.nombre || "").trim().replace(/\s+/g, " ").slice(0, 120);
+          const tel = String(body.telefono || "").trim().slice(0, 30);
+          const correo = String(body.correo || "").trim().slice(0, 120);
+          const dir = String(body.direccion || "").trim().slice(0, 200);
+          if (nombre.length < 5 || !tel || !dir) return json({ status: "error", message: "Completa nombre, teléfono y dirección." }, 400);
+          if (correo && !correoValido(correo)) return json({ status: "error", message: "El correo no es válido." }, 400);
+          const ya = await env.DB.prepare("SELECT id FROM jovenes WHERE LOWER(nombre_completo) = ?").bind(nombre.toLowerCase()).first();
+          if (ya) return json({ status: "error", message: "Ya estás registrado. Un líder se comunicará contigo." });
+          const id = "J-" + Date.now() + "-" + Math.floor(Math.random() * 900 + 100);
+          await env.DB.prepare(`INSERT INTO jovenes (id, fecha_registro, nombre_completo, fecha_nacimiento, telefono, invitado_por, lider_asignado, color_marca, asistencias_estudio, asistencias_servicio, total_asistencias, correo, direccion, faltas_seguidas, estado, excusa_hasta, motivo_excusa)
+            VALUES (?, ?, ?, ?, ?, ?, '', '#9AA3AF', 0, 0, 0, ?, ?, 0, 'No activo', '', '')`)
+            .bind(id, isoHoy(), nombre, String(body.fechaNacimiento || "").slice(0, 10), tel, String(body.invitadoPor || "").trim().slice(0, 120), correo, dir).run();
+          return json({ status: "ok", id });
         }
         if (action === "guardarEvento") {
           const id = String(body.id || "EV-" + Date.now()).trim();
@@ -236,10 +311,45 @@ export default {
           return json({ status: "ok" });
         }
         if (action === "guardarAnuncioBanner") {
+          const a = await actorActivo(env, body.actor || body.autor);
+          if (!a) return json({ status: "error", message: "Inicia sesión para publicar." }, 403);
+          const titulo = String(body.titulo || "").trim(), mensaje = String(body.mensaje || "").trim();
+          const fuente = String(body.fuente || "Montserrat"), media = String(body.mediaUrl || ""), tipo = String(body.tipoMedia || "texto");
+          if (body.id) {
+            const id = String(body.id).trim();
+            await env.DB.prepare("UPDATE banner_media SET titulo=?, mensaje=?, fuente=?, media_url=?, tipo_media=?, actualizado_en=?, editado_por=? WHERE id=?")
+              .bind(titulo, mensaje, fuente, media, tipo, isoHoy(), a.usuario, id).run();
+            return json({ status: "ok", id });
+          }
           const id = "BAN-" + Date.now();
           await env.DB.prepare("INSERT INTO banner_media (id, titulo, mensaje, fuente, media_url, tipo_media, autor, fecha_publicacion) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-            .bind(id, body.titulo || "Anuncio GAPE", body.mensaje || "", body.fuente || "Montserrat", body.mediaUrl || "", body.tipoMedia || "texto", body.autor || "", isoHoy()).run();
+            .bind(id, titulo, mensaje, fuente, media, tipo, a.nombre || a.usuario, isoHoy()).run();
           return json({ status: "ok", id });
+        }
+        if (action === "eliminarAnuncioBanner") {
+          if (!(await actorActivo(env, body.actor))) return json({ status: "error", message: "Inicia sesión." }, 403);
+          if (body.id) await env.DB.prepare("DELETE FROM banner_media WHERE id = ?").bind(String(body.id).trim()).run();
+          return json({ status: "ok" });
+        }
+        if (action === "resolverSolicitud") {
+          const t = await actorTavo(env, body.actor);
+          if (!t) return SOLO_TAVO();
+          const p = await buscarLider(env, body.usuario);
+          if (!p) return json({ status: "error", message: "Usuario no encontrado" }, 404);
+          if (body.aprobar) {
+            await env.DB.prepare("UPDATE lideres SET estado='Activo', funcion_correo=?, aprobado_por=?, fecha_aprobacion=? WHERE usuario=?")
+              .bind(normalizarFuncion(body.funcionCorreo), t.usuario, isoHoy(), p.usuario).run();
+          } else {
+            await env.DB.prepare("UPDATE lideres SET estado='Rechazado' WHERE usuario=?").bind(p.usuario).run();
+          }
+          return json({ status: "ok" });
+        }
+        if (action === "asignarFuncionCorreo") {
+          if (!(await actorTavo(env, body.actor))) return SOLO_TAVO();
+          const p = await buscarLider(env, body.usuario);
+          if (!p) return json({ status: "error", message: "Usuario no encontrado" }, 404);
+          await env.DB.prepare("UPDATE lideres SET funcion_correo=? WHERE usuario=?").bind(normalizarFuncion(body.funcion), p.usuario).run();
+          return json({ status: "ok", funcion: normalizarFuncion(body.funcion) });
         }
         if (action === "guardarFinanza") {
           const id = String(body.id || "FIN-" + Date.now()).trim();
@@ -296,7 +406,7 @@ export default {
         if (action === "actualizarRolLider") {
           const usuario = await filaLiderPorIndice(env, body.fila);
           if (!usuario) return json({ status: "error", message: "Líder no encontrado" }, 404);
-          await env.DB.prepare("UPDATE lideres SET rol = ? WHERE usuario = ?").bind(String(body.rol || "Líder Joven").trim(), usuario).run();
+          await env.DB.prepare("UPDATE lideres SET rol = ? WHERE usuario = ?").bind(normalizarRol(body.rol), usuario).run();
           return json({ status: "ok" });
         }
         if (action === "actualizarEstadoJoven") {
@@ -351,23 +461,24 @@ export default {
           return json({ status: "ok", fecha, apartado });
         }
         if (action === "enviarDifusion") {
-          const destinatarios = Array.isArray(body.destinatarios) && body.destinatarios.length
-            ? body.destinatarios : [BUZONES_GAPE.lideres];
-          const ok = await enviarCorreoSiConfigurado(env, {
-            to: destinatarios,
-            subject: String(body.asunto || "Aviso GAPE").trim(),
-            html: `<div style="font-family:sans-serif;max-width:560px;margin:auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px">
-              <h2 style="color:#0B2A4A;margin-top:0">${String(body.asunto || "Comunicado GAPE")}</h2>
-              <p style="line-height:1.5;color:#132238">${String(body.mensaje || "").replace(/\n/g, "<br>")}</p>
+          if (!(await actorTavo(env, body.actor))) return SOLO_TAVO();
+          const cuenta = BUZONES_GAPE[body.cuenta] ? body.cuenta : "admin";
+          const desde = BUZONES_GAPE[cuenta];
+          const lista = [...new Set((Array.isArray(body.destinatarios) ? body.destinatarios : []).map(c => String(c).trim().toLowerCase()).filter(correoValido))];
+          if (!lista.length) return json({ status: "error", message: "Selecciona al menos un destinatario." }, 400);
+          const asunto = String(body.asunto || "Aviso GAPE").trim();
+          const html = `<div style="font-family:sans-serif;max-width:560px;margin:auto;padding:20px;border:1px solid #e2e8f0;border-radius:12px">
+              <h2 style="color:#0B2A4A;margin-top:0">${esc(asunto)}</h2>
+              <p style="line-height:1.5;color:#132238">${esc(body.mensaje).replace(/\n/g, "<br>")}</p>
               <hr style="border:0;border-top:1px solid #e2e8f0;margin:16px 0">
-              <small style="color:#64748B">Enviado desde notigape@gapetda.com · APP GAPE</small>
-            </div>`
-          });
-          return json({
-            status: "ok",
-            enviadoViaApi: ok,
-            message: ok ? "Correo enviado desde notigape@gapetda.com" : "Mensaje registrado (configura RESEND_API_KEY o Zoho SMTP para envío real)"
-          });
+              <small style="color:#64748B">Enviado por GAPE · ${esc(desde)}</small>
+            </div>`;
+          let enviados = 0;
+          for (let i = 0; i < lista.length; i += 50) {
+            const lote = lista.slice(i, i + 50);
+            if (await enviarCorreoSiConfigurado(env, { desde, to: [desde], bcc: lote, subject: asunto, html })) enviados += lote.length;
+          }
+          return json({ status: "ok", enviadoViaApi: enviados > 0, enviados, total: lista.length, message: enviados ? `Enviado a ${enviados} destinatarios desde ${desde}` : "No se envió: configura RESEND_API_KEY (ver pasos)." });
         }
         return json({ status: "error", message: "Acción POST no soportada: " + action }, 400);
       }
